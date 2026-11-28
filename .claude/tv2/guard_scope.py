@@ -30,7 +30,7 @@ import shlex
 import sys
 import tempfile
 
-AGENTS = {"tech-lead", "flutter-developer", "data-backend", "qa-security", "devops-release"}
+AGENTS = {"tv2-tech-lead", "tv2-flutter-developer", "tv2-data-backend", "tv2-qa-security", "tv2-devops-release"}
 
 GLOBAL_DENY = [
     (r"^packages/nepnha_core/", "packages/nepnha_core/ là vùng của TV1 (lõi, gồm shared contracts models/ports/result). Tạo yêu cầu bàn giao."),
@@ -52,15 +52,15 @@ GLOBAL_DENY = [
 HANDOFF = r"^\.claude/tv2/handoffs/"
 
 ROLE_ALLOW = {
-    "tech-lead": [r"^\.claude/tv2/(work|handoffs|reports)/"],
-    "flutter-developer": [
+    "tv2-tech-lead": [r"^\.claude/tv2/(work|handoffs|reports)/"],
+    "tv2-flutter-developer": [
         r"^app/lib/main\.dart$",
         r"^app/lib/app/",
         r"^app/lib/features/(auth|today|calendar|family_tree|person|death_date|reminders|family_rules|recording|backup|export|account)/",
         r"^docs/modules/app-features\.md$",
         HANDOFF,
     ],
-    "data-backend": [
+    "tv2-data-backend": [
         r"^app/lib/data/",
         r"^app/lib/services/",
         r"^firebase/(?!test/)",
@@ -70,14 +70,14 @@ ROLE_ALLOW = {
         r"^docs/modules/app-(data|services)\.md$",
         HANDOFF,
     ],
-    "qa-security": [
+    "tv2-qa-security": [
         r"^app/test/",
         r"^firebase/test/",
         r"^docs/testing/(device-matrix|report-tv1-features)\.md$",
         r"^\.claude/tv2/reports/",
         HANDOFF,
     ],
-    "devops-release": [
+    "tv2-devops-release": [
         r"^pubspec\.yaml$",
         r"^melos\.yaml$",
         r"^app/pubspec\.yaml$",
@@ -115,7 +115,7 @@ BASH_DENY = [
 INLINE_INTERP = r"\b(python3?|py|node|deno|ruby|perl|php|powershell(\.exe)?|pwsh|cmd(\.exe)?|bash|sh)\b[^|;&]*?\s(-c|-e|--eval|-Command|-EncodedCommand|/c)\b"
 INLINE_WRITE = r"(open\s*\(|\.write|write_text|write_bytes|writeFile|appendFile|createWriteStream|Set-Content|Add-Content|Out-File|New-Item|Copy-Item|Move-Item|Remove-Item|Rename-Item|shutil|os\.(remove|unlink|rename|replace|makedirs|mkdir|symlink|link)|unlink|rmtree|>\s*\S)"
 PROTECTED_TOKENS = r"(nepnha_core|features/(kinship|customs|ritual)|(^|[\s\"'=/])tools/|bmad-output|claude\.md|content\.db|\.claude/(agents|settings|tv2/(guard_scope|audit_scope|team-rules|exceptions|tests))|google-services|\.jks|key\.properties|\.env\b)"
-SAFE_RUN = r"^(?:\w+=\S+\s+)*(python3?|py)(\.exe)?\s+(\"?\$CLAUDE_PROJECT_DIR/|\./)?\.claude/tv2/(tests/test_guard\.py|audit_scope\.py)\"?\s*$"
+SAFE_RUN = r"^(?:\w+=\S+\s+)*(python3?|py)(\.exe)?(?:\s+-3)?\s+(\"?\$CLAUDE_PROJECT_DIR/|\./)?\.claude/tv2/(tests/test_guard\.py|audit_scope\.py)\"?\s*$"
 READ_ONLY_CMDS = {"cat", "head", "tail", "less", "more", "grep", "rg", "ls", "find", "wc", "diff", "stat", "file",
                   "sha256sum", "md5sum", "echo", "printf", "pwd", "test", "[", "true", "type", "which", "where",
                   "flutter", "dart", "melos", "jq", "sort", "uniq", "cut", "awk", "tr", "basename", "dirname", "realpath", "readlink", "tree", "du"}
@@ -350,8 +350,8 @@ def check_bash(agent: str, cmd: str, data: dict) -> None:
             deny(msg)
     if re.search(INLINE_INTERP, text, re.IGNORECASE) and re.search(INLINE_WRITE, text, re.IGNORECASE):
         deny("Interpreter inline có thao tác ghi file. Dùng công cụ Write/Edit trong phạm vi được giao.")
-    if re.search(r"\bflutter\s+create\b", text) and agent != "devops-release":
-        deny("Chỉ devops-release được chạy `flutter create` (và chỉ khi story giao thư mục đích).")
+    if re.search(r"\bflutter\s+create\b", text) and agent != "tv2-devops-release":
+        deny("Chỉ tv2-devops-release được chạy `flutter create` (và chỉ khi story giao thư mục đích).")
 
     root = project_root(data)
     base = norm(data.get("cwd") or root)

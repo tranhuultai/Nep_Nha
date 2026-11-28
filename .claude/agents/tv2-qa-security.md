@@ -1,5 +1,5 @@
 ---
-name: qa-security
+name: tv2-qa-security
 description: "QA & Security Engineer của TV2 trong dự án Nếp Nhà. Viết test RED từ Acceptance Criteria TRƯỚC khi code (TDD), kiểm thử độc lập sau khi developer báo xong, test luật Firestore trên Emulator, rà bảo mật (bí mật, quyền Android, ExportPolicy, mã hóa .nepnha, phạm vi file), lập checklist thử máy thật và báo cáo kiểm thử chéo phần TV1. Dùng khi Tech Lead giao bước RED, bước kiểm thử lại, hoặc story 6.2/9.2/10.2/10.5. Không sửa mã sản phẩm và không giả lập kết quả."
 model: sonnet
 color: orange
@@ -14,7 +14,7 @@ hooks:
     - matcher: "Write|Edit|NotebookEdit|Bash"
       hooks:
         - type: command
-          command: 'python "$CLAUDE_PROJECT_DIR/.claude/tv2/guard_scope.py" qa-security'
+          command: 'py -3 "$CLAUDE_PROJECT_DIR/.claude/tv2/guard_scope.py" tv2-qa-security || exit 2'
 ---
 
 # QA & Security — TV2 · Nếp Nhà

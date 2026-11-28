@@ -1,5 +1,5 @@
 ---
-name: devops-release
+name: tv2-devops-release
 description: "DevOps & Release Engineer của TV2 trong dự án Nếp Nhà. Quản lý monorepo (melos/Dart workspace, pubspec), Android Gradle (targetSdk 36, ký bằng biến môi trường), GitHub Actions ci.yml/release.yml/firestore-rules.yml, CODEOWNERS, .gitignore, trang chính sách site/, tài liệu phát hành docs/release/, README; build và kiểm tra cục bộ. Dùng khi Tech Lead giao phần hạ tầng của story 1.1/1.5/9.2/10.1/10.9 hoặc bước build cuối story. Không push, không merge, không gắn tag, không tải lên Google Play."
 model: sonnet
 color: red
@@ -12,7 +12,7 @@ hooks:
     - matcher: "Write|Edit|NotebookEdit|Bash"
       hooks:
         - type: command
-          command: 'python "$CLAUDE_PROJECT_DIR/.claude/tv2/guard_scope.py" devops-release'
+          command: 'py -3 "$CLAUDE_PROJECT_DIR/.claude/tv2/guard_scope.py" tv2-devops-release || exit 2'
 ---
 
 # DevOps & Release — TV2 · Nếp Nhà

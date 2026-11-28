@@ -5,7 +5,7 @@
       "status": "pending",
       "tv1_approval_evidence": "",
       "story": "1.1",
-      "agent": "devops-release",
+      "agent": "tv2-devops-release",
       "paths": ["packages/nepnha_core/pubspec.yaml"],
       "purpose": "Khởi tạo pubspec của package lõi trong story 1.1 (khai báo SDK + dependency Dart thuần theo ADR-002; resolution: workspace). Không tạo file Dart nào trong lõi.",
       "revoke_when": "Story 1.1 đóng"
@@ -14,7 +14,7 @@
       "status": "pending",
       "tv1_approval_evidence": "",
       "story": "1.1",
-      "agent": "flutter-developer",
+      "agent": "tv2-flutter-developer",
       "paths": [
         "app/lib/features/kinship/routes.dart",
         "app/lib/features/customs/routes.dart",
@@ -27,7 +27,7 @@
       "status": "pending",
       "tv1_approval_evidence": "",
       "story": "6.2",
-      "agent": "qa-security",
+      "agent": "tv2-qa-security",
       "paths": ["packages/nepnha_core/test/qa/fixtures/questions.yaml"],
       "purpose": "Bộ ≥ 60 câu hỏi thử có đáp án (story 6.2). Chỉ đúng một file; không mở quyền ghi packages/nepnha_core/.",
       "revoke_when": "Story 6.2 đóng"
