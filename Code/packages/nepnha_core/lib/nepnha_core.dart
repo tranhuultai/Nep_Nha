@@ -1,7 +1,9 @@
 /// Lõi nghiệp vụ Dart thuần của Nếp Nhà: hợp đồng dùng chung giữa TV1 và TV2 (ADR-002, ADR-008).
 library;
 
+export 'src/calendar/can_chi.dart';
 export 'src/calendar/lunar_converter.dart';
+export 'src/calendar/solar_term.dart';
 export 'src/export/export_policy.dart';
 export 'src/family/family_graph.dart';
 export 'src/models/content.dart';
