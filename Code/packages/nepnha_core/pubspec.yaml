@@ -1,0 +1,12 @@
+name: nepnha_core
+description: Lõi nghiệp vụ Dart thuần của Nếp Nhà (lịch âm, giỗ, gia phả, xưng hô, hỏi đáp, văn khấn, xuất sổ).
+publish_to: none
+version: 0.1.0
+
+environment:
+  sdk: ^3.14.0
+dependencies:
+  equatable: ^3.0.0
+  meta: ^1.19.0
+dev_dependencies:
+  test: ^1.33.0
