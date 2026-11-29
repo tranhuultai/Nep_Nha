@@ -1,0 +1,85 @@
+# Ngày tham chiếu cho bộ đổi dương <-> âm (story 2.1, AC #3, #5).
+# Mỗi dòng: id, tz (utc7|utc8), solar (YYYY-MM-DD), lunar {year, month, day, leap}, source.
+#
+# Nguồn (không ghi nguồn nào ngoài hai nguồn dưới đây; chỗ nào không chắc thì KHÔNG đưa vào):
+#   [TASK]  Ngày tham chiếu do nhóm TV1 cung cấp cho story 2.1 (phiên workflow 29/11/2026):
+#           Tết 2007 (UTC+7 = 17/02/2007, UTC+8 = 18/02/2007), Tết 1985 (UTC+7 = 21/01/1985,
+#           UTC+8 = 20/02/1985), Tết 2020 = 25/01/2020, 2023 = 22/01/2023, 2024 = 10/02/2024,
+#           2025 = 29/01/2025.
+#   [TM-B5.3] ThuyetMinhChiTiet_2 mục 5.2, Bảng 5.3 "Bộ ngày thử và kết quả mong đợi" (hàng
+#           17/2/2007 và 10/2/1985). Thuyết minh tự ghi là các hàng này "cần được đối chiếu với lịch
+#           tham chiếu có nguồn"; hai hàng ở đây khớp (không mâu thuẫn) với ngày Tết của [TASK].
+#
+# TODO(người soạn): đối chiếu từng dòng với lịch tham chiếu độc lập (ví dụ lịch của Hồ Ngọc Đức,
+# lịch Thiên văn) và ghi số hiệu/ngày truy cập vào cột source trước khi bảo vệ.
+#
+# Các ca tháng nhuận 2020 (nhuận tháng 4) và 2023 (nhuận tháng 2) nằm trong
+# `leap_years` (theo UTC+7, nguồn [TASK]); test kiểm cấu trúc tháng, không kiểm ngày dương cụ thể
+# vì chưa có nguồn truy được cho các ngày đó.
+
+reference_dates:
+  - id: TET-2007-UTC7
+    tz: utc7
+    solar: "2007-02-17"
+    lunar: {year: 2007, month: 1, day: 1, leap: false}
+    source: "[TASK]; [TM-B5.3] hàng 'Mất 17/2/2007' (mùng 1 tháng Giêng Đinh Hợi)"
+  - id: TET-2007-UTC8
+    tz: utc8
+    solar: "2007-02-18"
+    lunar: {year: 2007, month: 1, day: 1, leap: false}
+    source: "[TASK]"
+  - id: CHAP-2006-30-UTC8
+    tz: utc8
+    solar: "2007-02-17"
+    lunar: {year: 2006, month: 12, day: 30, leap: false}
+    source: "[TM-B5.3] hàng 'Mất 17/2/2007', cột UTC+8: 30 tháng Chạp Bính Tuất"
+  - id: TET-1985-UTC7
+    tz: utc7
+    solar: "1985-01-21"
+    lunar: {year: 1985, month: 1, day: 1, leap: false}
+    source: "[TASK]"
+  - id: TET-1985-UTC8
+    tz: utc8
+    solar: "1985-02-20"
+    lunar: {year: 1985, month: 1, day: 1, leap: false}
+    source: "[TASK]"
+  - id: D-1985-02-10-UTC7
+    tz: utc7
+    solar: "1985-02-10"
+    lunar: {year: 1985, month: 1, day: 21, leap: false}
+    source: "[TM-B5.3] hàng 'Mất 10/2/1985': 21 tháng Giêng Ất Sửu"
+  - id: D-1985-02-10-UTC8
+    tz: utc8
+    solar: "1985-02-10"
+    lunar: {year: 1984, month: 12, day: 21, leap: false}
+    source: "[TM-B5.3] hàng 'Mất 10/2/1985', cột UTC+8: 21 tháng Chạp Giáp Tý"
+  - id: TET-2020-UTC7
+    tz: utc7
+    solar: "2020-01-25"
+    lunar: {year: 2020, month: 1, day: 1, leap: false}
+    source: "[TASK]"
+  - id: TET-2023-UTC7
+    tz: utc7
+    solar: "2023-01-22"
+    lunar: {year: 2023, month: 1, day: 1, leap: false}
+    source: "[TASK]"
+  - id: TET-2024-UTC7
+    tz: utc7
+    solar: "2024-02-10"
+    lunar: {year: 2024, month: 1, day: 1, leap: false}
+    source: "[TASK]"
+  - id: TET-2025-UTC7
+    tz: utc7
+    solar: "2025-01-29"
+    lunar: {year: 2025, month: 1, day: 1, leap: false}
+    source: "[TASK]"
+
+# Năm nhuận theo UTC+7 (nguồn [TASK]): tháng nhuận là tháng thứ leap_month.
+leap_years:
+  - {year: 2020, leap_month: 4, tz: utc7, source: "[TASK]"}
+  - {year: 2023, leap_month: 2, tz: utc7, source: "[TASK]"}
+
+# Năm không nhuận (suy ra từ [TASK]: từ Tết 2020 đến Tết 2021 là năm nhuận; 2021 không được nêu nhuận).
+# Chỉ dùng cho TC09 "mùng 1 tháng Giêng nhuận năm 2021" (thuyết minh, mục TC09): ngày không tồn tại.
+no_leap_years:
+  - {year: 2021, tz: utc7, source: "ThuyetMinhChiTiet_2 TC09 (nhập mùng 1 tháng Giêng nhuận năm 2021 phải báo không tồn tại)"}
