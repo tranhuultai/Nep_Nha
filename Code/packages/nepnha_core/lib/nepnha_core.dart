@@ -7,6 +7,7 @@ export 'src/calendar/lunar_calendar_service.dart';
 export 'src/calendar/lunar_converter.dart';
 export 'src/calendar/solar_term.dart';
 export 'src/export/export_policy.dart';
+export 'src/export/merge_detector.dart';
 export 'src/family/family_graph.dart';
 export 'src/kinship/path_finder.dart';
 export 'src/models/content.dart';
