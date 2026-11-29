@@ -1,0 +1,7 @@
+# Cục bộ của TV1 — không đưa lên GitHub (nhóm C)
+work/active-story.json
+work/progress.md
+work/*.draft.md
+reports/
+**/__pycache__/
+*.pyc
