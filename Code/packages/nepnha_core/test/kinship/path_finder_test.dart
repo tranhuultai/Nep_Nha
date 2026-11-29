@@ -306,13 +306,24 @@ void main() {
       expect(pathOf(k, 'Con', 'Thim'), [f, y, s]);
     });
 
-    test('AC#3 TC-SD: cháu ruột (con của anh chị em) -> OutOfScopeKinship', () {
-      expectOutOfScope(k.findPath('Chu', 'ConAn'));
+    // Đổi ở story 4.2 (AC1 "hai chiều"): chiều ngược của mọi quan hệ trong phạm vi §4.6.1 cũng nằm trong phạm vi.
+    // Trước đây hai ca này kỳ vọng OutOfScopeKinship; nay là đường đi của chiều ngược (chú -> cháu, thím -> cháu).
+    test('AC#3 TC-SD: cháu ruột (con của anh chị em) là chiều ngược của chú/bác -> trong phạm vi (4.2)', () {
+      // An (order 1) là anh của Chu (order 2): Chu -> An (anh) -> ConAn (con).
+      expect(pathOf(k, 'Chu', 'ConAn'), [o, c]);
     });
 
-    test('AC#3 TC-PSD: con của anh chị em vợ/chồng -> OutOfScopeKinship', () {
-      // Vo ~ ChiVo cùng cha VF; Anh cũng con VF: An -> Vo -> Anh -> ConAnh.
-      expectOutOfScope(k.findPath('An', 'ConAnh'));
+    test('AC#3 TC-PSD: cháu của vợ/chồng là chiều ngược của thím/mợ -> trong phạm vi (4.2)', () {
+      // Vo ~ Anh cùng cha VF (không birthOrder -> sibling): An -> Vo -> Anh -> ConAnh.
+      expect(pathOf(k, 'An', 'ConAnh'), [s, KinshipStep.sibling, c]);
+    });
+
+    test('AC#3 TC-PSD thím: thím (vợ của chú) gọi cháu ruột của chồng -> [spouse, olderSibling, child]', () {
+      expect(pathOf(k, 'Thim', 'Con'), [s, o, c]);
+    });
+
+    test('AC#3 TC-ngoài-phạm-vi-vẫn-ngoài: chắt của anh chị em (SDD) vẫn -> OutOfScopeKinship', () {
+      expectOutOfScope(k.findPath('Chu', 'ChauRuot'));
     });
   });
 

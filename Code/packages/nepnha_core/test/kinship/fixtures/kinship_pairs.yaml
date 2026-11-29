@@ -1,0 +1,93 @@
+# Story 4.2 AC4: bộ cặp đáp án xưng hô. Đáp án CHỈ lấy từ ThuyetMinhChiTiet_2 (Bảng 5.2, §5.1.2, TC11 ở Bảng 5.5).
+# Mọi cặp: pending_crosscheck: true cho tới khi story 7.1 đối chiếu sách bậc B (thuyết minh §5.1.2).
+# Cây gia đình là tổng hợp của QA: Bảng 5.2 ghi "theo gia đình mẫu" nhưng không nêu cây, nên thứ sinh được chọn để ra
+# đúng đáp án của bảng (quy ước thứ: birthOrder 1 = thứ Hai, 2 = Ba, 3 = Tư, 4 = Năm; người cuối = Út).
+# Câu giải thích: chỉ "vợ của em trai mẹ" có trong tài liệu (AC1, TC11); các câu còn lại theo cùng mẫu, QA suy ra,
+#   cần người soạn xác nhận (TODO(người soạn)).
+# Chiều ngược (to_calls_from): chỉ có đáp án "cháu" cho vợ của cậu (TC11); các cặp khác để null = chưa có nguồn, test bỏ qua.
+# Người: id, g (m/f), f (cha), m (mẹ), o (birthOrder, bỏ trống = chưa rõ). Hôn nhân: [a, b].
+
+families:
+  chu: # cha f (1) có em trai chú (4) không phải út (z = 5); c là con của f
+    persons:
+      - {id: gf, g: m}
+      - {id: f, g: m, f: gf, o: 1}
+      - {id: x2, g: m, f: gf, o: 2}
+      - {id: x3, g: m, f: gf, o: 3}
+      - {id: chu, g: m, f: gf, o: 4}
+      - {id: z, g: f, f: gf, o: 5}
+      - {id: w, g: f}
+      - {id: c, g: m, f: f}
+    marriages: [[chu, w]]
+  cau: # mẹ m (1) có em trai cậu (2) là út
+    persons:
+      - {id: gf, g: m}
+      - {id: m, g: f, f: gf, o: 1}
+      - {id: cau, g: m, f: gf, o: 2}
+      - {id: w, g: f}
+      - {id: c, g: m, m: m}
+    marriages: [[cau, w]]
+  cau_khong_thu: # như cau nhưng không biết thứ tự sinh (Testing: bỏ thứ, vẫn gọi "mợ")
+    persons:
+      - {id: gf, g: m}
+      - {id: m, g: f, f: gf}
+      - {id: cau, g: m, f: gf}
+      - {id: w, g: f}
+      - {id: c, g: m, m: m}
+    marriages: [[cau, w]]
+  di: # mẹ m (1) có em gái dì (3) không phải út (y = 4)
+    persons:
+      - {id: gf, g: m}
+      - {id: m, g: f, f: gf, o: 1}
+      - {id: x2, g: m, f: gf, o: 2}
+      - {id: di, g: f, f: gf, o: 3}
+      - {id: y, g: m, f: gf, o: 4}
+      - {id: h, g: m}
+      - {id: c, g: m, m: m}
+    marriages: [[di, h]]
+  co: # cha f (1) có em gái cô (2) là út
+    persons:
+      - {id: gf, g: m}
+      - {id: f, g: m, f: gf, o: 1}
+      - {id: co, g: f, f: gf, o: 2}
+      - {id: h, g: m}
+      - {id: c, g: m, f: f}
+    marriages: [[co, h]]
+
+pairs:
+  - id: bang52-vo-chu
+    source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2", row: "Vợ của chú", section: "5.1.2"}
+    pending_crosscheck: true
+    family: chu
+    from: c
+    to: w
+    north: {from_calls_to: "thím", to_calls_from: null}
+    south: {from_calls_to: "thím Năm", to_calls_from: null}
+    explanation: "vợ của em trai cha"
+  - id: bang52-vo-cau-TC11
+    source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2; Bảng 5.5 TC11", row: "Vợ của cậu", section: "5.1.2"}
+    pending_crosscheck: true
+    family: cau
+    from: c
+    to: w
+    north: {from_calls_to: "mợ", to_calls_from: null}
+    south: {from_calls_to: "mợ Út", to_calls_from: "cháu"}
+    explanation: "vợ của em trai mẹ"
+  - id: bang52-chong-di
+    source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2", row: "Chồng của dì", section: "5.1.2"}
+    pending_crosscheck: true
+    family: di
+    from: c
+    to: h
+    north: {from_calls_to: "chú", to_calls_from: null}
+    south: {from_calls_to: "dượng Tư", to_calls_from: null}
+    explanation: "chồng của em gái mẹ"
+  - id: bang52-chong-co
+    source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2", row: "Chồng của cô", section: "5.1.2"}
+    pending_crosscheck: true
+    family: co
+    from: c
+    to: h
+    north: {from_calls_to: "chú", to_calls_from: null}
+    south: {from_calls_to: "dượng Út", to_calls_from: null}
+    explanation: "chồng của em gái cha"
