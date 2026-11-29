@@ -1,0 +1,964 @@
+# BMAD Sprint Status — Sequencing System-of-Record
+# Generated: 2026-11-28T14:34:38Z
+# Project: Nếp Nhà
+#
+# STATUS LIFECYCLE (view only — not a metric): backlog → ready-for-dev → in-progress → review → done
+# CAPACITY MODEL: wave width; nhóm 2 người nên mỗi lúc chạy tối đa 1 story của TV1 + 1 story của TV2 (xem parallelization-plan.md).
+# planned_sprint lấy theo PROJECT_PLAN; planned_sprint S2 = cần xác minh trong repo ngày 30/11 (done nếu đạt AC).
+
+project_name: "Nếp Nhà"
+track: "Enterprise"
+generated_at: "2026-11-28T14:34:38Z"
+last_updated: "2026-11-28T14:34:38Z"
+
+epics:
+  - id: "epic-1"
+    title: "Nền tảng ứng dụng và tài khoản"
+    description: "Khung monorepo, hợp đồng lõi, CSDL, tài khoản email, tài khoản Play và trang chính sách — nền cho mọi epic khác."
+    status: in-progress
+    story_ids:
+      - "1.1.monorepo-ci-app-shell"
+      - "1.2.core-contracts"
+      - "1.3.family-db-repositories"
+      - "1.4.auth-email"
+      - "1.5.play-console-policy-site"
+  - id: "epic-2"
+    title: "Gia phả và ngày mất theo lịch đúng thời kỳ"
+    description: "Dựng gia phả nhiều đời và nhập ngày mất được đổi theo lịch của đúng thời kỳ và vùng."
+    status: backlog
+    story_ids:
+      - "2.1.lunar-converter"
+      - "2.2.can-chi-solar-terms"
+      - "2.3.era-rules-death-conversion"
+      - "2.4.calendar-sweep-answer-key"
+      - "2.5.family-graph"
+      - "2.6.family-tree-screen"
+      - "2.7.person-profile-quick-add"
+      - "2.8.death-date-entry"
+  - id: "epic-3"
+    title: "Lịch giỗ, lễ tết, nhắc và nếp nhà"
+    description: "Tự sinh lịch giỗ 20 năm, lễ tết, nhắc trước 7/3/1/0 ngày và áp nếp nhà."
+    status: backlog
+    story_ids:
+      - "3.1.gio-scheduler"
+      - "3.2.today-calendar-screens"
+      - "3.3.reminders-ics-invite"
+      - "3.4.family-rules-screen"
+  - id: "epic-4"
+    title: "Xưng hô theo vai vế và vùng miền"
+    description: "Tính cách xưng hô hai chiều kèm giải thích, theo miền Bắc hoặc Nam."
+    status: backlog
+    story_ids:
+      - "4.1.kinship-path-finder"
+      - "4.2.kinship-address-rules"
+      - "4.3.kinship-screen"
+  - id: "epic-5"
+    title: "Lời kể và lời dặn của ông bà"
+    description: "Ghi âm lời kể theo câu hỏi gợi ý, gắn đúng người, có lời đồng ý."
+    status: backlog
+    story_ids:
+      - "5.1.prompt-service"
+      - "5.2.recording-screen"
+  - id: "epic-6"
+    title: "Tra cứu, hỏi đáp phong tục có nguồn"
+    description: "Tra cứu và hỏi đáp chỉ bằng thẻ có nguồn bậc A/B, từ chối bói toán, đủ 30 thẻ."
+    status: in-progress
+    story_ids:
+      - "6.1.content-pipeline"
+      - "6.2.qa-test-question-set"
+      - "6.3.qa-service"
+      - "6.4.customs-screen"
+      - "6.5.cards-tho-cung-to-tien"
+      - "6.6.cards-van-khan"
+      - "6.7.cards-xung-ho"
+      - "6.8.cards-le-vat"
+      - "6.9.cards-ban-tho"
+      - "6.10.cards-le-tet"
+  - id: "epic-7"
+    title: "Văn khấn tự điền danh xưng"
+    description: "Soạn văn khấn từ mẫu bậc B, tự điền ngày âm, can chi, danh xưng trong phạm vi đã kiểm."
+    status: backlog
+    story_ids:
+      - "7.1.ritual-templates-crosscheck"
+      - "7.2.ritual-service"
+      - "7.3.ritual-screen"
+  - id: "epic-8"
+    title: "Xuất sổ gia phả và tệp .nepnha"
+    description: "Xuất PDF và .nepnha hai chế độ, ẩn người còn sống khi gửi họ hàng."
+    status: backlog
+    story_ids:
+      - "8.1.export-policy"
+      - "8.2.merge-detector"
+      - "8.3.nepnha-archive"
+      - "8.4.pdf-book-export"
+  - id: "epic-9"
+    title: "Sao lưu, bảo mật và xóa tài khoản"
+    description: "Sao lưu/khôi phục lên Firestore, luật bảo mật được kiểm thử, xóa tài khoản."
+    status: backlog
+    story_ids:
+      - "9.1.firestore-backup-restore"
+      - "9.2.firestore-rules-tests"
+      - "9.3.delete-account"
+  - id: "epic-10"
+    title: "Phát hành, kiểm thử chấp nhận và nghiệm thu"
+    description: "Thử nghiệm kín trên Play trước 11/12, kiểm thử máy thật, kiểm thử chéo, chấp nhận, giả thuyết, tài liệu."
+    status: in-progress
+    story_ids:
+      - "10.1.release-closed-testing"
+      - "10.2.device-matrix-tests"
+      - "10.3.acceptance-sus"
+      - "10.4.cross-test-tv2-features"
+      - "10.5.cross-test-tv1-features"
+      - "10.6.survey-interviews"
+      - "10.7.hypotheses-summary"
+      - "10.8.docs-core-modules"
+      - "10.9.docs-app-readme"
+
+stories:
+  - id: "1.1.monorepo-ci-app-shell"
+    title: "Khung monorepo, CI và app shell"
+    epic_id: "epic-1"
+    status: ready-for-dev
+    file: "bmad-output/stories/1.1.monorepo-ci-app-shell.story.md"
+    parallel_set: 1
+    owner: "TV2"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies: []
+    owned_scope:
+      - "pubspec.yaml"
+      - "melos.yaml"
+      - "app/pubspec.yaml"
+      - "app/android/build.gradle.kts"
+      - "app/android/settings.gradle.kts"
+      - "app/android/gradle.properties"
+      - "app/android/app/build.gradle.kts"
+      - "app/android/app/src/main/"
+      - "app/lib/main.dart"
+      - "app/lib/app/"
+      - "app/test/app/"
+      - ".github/workflows/ci.yml"
+      - ".github/CODEOWNERS"
+      - ".github/pull_request_template.md"
+      - ".gitignore"
+      - "analysis_options.yaml"
+      - "packages/nepnha_core/pubspec.yaml"
+  - id: "1.2.core-contracts"
+    title: "Hợp đồng lõi: model, ports, Result"
+    epic_id: "epic-1"
+    status: ready-for-dev
+    file: "bmad-output/stories/1.2.core-contracts.story.md"
+    parallel_set: 1
+    owner: "TV1"
+    estimate_hours: 5
+    planned_sprint: "S2"
+    dependencies: []
+    owned_scope:
+      - "packages/nepnha_core/lib/nepnha_core.dart"
+      - "packages/nepnha_core/lib/src/models/"
+      - "packages/nepnha_core/lib/src/ports/"
+      - "packages/nepnha_core/lib/src/result/"
+      - "packages/nepnha_core/lib/testing/"
+      - "packages/nepnha_core/test/models/"
+  - id: "1.5.play-console-policy-site"
+    title: "Tài khoản Play Console, trang chính sách và xóa tài khoản"
+    epic_id: "epic-1"
+    status: ready-for-dev
+    file: "bmad-output/stories/1.5.play-console-policy-site.story.md"
+    parallel_set: 1
+    owner: "TV2"
+    estimate_hours: 3
+    planned_sprint: "S2"
+    dependencies: []
+    owned_scope:
+      - "site/"
+      - "docs/release/store-listing.md"
+  - id: "1.3.family-db-repositories"
+    title: "CSDL family.db và các repository"
+    epic_id: "epic-1"
+    status: backlog
+    file: "bmad-output/stories/1.3.family-db-repositories.story.md"
+    parallel_set: 2
+    owner: "TV2"
+    estimate_hours: 8
+    planned_sprint: "S2"
+    dependencies:
+      - "1.1.monorepo-ci-app-shell"
+      - "1.2.core-contracts"
+    owned_scope:
+      - "app/lib/data/db/"
+      - "app/lib/data/family_repository.dart"
+      - "app/lib/data/person_repository.dart"
+      - "app/lib/data/death_date_repository.dart"
+      - "app/lib/data/recording_repository.dart"
+      - "app/lib/data/family_rules_repository.dart"
+      - "app/lib/data/reminder_repository.dart"
+      - "app/lib/data/media_storage.dart"
+      - "app/test/data/"
+  - id: "1.4.auth-email"
+    title: "Đăng ký, đăng nhập, quên mật khẩu"
+    epic_id: "epic-1"
+    status: backlog
+    file: "bmad-output/stories/1.4.auth-email.story.md"
+    parallel_set: 2
+    owner: "TV2"
+    estimate_hours: 8
+    planned_sprint: "S2"
+    dependencies:
+      - "1.1.monorepo-ci-app-shell"
+    owned_scope:
+      - "app/lib/services/auth_service.dart"
+      - "app/lib/features/auth/"
+      - "app/test/features/auth/"
+      - "app/test/services/auth_service_test.dart"
+      - "firebase/firebase.json"
+      - "firebase/.firebaserc"
+      - "app/android/app/google-services.json"
+  - id: "2.1.lunar-converter"
+    title: "Bộ đổi dương ↔ âm có tham số múi giờ"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.1.lunar-converter.story.md"
+    parallel_set: 2
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies:
+      - "1.2.core-contracts"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/calendar/astro.dart"
+      - "packages/nepnha_core/lib/src/calendar/lunar_converter.dart"
+      - "packages/nepnha_core/lib/src/calendar/README.md"
+      - "packages/nepnha_core/test/calendar/converter_test.dart"
+      - "packages/nepnha_core/test/calendar/fixtures/reference_dates.yaml"
+  - id: "2.5.family-graph"
+    title: "FamilyGraph: đời, nhánh, thêm nhanh theo quan hệ"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.5.family-graph.story.md"
+    parallel_set: 2
+    owner: "TV1"
+    estimate_hours: 2
+    planned_sprint: "S2"
+    dependencies:
+      - "1.2.core-contracts"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/family/"
+      - "packages/nepnha_core/test/family/"
+  - id: "2.2.can-chi-solar-terms"
+    title: "Can chi và tiết khí"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.2.can-chi-solar-terms.story.md"
+    parallel_set: 3
+    owner: "TV1"
+    estimate_hours: 4
+    planned_sprint: "S2"
+    dependencies:
+      - "2.1.lunar-converter"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/calendar/can_chi.dart"
+      - "packages/nepnha_core/lib/src/calendar/solar_term.dart"
+      - "packages/nepnha_core/test/calendar/can_chi_test.dart"
+      - "packages/nepnha_core/test/calendar/solar_term_test.dart"
+  - id: "2.3.era-rules-death-conversion"
+    title: "Chọn lịch theo thời kỳ, vùng cho ngày mất"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.3.era-rules-death-conversion.story.md"
+    parallel_set: 3
+    owner: "TV1"
+    estimate_hours: 5
+    planned_sprint: "S2"
+    dependencies:
+      - "2.1.lunar-converter"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/calendar/era_rules.dart"
+      - "packages/nepnha_core/lib/src/calendar/lunar_calendar_service.dart"
+      - "packages/nepnha_core/test/calendar/era_rules_test.dart"
+  - id: "2.6.family-tree-screen"
+    title: "Màn hình Gia phả theo đời, theo nhánh"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.6.family-tree-screen.story.md"
+    parallel_set: 3
+    owner: "TV2"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "2.5.family-graph"
+    owned_scope:
+      - "app/lib/features/family_tree/"
+      - "app/test/features/family_tree/"
+  - id: "2.4.calendar-sweep-answer-key"
+    title: "Bộ kiểm thử quét 1900–2100 và bộ ca có đáp án"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.4.calendar-sweep-answer-key.story.md"
+    parallel_set: 4
+    owner: "TV1"
+    estimate_hours: 5
+    planned_sprint: "S2"
+    dependencies:
+      - "2.1.lunar-converter"
+      - "2.3.era-rules-death-conversion"
+    owned_scope:
+      - "packages/nepnha_core/test/calendar/sweep_test.dart"
+      - "packages/nepnha_core/test/calendar/fixtures/answer_key.yaml"
+      - "packages/nepnha_core/test/calendar/answer_key_test.dart"
+      - ".github/workflows/calendar-sweep.yml"
+  - id: "2.7.person-profile-quick-add"
+    title: "Hồ sơ người và thêm nhanh theo quan hệ"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.7.person-profile-quick-add.story.md"
+    parallel_set: 4
+    owner: "TV2"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "2.5.family-graph"
+      - "2.6.family-tree-screen"
+    owned_scope:
+      - "app/lib/features/person/"
+      - "app/test/features/person/"
+  - id: "2.8.death-date-entry"
+    title: "Màn hình nhập ngày mất"
+    epic_id: "epic-2"
+    status: backlog
+    file: "bmad-output/stories/2.8.death-date-entry.story.md"
+    parallel_set: 5
+    owner: "TV2"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "2.3.era-rules-death-conversion"
+      - "2.7.person-profile-quick-add"
+    owned_scope:
+      - "app/lib/features/death_date/"
+      - "app/test/features/death_date/"
+  - id: "3.1.gio-scheduler"
+    title: "GioScheduler, lễ tết và ReminderPlanner"
+    epic_id: "epic-3"
+    status: backlog
+    file: "bmad-output/stories/3.1.gio-scheduler.story.md"
+    parallel_set: 4
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S3a"
+    dependencies:
+      - "2.1.lunar-converter"
+      - "2.2.can-chi-solar-terms"
+      - "2.3.era-rules-death-conversion"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/gio/"
+      - "packages/nepnha_core/test/gio/"
+  - id: "3.2.today-calendar-screens"
+    title: "Màn hình Hôm nay và Lịch tháng"
+    epic_id: "epic-3"
+    status: backlog
+    file: "bmad-output/stories/3.2.today-calendar-screens.story.md"
+    parallel_set: 5
+    owner: "TV2"
+    estimate_hours: 7
+    planned_sprint: "S3a"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "3.1.gio-scheduler"
+    owned_scope:
+      - "app/lib/features/today/"
+      - "app/lib/features/calendar/"
+      - "app/test/features/today/"
+      - "app/test/features/calendar/"
+  - id: "3.3.reminders-ics-invite"
+    title: "Nhắc, thêm vào lịch, lời mời giỗ"
+    epic_id: "epic-3"
+    status: backlog
+    file: "bmad-output/stories/3.3.reminders-ics-invite.story.md"
+    parallel_set: 5
+    owner: "TV2"
+    estimate_hours: 7
+    planned_sprint: "S3a"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "3.1.gio-scheduler"
+    owned_scope:
+      - "app/lib/services/notification_service.dart"
+      - "app/lib/services/ics_service.dart"
+      - "app/lib/features/reminders/"
+      - "app/test/features/reminders/"
+      - "app/test/services/notification_service_test.dart"
+  - id: "3.4.family-rules-screen"
+    title: "Màn hình Nếp nhà (quy tắc giỗ)"
+    epic_id: "epic-3"
+    status: backlog
+    file: "bmad-output/stories/3.4.family-rules-screen.story.md"
+    parallel_set: 5
+    owner: "TV2"
+    estimate_hours: 3
+    planned_sprint: "S3b"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "3.1.gio-scheduler"
+    owned_scope:
+      - "app/lib/features/family_rules/"
+      - "app/test/features/family_rules/"
+  - id: "4.1.kinship-path-finder"
+    title: "Tìm đường quan hệ giữa hai người"
+    epic_id: "epic-4"
+    status: backlog
+    file: "bmad-output/stories/4.1.kinship-path-finder.story.md"
+    parallel_set: 3
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies:
+      - "1.2.core-contracts"
+      - "2.5.family-graph"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/kinship/path_finder.dart"
+      - "packages/nepnha_core/test/kinship/path_finder_test.dart"
+  - id: "4.2.kinship-address-rules"
+    title: "Luật xưng hô Bắc/Nam và giải thích"
+    epic_id: "epic-4"
+    status: backlog
+    file: "bmad-output/stories/4.2.kinship-address-rules.story.md"
+    parallel_set: 4
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies:
+      - "4.1.kinship-path-finder"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/kinship/kinship_service.dart"
+      - "packages/nepnha_core/lib/src/kinship/rules_north.dart"
+      - "packages/nepnha_core/lib/src/kinship/rules_south.dart"
+      - "packages/nepnha_core/test/kinship/kinship_service_test.dart"
+      - "packages/nepnha_core/test/kinship/fixtures/kinship_pairs.yaml"
+  - id: "4.3.kinship-screen"
+    title: "Màn hình Xưng hô"
+    epic_id: "epic-4"
+    status: backlog
+    file: "bmad-output/stories/4.3.kinship-screen.story.md"
+    parallel_set: 5
+    owner: "TV1"
+    estimate_hours: 4
+    planned_sprint: "S3b"
+    dependencies:
+      - "4.2.kinship-address-rules"
+      - "1.3.family-db-repositories"
+    owned_scope:
+      - "app/lib/features/kinship/"
+      - "app/test/features/kinship/"
+  - id: "5.1.prompt-service"
+    title: "Câu hỏi gợi ý và thứ tự theo mục còn thiếu"
+    epic_id: "epic-5"
+    status: backlog
+    file: "bmad-output/stories/5.1.prompt-service.story.md"
+    parallel_set: 2
+    owner: "TV1"
+    estimate_hours: 3
+    planned_sprint: "S3a"
+    dependencies:
+      - "1.2.core-contracts"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/prompts/"
+      - "packages/nepnha_core/test/prompts/"
+      - "content/prompts.yaml"
+  - id: "5.2.recording-screen"
+    title: "Ghi âm lời kể có lời đồng ý"
+    epic_id: "epic-5"
+    status: backlog
+    file: "bmad-output/stories/5.2.recording-screen.story.md"
+    parallel_set: 5
+    owner: "TV2"
+    estimate_hours: 6
+    planned_sprint: "S3b"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "2.7.person-profile-quick-add"
+      - "5.1.prompt-service"
+    owned_scope:
+      - "app/lib/features/recording/"
+      - "app/test/features/recording/"
+  - id: "6.2.qa-test-question-set"
+    title: "Bộ ≥ 60 câu hỏi thử có đáp án"
+    epic_id: "epic-6"
+    status: ready-for-dev
+    file: "bmad-output/stories/6.2.qa-test-question-set.story.md"
+    parallel_set: 1
+    owner: "TV2"
+    estimate_hours: 3
+    planned_sprint: "S3a"
+    dependencies: []
+    owned_scope:
+      - "packages/nepnha_core/test/qa/fixtures/questions.yaml"
+  - id: "6.5.cards-tho-cung-to-tien"
+    title: "5 thẻ chủ đề Thờ cúng tổ tiên"
+    epic_id: "epic-6"
+    status: ready-for-dev
+    file: "bmad-output/stories/6.5.cards-tho-cung-to-tien.story.md"
+    parallel_set: 1
+    owner: "TV1"
+    estimate_hours: 5
+    planned_sprint: "S2"
+    dependencies: []
+    owned_scope:
+      - "content/cards/tho-cung-to-tien/"
+      - "content/sources/tho-cung-to-tien.yaml"
+  - id: "6.6.cards-van-khan"
+    title: "5 thẻ chủ đề Văn khấn"
+    epic_id: "epic-6"
+    status: ready-for-dev
+    file: "bmad-output/stories/6.6.cards-van-khan.story.md"
+    parallel_set: 1
+    owner: "TV1"
+    estimate_hours: 5
+    planned_sprint: "S2"
+    dependencies: []
+    owned_scope:
+      - "content/cards/van-khan/"
+      - "content/sources/van-khan.yaml"
+  - id: "6.7.cards-xung-ho"
+    title: "5 thẻ chủ đề Cách xưng hô"
+    epic_id: "epic-6"
+    status: ready-for-dev
+    file: "bmad-output/stories/6.7.cards-xung-ho.story.md"
+    parallel_set: 1
+    owner: "TV1"
+    estimate_hours: 5
+    planned_sprint: "S3a"
+    dependencies: []
+    owned_scope:
+      - "content/cards/xung-ho/"
+      - "content/sources/xung-ho.yaml"
+  - id: "6.8.cards-le-vat"
+    title: "5 thẻ chủ đề Lễ vật"
+    epic_id: "epic-6"
+    status: ready-for-dev
+    file: "bmad-output/stories/6.8.cards-le-vat.story.md"
+    parallel_set: 1
+    owner: "TV2"
+    estimate_hours: 5
+    planned_sprint: "S3a"
+    dependencies: []
+    owned_scope:
+      - "content/cards/le-vat/"
+      - "content/sources/le-vat.yaml"
+  - id: "6.9.cards-ban-tho"
+    title: "5 thẻ chủ đề Bàn thờ"
+    epic_id: "epic-6"
+    status: ready-for-dev
+    file: "bmad-output/stories/6.9.cards-ban-tho.story.md"
+    parallel_set: 1
+    owner: "TV1"
+    estimate_hours: 5
+    planned_sprint: "S3b"
+    dependencies: []
+    owned_scope:
+      - "content/cards/ban-tho/"
+      - "content/sources/ban-tho.yaml"
+  - id: "6.10.cards-le-tet"
+    title: "5 thẻ chủ đề Lễ tết"
+    epic_id: "epic-6"
+    status: ready-for-dev
+    file: "bmad-output/stories/6.10.cards-le-tet.story.md"
+    parallel_set: 1
+    owner: "TV2"
+    estimate_hours: 5
+    planned_sprint: "S3b"
+    dependencies: []
+    owned_scope:
+      - "content/cards/le-tet/"
+      - "content/sources/le-tet.yaml"
+  - id: "6.1.content-pipeline"
+    title: "Pipeline nội dung và cổng phát hành"
+    epic_id: "epic-6"
+    status: backlog
+    file: "bmad-output/stories/6.1.content-pipeline.story.md"
+    parallel_set: 2
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S3a"
+    dependencies:
+      - "1.2.core-contracts"
+    owned_scope:
+      - "content/schema/"
+      - "content/cards/ranh-gioi/"
+      - "tools/"
+      - "packages/nepnha_core/lib/src/qa/text_normalizer.dart"
+      - "packages/nepnha_core/lib/src/qa/publish_gate.dart"
+      - "packages/nepnha_core/test/qa/text_normalizer_test.dart"
+      - "packages/nepnha_core/test/qa/publish_gate_test.dart"
+      - "app/assets/content.db"
+      - ".github/workflows/content.yml"
+      - "content/sources.yaml"
+  - id: "6.3.qa-service"
+    title: "QaService: chuẩn hóa, từ chối, khớp, gợi ý"
+    epic_id: "epic-6"
+    status: backlog
+    file: "bmad-output/stories/6.3.qa-service.story.md"
+    parallel_set: 3
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S3b"
+    dependencies:
+      - "6.1.content-pipeline"
+      - "6.2.qa-test-question-set"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/qa/qa_service.dart"
+      - "packages/nepnha_core/lib/src/qa/refusal_filter.dart"
+      - "packages/nepnha_core/test/qa/qa_service_test.dart"
+      - "content/refusal_terms.yaml"
+  - id: "6.4.customs-screen"
+    title: "Màn hình Phong tục và ContentRepository"
+    epic_id: "epic-6"
+    status: backlog
+    file: "bmad-output/stories/6.4.customs-screen.story.md"
+    parallel_set: 4
+    owner: "TV1"
+    estimate_hours: 7
+    planned_sprint: "S3b"
+    dependencies:
+      - "6.1.content-pipeline"
+      - "6.3.qa-service"
+    owned_scope:
+      - "app/lib/features/customs/"
+      - "app/test/features/customs/"
+  - id: "7.1.ritual-templates-crosscheck"
+    title: "3 mẫu văn khấn bậc B và đối chiếu xưng hô"
+    epic_id: "epic-7"
+    status: backlog
+    file: "bmad-output/stories/7.1.ritual-templates-crosscheck.story.md"
+    parallel_set: 5
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S4a"
+    dependencies:
+      - "4.2.kinship-address-rules"
+      - "6.1.content-pipeline"
+    owned_scope:
+      - "content/rituals/"
+      - "packages/nepnha_core/test/kinship/fixtures/kinship_pairs.yaml"
+      - "content/sources/rituals.yaml"
+  - id: "7.2.ritual-service"
+    title: "RitualService tự điền danh xưng"
+    epic_id: "epic-7"
+    status: backlog
+    file: "bmad-output/stories/7.2.ritual-service.story.md"
+    parallel_set: 6
+    owner: "TV1"
+    estimate_hours: 4
+    planned_sprint: "S4a"
+    dependencies:
+      - "2.2.can-chi-solar-terms"
+      - "4.2.kinship-address-rules"
+      - "7.1.ritual-templates-crosscheck"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/ritual/"
+      - "packages/nepnha_core/test/ritual/"
+  - id: "7.3.ritual-screen"
+    title: "Màn hình Văn khấn"
+    epic_id: "epic-7"
+    status: backlog
+    file: "bmad-output/stories/7.3.ritual-screen.story.md"
+    parallel_set: 7
+    owner: "TV1"
+    estimate_hours: 4
+    planned_sprint: "S4a"
+    dependencies:
+      - "7.2.ritual-service"
+    owned_scope:
+      - "app/lib/features/ritual/"
+      - "app/test/features/ritual/"
+  - id: "8.1.export-policy"
+    title: "ExportPolicy ẩn người còn sống"
+    epic_id: "epic-8"
+    status: backlog
+    file: "bmad-output/stories/8.1.export-policy.story.md"
+    parallel_set: 2
+    owner: "TV1"
+    estimate_hours: 2
+    planned_sprint: "S3b"
+    dependencies:
+      - "1.2.core-contracts"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/export/export_policy.dart"
+      - "packages/nepnha_core/test/export/export_policy_test.dart"
+  - id: "8.2.merge-detector"
+    title: "Phát hiện người trùng khi nhập"
+    epic_id: "epic-8"
+    status: backlog
+    file: "bmad-output/stories/8.2.merge-detector.story.md"
+    parallel_set: 3
+    owner: "TV1"
+    estimate_hours: 2
+    planned_sprint: "S4a"
+    dependencies:
+      - "1.2.core-contracts"
+      - "6.1.content-pipeline"
+    owned_scope:
+      - "packages/nepnha_core/lib/src/export/merge_detector.dart"
+      - "packages/nepnha_core/test/export/merge_detector_test.dart"
+  - id: "8.3.nepnha-archive"
+    title: "Xuất, nhập tệp .nepnha hai chế độ"
+    epic_id: "epic-8"
+    status: backlog
+    file: "bmad-output/stories/8.3.nepnha-archive.story.md"
+    parallel_set: 4
+    owner: "TV2"
+    estimate_hours: 6
+    planned_sprint: "S4a"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "8.1.export-policy"
+      - "8.2.merge-detector"
+    owned_scope:
+      - "app/lib/services/nepnha_archive_service.dart"
+      - "app/lib/features/export/nepnha/"
+      - "app/test/services/nepnha_archive_service_test.dart"
+      - "app/test/features/export/nepnha/"
+  - id: "8.4.pdf-book-export"
+    title: "Xuất Sổ gia phả – nếp nhà PDF"
+    epic_id: "epic-8"
+    status: backlog
+    file: "bmad-output/stories/8.4.pdf-book-export.story.md"
+    parallel_set: 5
+    owner: "TV2"
+    estimate_hours: 7
+    planned_sprint: "S4a"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "3.1.gio-scheduler"
+      - "8.1.export-policy"
+    owned_scope:
+      - "app/lib/services/pdf_export_service.dart"
+      - "app/lib/features/export/pdf/"
+      - "app/assets/fonts/"
+      - "app/test/services/pdf_export_service_test.dart"
+  - id: "9.1.firestore-backup-restore"
+    title: "Sao lưu, khôi phục Cloud Firestore"
+    epic_id: "epic-9"
+    status: backlog
+    file: "bmad-output/stories/9.1.firestore-backup-restore.story.md"
+    parallel_set: 3
+    owner: "TV2"
+    estimate_hours: 8
+    planned_sprint: "S4a"
+    dependencies:
+      - "1.3.family-db-repositories"
+      - "1.4.auth-email"
+    owned_scope:
+      - "app/lib/data/backup_repository.dart"
+      - "app/lib/services/backup_service.dart"
+      - "app/lib/features/backup/"
+      - "app/test/services/backup_service_test.dart"
+      - "app/test/features/backup/"
+  - id: "9.2.firestore-rules-tests"
+    title: "Luật Firestore và kiểm thử trên Emulator"
+    epic_id: "epic-9"
+    status: backlog
+    file: "bmad-output/stories/9.2.firestore-rules-tests.story.md"
+    parallel_set: 4
+    owner: "TV2"
+    estimate_hours: 3
+    planned_sprint: "S4a"
+    dependencies:
+      - "9.1.firestore-backup-restore"
+    owned_scope:
+      - "firebase/firestore.rules"
+      - "firebase/test/"
+      - ".github/workflows/firestore-rules.yml"
+  - id: "9.3.delete-account"
+    title: "Xóa tài khoản trong ứng dụng"
+    epic_id: "epic-9"
+    status: backlog
+    file: "bmad-output/stories/9.3.delete-account.story.md"
+    parallel_set: 4
+    owner: "TV2"
+    estimate_hours: 2
+    planned_sprint: "S4b"
+    dependencies:
+      - "1.4.auth-email"
+      - "9.1.firestore-backup-restore"
+    owned_scope:
+      - "app/lib/features/account/"
+      - "app/test/features/account/"
+  - id: "10.6.survey-interviews"
+    title: "Khảo sát 100 phiếu, phỏng vấn 8 người"
+    epic_id: "epic-10"
+    status: ready-for-dev
+    file: "bmad-output/stories/10.6.survey-interviews.story.md"
+    parallel_set: 1
+    owner: "TV1"
+    estimate_hours: 6
+    planned_sprint: "S2"
+    dependencies: []
+    owned_scope:
+      - "docs/research/raw-index.md"
+  - id: "10.2.device-matrix-tests"
+    title: "Thử trên máy thật 3 hãng và ngoại tuyến"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.2.device-matrix-tests.story.md"
+    parallel_set: 6
+    owner: "TV2"
+    estimate_hours: 4
+    planned_sprint: "S3b"
+    dependencies:
+      - "3.3.reminders-ics-invite"
+    owned_scope:
+      - "docs/testing/device-matrix.md"
+  - id: "10.4.cross-test-tv2-features"
+    title: "Kiểm thử chéo phần TV2"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.4.cross-test-tv2-features.story.md"
+    parallel_set: 6
+    owner: "TV1"
+    estimate_hours: 3
+    planned_sprint: "S4a"
+    dependencies:
+      - "8.3.nepnha-archive"
+      - "8.4.pdf-book-export"
+      - "9.1.firestore-backup-restore"
+      - "9.2.firestore-rules-tests"
+      - "9.3.delete-account"
+    owned_scope:
+      - "docs/testing/report-tv2-features.md"
+  - id: "10.9.docs-app-readme"
+    title: "README và tài liệu mô-đun ứng dụng"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.9.docs-app-readme.story.md"
+    parallel_set: 6
+    owner: "TV2"
+    estimate_hours: 2
+    planned_sprint: "S4b"
+    dependencies:
+      - "3.3.reminders-ics-invite"
+      - "3.4.family-rules-screen"
+      - "5.2.recording-screen"
+      - "8.3.nepnha-archive"
+      - "8.4.pdf-book-export"
+      - "9.2.firestore-rules-tests"
+      - "9.3.delete-account"
+    owned_scope:
+      - "README.md"
+      - "docs/modules/app-data.md"
+      - "docs/modules/app-services.md"
+      - "docs/modules/app-features.md"
+  - id: "10.1.release-closed-testing"
+    title: "Pipeline phát hành và kênh thử nghiệm kín"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.1.release-closed-testing.story.md"
+    parallel_set: 7
+    owner: "TV2"
+    estimate_hours: 4
+    planned_sprint: "S3b"
+    dependencies:
+      - "1.5.play-console-policy-site"
+      - "3.2.today-calendar-screens"
+      - "3.3.reminders-ics-invite"
+      - "4.3.kinship-screen"
+      - "5.2.recording-screen"
+      - "6.4.customs-screen"
+      - "10.2.device-matrix-tests"
+      - "3.4.family-rules-screen"
+    owned_scope:
+      - ".github/workflows/release.yml"
+      - "docs/release/README.md"
+      - "app/android/app/signing.gradle.kts"
+  - id: "10.8.docs-core-modules"
+    title: "Tài liệu mô-đun lõi"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.8.docs-core-modules.story.md"
+    parallel_set: 7
+    owner: "TV1"
+    estimate_hours: 2
+    planned_sprint: "S4b"
+    dependencies:
+      - "2.4.calendar-sweep-answer-key"
+      - "3.1.gio-scheduler"
+      - "4.2.kinship-address-rules"
+      - "5.1.prompt-service"
+      - "6.3.qa-service"
+      - "7.2.ritual-service"
+      - "8.1.export-policy"
+      - "8.2.merge-detector"
+    owned_scope:
+      - "docs/modules/core-calendar.md"
+      - "docs/modules/core-gio.md"
+      - "docs/modules/core-kinship.md"
+      - "docs/modules/core-qa.md"
+      - "docs/modules/core-prompts.md"
+      - "docs/modules/core-ritual.md"
+      - "docs/modules/core-export.md"
+  - id: "10.3.acceptance-sus"
+    title: "Kiểm thử chấp nhận và SUS"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.3.acceptance-sus.story.md"
+    parallel_set: 8
+    owner: "TV1"
+    estimate_hours: 4
+    planned_sprint: "S4a"
+    dependencies:
+      - "10.1.release-closed-testing"
+    owned_scope:
+      - "docs/testing/acceptance.md"
+  - id: "10.5.cross-test-tv1-features"
+    title: "Kiểm thử chéo phần TV1"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.5.cross-test-tv1-features.story.md"
+    parallel_set: 8
+    owner: "TV2"
+    estimate_hours: 3
+    planned_sprint: "S4b"
+    dependencies:
+      - "4.3.kinship-screen"
+      - "6.4.customs-screen"
+      - "7.3.ritual-screen"
+    owned_scope:
+      - "docs/testing/report-tv1-features.md"
+  - id: "10.7.hypotheses-summary"
+    title: "Tổng hợp giả thuyết H1–H7"
+    epic_id: "epic-10"
+    status: backlog
+    file: "bmad-output/stories/10.7.hypotheses-summary.story.md"
+    parallel_set: 9
+    owner: "TV1"
+    estimate_hours: 3
+    planned_sprint: "S4b"
+    dependencies:
+      - "10.6.survey-interviews"
+      - "10.3.acceptance-sus"
+    owned_scope:
+      - "docs/research/hypotheses.md"
+
+sequencing_summary:
+  total_epics: 10
+  total_stories: 51
+  total_waves: 9
+  wave_widths: [11, 7, 7, 8, 8, 4, 3, 2, 1]
+  ready_for_dev:
+    count: 11
+    story_ids:
+      - "1.1.monorepo-ci-app-shell"
+      - "1.2.core-contracts"
+      - "1.5.play-console-policy-site"
+      - "6.2.qa-test-question-set"
+      - "6.5.cards-tho-cung-to-tien"
+      - "6.6.cards-van-khan"
+      - "6.7.cards-xung-ho"
+      - "6.8.cards-le-vat"
+      - "6.9.cards-ban-tho"
+      - "6.10.cards-le-tet"
+      - "10.6.survey-interviews"
+  handoff_notes: "Wave theo phụ thuộc thuần túy (topological). Lịch thực tế cho 2 người (mỗi lúc 1 story TV1 + 1 story TV2, theo ngày) nằm ở parallelization-plan.md. Ngày 30/11: rà repo, story S2 đạt AC thì chuyển done rồi chạy lại sprint-planning (Update) để mở khóa wave tiếp theo."
