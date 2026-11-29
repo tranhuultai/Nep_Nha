@@ -273,6 +273,9 @@ def main():
     run("tv1-qa-research", "Write", "", "BLOCK", "JSON stdin hỏng", raw="{khong phai json")
     setup(ROOT, raw_active="{hỏng")
     run("tv1-qa-research", "Write", "Code/packages/nepnha_core/test/models/x_test.dart", "BLOCK", "active-story.json hỏng")
+    setup(ROOT, raw_active="﻿" + json.dumps(S12))
+    run("tv1-qa-research", "Write", "Code/packages/nepnha_core/test/models/x_test.dart", "ALLOW",
+        "active-story.json có BOM (PowerShell) vẫn đọc được")
     setup(ROOT, S12)
     hook_fail_closed()
 

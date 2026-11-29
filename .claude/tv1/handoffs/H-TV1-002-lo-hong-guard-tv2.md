@@ -23,7 +23,7 @@ Ngoài ra (theo tài liệu Claude Code về subagent): danh sách trong ngoặc
 ## Đề xuất (chỉ mô tả, không kèm bản vá)
 - Chặn `$( )` và dấu `` ` ``; chặn `git add|stash|apply|checkout|switch|reset|rm|mv|pull|clone`; `tar`/`unzip` bắt buộc `-C`/`-d`; `dart format`/`dart fix --apply` bắt buộc chỉ rõ file; chặn `bash -c`, `powershell`, `source`, `eval` khi đứng ở vị trí lệnh.
 - Thêm `Agent|Task` vào matcher của hook và trong guard chỉ cho tv2-tech-lead gọi 4 agent `tv2-*`.
-- Guard TV1 (`.claude/tv1/guard_scope.py`) đã làm các điểm trên, có 143 ca test trong `.claude/tv1/tests/test_guard.py`; TV2 có thể đối chiếu.
+- Guard TV1 (`.claude/tv1/guard_scope.py`) đã làm các điểm trên, có 144 ca test trong `.claude/tv1/tests/test_guard.py`; TV2 có thể đối chiếu.
 
 ## Phương án tạm trong lúc chờ
 TV1 không có quyền sửa file TV2. Lớp kiểm cuối vẫn là `audit_scope.py` và review PR.

@@ -217,7 +217,7 @@ def load_json(root: str, *parts):
     f = os.path.join(root, *parts)
     if not os.path.exists(f):
         return None
-    with open(f, encoding="utf-8") as fh:
+    with open(f, encoding="utf-8-sig") as fh:  # PowerShell 5.1 `Out-File -Encoding utf8` ghi kèm BOM
         return json.load(fh)
 
 
