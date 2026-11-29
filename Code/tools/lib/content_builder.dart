@@ -13,7 +13,6 @@ final class BuildReport {
 
 /// Dựng content.db từ YAML (ADR-010, ADR-017). Chỉ thẻ qua [PublishGate] được ghi vào DB.
 /// Không ném exception: mọi lỗi trả [Err] (ADR-006).
-// shortcut: chưa nạp content/rituals/ (ritual_template tạo rỗng), nạp khi có mẫu văn khấn do người soạn.
 Result<BuildReport> buildContentDb({
   required String contentDir,
   required String outPath,
@@ -29,6 +28,7 @@ Result<BuildReport> buildContentDb({
     final catalog = _loadCatalog(contentDir);
     final cards = _loadCards(contentDir, catalog);
     final report = PublishGate.partition(cards);
+    final rituals = _loadRituals(contentDir);
 
     final sink = log;
     if (sink != null && report.rejected.isNotEmpty) {
@@ -42,6 +42,7 @@ Result<BuildReport> buildContentDb({
     _writeDb(
       outPath,
       report.published,
+      rituals,
       catalog,
       time,
       contentVersion ?? _version(time),
@@ -63,6 +64,7 @@ String _reason(PublishRejection r) => switch (r) {
   PublishRejection.noQualifiedSource => 'thiếu nguồn bậc A/B',
   PublishRejection.noReviewer => 'chưa có người duyệt',
   PublishRejection.selfReviewed => 'người duyệt trùng người soạn',
+  PublishRejection.unresolvedTodo => 'còn TODO(người soạn)',
 };
 
 String _version(DateTime t) {
@@ -213,9 +215,56 @@ List<Card> _loadCards(String contentDir, Map<String, Source> catalog) {
   return cards;
 }
 
+/// Mẫu văn khấn đạt schema ritual.schema.json; chỉ trả mẫu không còn TODO và có nguồn.
+List<YamlMap> _loadRituals(String contentDir) {
+  const keys = {
+    'id', 'title', 'occasion', 'body', 'author', 'reviewed_by', 'sources', //
+  };
+  final out = <YamlMap>[];
+  for (final f in _yamlFiles(p.join(contentDir, 'rituals'))) {
+    final what = 'mẫu văn khấn ${p.basename(f.path)}';
+    final m = _map(_load(f), what);
+    for (final k in m.keys) {
+      if (!keys.contains(k)) throw _ContentError('$what: thừa khóa "$k"');
+    }
+    for (final k in ['id', 'title', 'occasion', 'author']) {
+      _req(m, k, what);
+    }
+    if (m['body'] is! String) throw _ContentError('$what thiếu trường "body"');
+    if (m.containsKey('reviewed_by') && m['reviewed_by'] is! String) {
+      throw _ContentError('$what: reviewed_by phải là chuỗi');
+    }
+    final sources = m['sources'];
+    if (sources is! YamlList) throw _ContentError('$what thiếu "sources"');
+    for (final e in sources) {
+      final sm = _map(e, 'nguồn của $what');
+      for (final k in sm.keys) {
+        if (!{'tier', 'title', 'publisher', 'year', 'locator'}.contains(k)) {
+          throw _ContentError('$what: nguồn thừa khóa "$k"');
+        }
+      }
+      _tier(sm['tier'], what);
+      for (final k in ['title', 'publisher', 'locator']) {
+        _req(sm, k, 'nguồn của $what');
+      }
+      if (sm.containsKey('year') && sm['year'] is! int) {
+        throw _ContentError('$what: year phải là số nguyên');
+      }
+    }
+    final todo = [
+      'title',
+      'occasion',
+      'body',
+    ].any((k) => (m[k] as String).contains('TODO('));
+    if (!todo && sources.isNotEmpty) out.add(m);
+  }
+  return out;
+}
+
 void _writeDb(
   String outPath,
   List<Card> cards,
+  List<YamlMap> rituals,
   Map<String, Source> catalog,
   DateTime builtAt,
   String version,
@@ -284,6 +333,16 @@ void _writeDb(
       for (final r in c.revisions) {
         addRev.execute([c.id, r.date.toString(), r.summary, r.by]);
       }
+    }
+    for (final r in rituals) {
+      db.execute('INSERT INTO ritual_template VALUES (?, ?, ?, ?, ?, ?)', [
+        r['id'],
+        r['title'],
+        r['occasion'],
+        r['body'],
+        r['author'],
+        r['reviewed_by'],
+      ]);
     }
     db.execute('INSERT INTO content_meta VALUES (?, ?)', [
       version,

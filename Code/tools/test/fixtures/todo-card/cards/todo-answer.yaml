@@ -1,0 +1,15 @@
+# FIXTURE story 6.1b: thẻ đủ nguồn bậc A, người duyệt khác người soạn, nhưng answer còn khung TODO.
+id: todo-answer
+topic: thu-nghiem
+title: Thẻ thử còn khung
+answer: "TODO(người soạn): điền nội dung."
+author: nguoi-soan
+reviewed_by: nguoi-duyet
+sources:
+  - tier: A
+    title: Nguồn thử bậc A
+    publisher: Cơ quan thử
+    year: 2020
+    locator: Điều 1
+sample_questions:
+  - Câu hỏi thử một

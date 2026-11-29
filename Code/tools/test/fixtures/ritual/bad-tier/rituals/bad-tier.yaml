@@ -1,0 +1,11 @@
+# FIXTURE story 6.1b: sai schema do tier ngoài enum A/B/C/D.
+id: ritual-bad-tier
+title: Mẫu thử bậc sai
+occasion: thu-nghiem
+body: "Nội dung thử nghiệm."
+author: nguoi-soan
+sources:
+  - tier: Z
+    title: Nguồn thử
+    publisher: Cơ quan thử
+    locator: tr. 1
