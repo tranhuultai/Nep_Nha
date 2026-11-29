@@ -23,6 +23,6 @@ Một PR riêng do hai người duyệt, làm sau khi PR planning và PR tv1-age
 decision-log.md 29/11 "Cấu trúc thư mục"; project-context.md "Quy ước đường dẫn"; tài liệu Claude Code (settings đọc từ thư mục làm việc chính của phiên).
 
 ## Trạng thái
-- [ ] Người dùng (TV1) đã duyệt gửi
+- [x] Người dùng (TV1) đã duyệt gửi (29/11/2026, gửi kèm trả lời D1–D12 trong PR #1)
 - [ ] TV2 đã nhận
 - [ ] TV2 đã xử lý (link PR)

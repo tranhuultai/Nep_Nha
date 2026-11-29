@@ -29,6 +29,6 @@ Ngoài ra (theo tài liệu Claude Code về subagent): danh sách trong ngoặc
 TV1 không có quyền sửa file TV2. Lớp kiểm cuối vẫn là `audit_scope.py` và review PR.
 
 ## Trạng thái
-- [ ] Người dùng (TV1) đã duyệt gửi
+- [x] Người dùng (TV1) đã duyệt gửi (29/11/2026, gửi kèm trả lời D1–D12 trong PR #1)
 - [ ] TV2 đã nhận
 - [ ] TV2 đã xử lý (link PR)
