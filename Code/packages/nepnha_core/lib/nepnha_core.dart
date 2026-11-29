@@ -2,6 +2,8 @@
 library;
 
 export 'src/calendar/can_chi.dart';
+export 'src/calendar/era_rules.dart';
+export 'src/calendar/lunar_calendar_service.dart';
 export 'src/calendar/lunar_converter.dart';
 export 'src/calendar/solar_term.dart';
 export 'src/export/export_policy.dart';
