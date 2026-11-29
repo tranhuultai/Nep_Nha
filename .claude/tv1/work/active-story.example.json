@@ -1,0 +1,20 @@
+{
+  "_comment": "MẪU. tv1-tech-lead chép thành active-story.json khi mở một story (sau khi người dùng duyệt plan và tạo nhánh story/<id>-<slug>); xóa khi người dùng xác nhận đóng story. Mỗi đường dẫn chỉ giao cho MỘT agent; kết thúc bằng '/' là thư mục. Mọi đường dẫn tính từ Code/ và phải nằm trong Owned File/Module Scope của story. Thu hẹp tới từng file khi thư mục dùng chung nhiều story (calendar/, kinship/, qa/).",
+  "story": "2.1.lunar-converter",
+  "opened_at": "2026-11-30T08:00:00+07:00",
+  "approved_by_user": true,
+  "assignments": {
+    "tv1-core-algorithm": [
+      "packages/nepnha_core/lib/src/calendar/astro.dart",
+      "packages/nepnha_core/lib/src/calendar/lunar_converter.dart",
+      "packages/nepnha_core/lib/src/calendar/README.md"
+    ],
+    "tv1-qa-research": [
+      "packages/nepnha_core/test/calendar/converter_test.dart",
+      "packages/nepnha_core/test/calendar/fixtures/reference_dates.yaml"
+    ],
+    "tv1-tech-lead": [],
+    "tv1-knowledge-engineer": [],
+    "tv1-flutter-developer": []
+  }
+}

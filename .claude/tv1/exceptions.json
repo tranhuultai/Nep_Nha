@@ -1,0 +1,37 @@
+{
+  "_comment": "CHỈ NGƯỜI DÙNG (TV1) SỬA FILE NÀY. Guard chặn agent ghi. Một ngoại lệ có hiệu lực khi: status = \"approved\", approval_evidence khác rỗng (link comment PR/issue trên GitHub; repo public nên không dán Zalo hay số điện thoại), story đang mở trong active-story.json khớp 'story', agent khớp, đường dẫn khớp chính xác, chưa quá 'expires' (YYYY-MM-DD, bỏ trống = không hạn), và chỉ qua Write/Edit. human_only = true: nằm ngoài Code/ hoặc ngoài vùng agent, guard không bao giờ cấp cho agent; agent chỉ đưa bản nháp. Đóng story thì đổi status thành \"revoked\". Nhãn X4 trùng với quy tắc thẻ Lễ vật/Lễ tết trong team-rules của TV2: khi ghi bằng chứng hãy viết 'X4 (TV1, calendar-sweep.yml)'.",
+  "exceptions": {
+    "X4": {
+      "status": "pending",
+      "approval_evidence": "",
+      "story": "2.4",
+      "agent": "(người dùng)",
+      "human_only": true,
+      "paths": [".github/workflows/calendar-sweep.yml"],
+      "purpose": "Job quét lịch 146.828 lượt của story 2.4 nếu chạy quá 60 s trong ci.yml (ADR-016). .github/ thuộc TV2 (architecture.md §4) và nằm ngoài Code/. Phương án đề xuất: chuyển phần workflow sang story của TV2, TV1 chỉ cung cấp lệnh chạy.",
+      "expires": "",
+      "revoke_when": "Story 2.4 đóng"
+    },
+    "X5": {
+      "status": "pending",
+      "approval_evidence": "",
+      "story": "6.1",
+      "agent": "(người dùng)",
+      "human_only": true,
+      "paths": [".github/workflows/content.yml"],
+      "purpose": "Dựng content.db và chạy cổng phát hành (story 6.1). ADR-016 đã đặt bước này trong ci.yml của TV2, nên đề xuất gộp vào ci.yml thay vì tạo workflow riêng.",
+      "expires": "",
+      "revoke_when": "Story 6.1 đóng"
+    },
+    "X6": {
+      "status": "pending",
+      "approval_evidence": "",
+      "story": "1.2",
+      "agent": "tv1-tech-lead",
+      "paths": ["packages/nepnha_core/pubspec.yaml"],
+      "purpose": "D1: TV1 tự tạo pubspec của package lõi trong story 1.2 (thay ngoại lệ X1 của TV2) để 1.2 chạy được dart test và merge trước 1.1 (D8). Cần TV2 đồng ý vì file đang thuộc Owned Scope của 1.1.",
+      "expires": "2026-12-02",
+      "revoke_when": "Story 1.2 đóng"
+    }
+  }
+}
