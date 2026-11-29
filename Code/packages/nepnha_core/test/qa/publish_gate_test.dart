@@ -1,0 +1,158 @@
+// Story 6.1 AC#3: cổng phát hành (BR-08): thẻ phải có >= 1 nguồn bậc A/B và
+// reviewed_by khác author. Căn cứ: ThuyetMinhChiTiet_2 §4.3 (isPublishable) và BR-08.
+//
+// API cần cài (RED): packages/nepnha_core/lib/src/qa/publish_gate.dart
+//   enum PublishRejection { noQualifiedSource, noReviewer, selfReviewed }
+//   final class RejectedCard { final Card card; final List<PublishRejection> reasons; }
+//   final class PublishReport { final List<Card> published; final List<RejectedCard> rejected; }
+//   abstract final class PublishGate {
+//     static bool isPublishable(Card card);
+//     static List<PublishRejection> rejections(Card card); // rỗng <=> isPublishable
+//     static PublishReport partition(Iterable<Card> cards); // giữ thứ tự đầu vào
+//   }
+// Card/Source/Citation là model của story 1.2 (không sửa; Card không có phương thức
+// isPublishable nên cổng đặt ở PublishGate).
+import 'package:nepnha_core/nepnha_core.dart';
+import 'package:test/test.dart';
+
+Source _src(String id, SourceTier tier) =>
+    Source(id: id, tier: tier, title: 'Nguồn thử $id', publisher: 'NXB thử');
+
+Card _card({
+  String id = 'c1',
+  String author = 'nguoi-soan',
+  String? reviewedBy = 'nguoi-duyet',
+  required List<SourceTier> tiers,
+}) => Card(
+  id: id,
+  topic: 'thu-nghiem',
+  title: 'Thẻ thử',
+  answer: 'Nội dung thử, không phải nội dung phong tục.',
+  author: author,
+  reviewedBy: reviewedBy,
+  citations: [
+    for (var i = 0; i < tiers.length; i++)
+      Citation(source: _src('s$i', tiers[i]), locator: 'tr. $i'),
+  ],
+  sampleQuestions: const ['câu 1', 'câu 2', 'câu 3'],
+  revisions: const [],
+);
+
+void main() {
+  group('PublishGate.isPublishable', () {
+    test(
+      'AC#3 thẻ có nguồn bậc A và người duyệt khác người soạn: phát hành',
+      () {
+        expect(PublishGate.isPublishable(_card(tiers: [SourceTier.a])), isTrue);
+      },
+    );
+
+    test('AC#3 thẻ có nguồn bậc B: phát hành', () {
+      expect(PublishGate.isPublishable(_card(tiers: [SourceTier.b])), isTrue);
+    });
+
+    test('AC#3 TC13 thẻ chỉ có nguồn bậc C: bị loại (noQualifiedSource)', () {
+      final card = _card(tiers: [SourceTier.c]);
+      expect(PublishGate.isPublishable(card), isFalse);
+      expect(PublishGate.rejections(card), [
+        PublishRejection.noQualifiedSource,
+      ]);
+    });
+
+    test('AC#3 thẻ chỉ có nguồn bậc D: bị loại', () {
+      expect(PublishGate.isPublishable(_card(tiers: [SourceTier.d])), isFalse);
+    });
+
+    test('AC#3 thẻ không có nguồn nào: bị loại', () {
+      final card = _card(tiers: const []);
+      expect(PublishGate.isPublishable(card), isFalse);
+      expect(
+        PublishGate.rejections(card),
+        contains(PublishRejection.noQualifiedSource),
+      );
+    });
+
+    test('AC#3 ca biên: hai nguồn, một bậc C và một bậc B: vẫn phát hành', () {
+      final card = _card(tiers: [SourceTier.c, SourceTier.b]);
+      expect(PublishGate.isPublishable(card), isTrue);
+      expect(PublishGate.rejections(card), isEmpty);
+    });
+
+    test('AC#3 ca biên: bậc B đứng sau nhiều nguồn C, D vẫn phát hành', () {
+      expect(
+        PublishGate.isPublishable(
+          _card(
+            tiers: [SourceTier.d, SourceTier.c, SourceTier.c, SourceTier.b],
+          ),
+        ),
+        isTrue,
+      );
+    });
+
+    test(
+      'AC#3 thẻ tự duyệt (reviewed_by == author): bị loại (selfReviewed)',
+      () {
+        final card = _card(
+          author: 'tv1',
+          reviewedBy: 'tv1',
+          tiers: [SourceTier.a],
+        );
+        expect(PublishGate.isPublishable(card), isFalse);
+        expect(PublishGate.rejections(card), [PublishRejection.selfReviewed]);
+      },
+    );
+
+    test(
+      'AC#3 chưa có người duyệt (reviewed_by null): bị loại (noReviewer)',
+      () {
+        final card = _card(reviewedBy: null, tiers: [SourceTier.a]);
+        expect(PublishGate.isPublishable(card), isFalse);
+        expect(PublishGate.rejections(card), [PublishRejection.noReviewer]);
+      },
+    );
+
+    test('AC#3 reviewed_by là chuỗi rỗng coi như chưa có người duyệt', () {
+      final card = _card(reviewedBy: '', tiers: [SourceTier.a]);
+      expect(PublishGate.isPublishable(card), isFalse);
+      expect(PublishGate.rejections(card), [PublishRejection.noReviewer]);
+    });
+
+    test('AC#3 vừa thiếu nguồn A/B vừa tự duyệt: liệt kê cả hai lý do', () {
+      final card = _card(author: 'x', reviewedBy: 'x', tiers: [SourceTier.c]);
+      expect(
+        PublishGate.rejections(card),
+        unorderedEquals([
+          PublishRejection.noQualifiedSource,
+          PublishRejection.selfReviewed,
+        ]),
+      );
+    });
+  });
+
+  group('PublishGate.partition', () {
+    test('AC#3 tách thẻ phát hành và thẻ bị loại, giữ thứ tự, kèm lý do', () {
+      final ok = _card(id: 'ok', tiers: [SourceTier.a]);
+      final onlyC = _card(id: 'only-c', tiers: [SourceTier.c]);
+      final self = _card(
+        id: 'self',
+        author: 'a',
+        reviewedBy: 'a',
+        tiers: [SourceTier.b],
+      );
+      final mixed = _card(id: 'mixed', tiers: [SourceTier.c, SourceTier.b]);
+
+      final report = PublishGate.partition([ok, onlyC, self, mixed]);
+
+      expect(report.published.map((c) => c.id), ['ok', 'mixed']);
+      expect(report.rejected.map((r) => r.card.id), ['only-c', 'self']);
+      expect(report.rejected[0].reasons, [PublishRejection.noQualifiedSource]);
+      expect(report.rejected[1].reasons, [PublishRejection.selfReviewed]);
+    });
+
+    test('AC#3 danh sách rỗng: không phát hành, không loại', () {
+      final report = PublishGate.partition(const <Card>[]);
+      expect(report.published, isEmpty);
+      expect(report.rejected, isEmpty);
+    });
+  });
+}

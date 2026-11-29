@@ -1,0 +1,18 @@
+# FIXTURE cho story 6.1: danh mục nguồn giả lập (không phải danh mục tài liệu tham khảo thật).
+# Bộ kiểm thử chỉ yêu cầu tệp này tồn tại và đọc được; nguồn của thẻ nằm ngay trong thẻ (ADR-017).
+sources:
+  - id: thu-a
+    tier: A
+    title: Nguồn thử bậc A
+    publisher: Cơ quan thử
+    year: 2020
+  - id: thu-b
+    tier: B
+    title: Sách thử bậc B
+    publisher: NXB thử
+    year: 2019
+  - id: thu-c
+    tier: C
+    title: Bài báo thử
+    publisher: Báo thử
+    year: 2021

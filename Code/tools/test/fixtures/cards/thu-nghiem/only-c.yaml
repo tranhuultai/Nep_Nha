@@ -1,0 +1,23 @@
+# FIXTURE cho story 6.1: dữ liệu giả lập, KHÔNG phải nội dung phong tục.
+# Mô phỏng TC13: thẻ chỉ có nguồn báo chí (bậc C) thì không được phát hành.
+id: only-c
+topic: thu-nghiem
+title: Thẻ thử chỉ có nguồn bậc C
+answer: Nội dung thử nghiệm của bộ kiểm thử.
+author: nguoi-soan
+reviewed_by: nguoi-duyet
+sources:
+  - tier: C
+    title: Bài báo thử
+    publisher: Báo thử
+    year: 2021
+    locator: Mục 3
+regional_notes: Không có ghi chú vùng miền.
+revisions:
+  - date: "2026-01-03"
+    summary: Tạo thẻ thử
+    by: nguoi-soan
+sample_questions:
+  - Câu hỏi thử của thẻ chỉ bậc C số một?
+  - Câu hỏi thử của thẻ chỉ bậc C số hai?
+  - Câu hỏi thử của thẻ chỉ bậc C số ba?

@@ -1,0 +1,52 @@
+# Story 6.1 (ngoại lệ X5): kiểm mọi YAML nội dung theo schema và dựng lại content.db.
+# Thẻ không qua cổng phát hành chỉ bị loại và in ra, không làm job đỏ; YAML sai schema thì job đỏ.
+name: content
+
+on:
+  pull_request:
+    paths:
+      - Code/content/**
+      - Code/tools/**
+      - Code/packages/nepnha_core/lib/src/qa/**
+      - .github/workflows/content.yml
+  push:
+    branches: [main]
+    paths:
+      - Code/content/**
+      - Code/tools/**
+      - Code/packages/nepnha_core/lib/src/qa/**
+      - .github/workflows/content.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: content-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  content:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Code/tools
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.0
+      - run: dart pub get
+      - name: Định dạng
+        run: dart format --output=none --set-exit-if-changed .
+      - name: Phân tích tĩnh
+        run: dart analyze --fatal-infos
+      - name: Test
+        run: dart test
+      - name: Kiểm schema và dựng lại content.db
+        working-directory: Code
+        run: dart run tools/build_content_db.dart
+      - uses: actions/upload-artifact@v4
+        with:
+          name: content-db
+          path: Code/app/assets/content.db

@@ -1,0 +1,23 @@
+# FIXTURE cho story 6.1: dữ liệu giả lập, KHÔNG phải nội dung phong tục.
+# Thẻ đủ điều kiện: một nguồn bậc A, người duyệt khác người soạn.
+id: ok-a
+topic: thu-nghiem
+title: Thẻ thử đủ nguồn bậc A
+answer: Nội dung thử nghiệm của bộ kiểm thử.
+author: nguoi-soan
+reviewed_by: nguoi-duyet
+sources:
+  - tier: A
+    title: Nguồn thử bậc A
+    publisher: Cơ quan thử
+    year: 2020
+    locator: Điều 1
+regional_notes: Không có ghi chú vùng miền.
+revisions:
+  - date: "2026-01-01"
+    summary: Tạo thẻ thử
+    by: nguoi-soan
+sample_questions:
+  - Bàn thờ đặt ở đâu?
+  - Đặt bàn thờ thế nào cho đúng?
+  - Vị trí bàn thờ trong nhà
