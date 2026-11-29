@@ -1,0 +1,8 @@
+# Cấu hình chung tối giản (plan 1.1, Q4): chỉ loại mã sinh và thư mục build.
+# Không `include`, không lint, để không đổi kết quả `dart analyze --fatal-infos`
+# của packages/nepnha_core. Lint Flutter nằm ở app/analysis_options.yaml.
+analyzer:
+  exclude:
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "**/build/**"

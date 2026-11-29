@@ -1,0 +1,72 @@
+# CI chung (story 1.1, ADR-016). Required checks: "ci / core", "ci / app".
+# Không đặt `paths:` để required check không treo ở Pending.
+# Bước 3 (luật Firestore) thuộc story 9.2; bước 4 (dựng content.db) nằm ở content.yml.
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    name: core
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Code/packages/nepnha_core
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.0
+      - run: dart pub get
+      - name: Định dạng
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Phân tích tĩnh
+        run: dart analyze --fatal-infos
+      - name: Test
+        run: dart test
+      - name: Lõi Dart thuần, không import/export Flutter, Firebase, drift (ADR-002)
+        run: |
+          if grep -rnE "^[[:space:]]*(import|export)[[:space:]]+['\"]package:(flutter|flutter_test|firebase_[a-z_]*|cloud_firestore|drift|drift_dev|sqlite3_flutter_libs)[/'\"]" lib test; then
+            echo "::error::nepnha_core import/export gói Flutter/Firebase/drift (vi phạm ADR-002)"
+            exit 1
+          fi
+      - name: Lõi không phụ thuộc Flutter, Firebase, drift (ADR-002)
+        run: |
+          deps="$(dart pub deps --no-dev --style=list)"
+          if printf '%s\n' "$deps" | grep -E "^[- ]*(flutter|firebase_|cloud_firestore|drift)"; then
+            echo "::error::nepnha_core phụ thuộc gói Flutter/Firebase/drift (vi phạm ADR-002)"
+            exit 1
+          fi
+
+  app:
+    name: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: Code/app
+    steps:
+      - uses: actions/checkout@v5
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.50.1
+          cache: true
+      - run: flutter pub get
+      - name: Sinh mã
+        run: dart run build_runner build --delete-conflicting-outputs
+      - name: Phân tích tĩnh
+        run: flutter analyze
+      - name: Test
+        run: flutter test

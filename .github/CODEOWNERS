@@ -1,0 +1,44 @@
+# CODEOWNERS (story 1.1, H-004 §3 + H-005 mục 6). Đường dẫn tính từ gốc repo.
+# GitHub áp dụng DÒNG KHỚP CUỐI CÙNG: dòng chung đứng trước, dòng cụ thể đứng sau.
+# Không hỗ trợ {a,b}, nên mỗi thư mục một dòng.
+# TV1 = @tranhuultai, TV2 = @hvt426.
+
+# Mặc định: cả hai người
+*                                                           @tranhuultai @hvt426
+
+# Toàn bộ Code/: TV2 (các dòng cụ thể bên dưới ghi đè)
+/Code/                                                      @hvt426
+
+# Lõi Dart: TV1; models/ports/result dùng chung
+/Code/packages/nepnha_core/                                 @tranhuultai
+/Code/packages/nepnha_core/lib/src/models/                  @tranhuultai @hvt426
+/Code/packages/nepnha_core/lib/src/ports/                   @tranhuultai @hvt426
+/Code/packages/nepnha_core/lib/src/result/                  @tranhuultai @hvt426
+/Code/packages/nepnha_core/test/qa/fixtures/questions.yaml  @hvt426
+
+# Nội dung, công cụ dựng content.db: TV1
+/Code/content/                                              @tranhuultai
+/Code/tools/                                                @tranhuultai
+/Code/app/assets/content.db                                 @tranhuultai
+
+# Tính năng của TV1 trong app
+/Code/app/lib/features/kinship/                             @tranhuultai
+/Code/app/lib/features/customs/                             @tranhuultai
+/Code/app/lib/features/ritual/                              @tranhuultai
+/Code/app/test/features/kinship/                            @tranhuultai
+/Code/app/test/features/customs/                            @tranhuultai
+/Code/app/test/features/ritual/                             @tranhuultai
+
+# Tài liệu
+/Code/docs/modules/core-*.md                                @tranhuultai
+/Code/docs/research/                                        @tranhuultai
+/Code/docs/testing/                                         @tranhuultai @hvt426
+/Code/docs/planning/                                        @tranhuultai
+/Code/bmad-output/                                          @tranhuultai @hvt426
+/Code/CLAUDE.md                                             @tranhuultai @hvt426
+
+# CI và cấu hình repo: cả hai người
+/.github/                                                   @hvt426 @tranhuultai
+
+# Cấu hình agent TV2 (tạm ở gốc repo)
+/.claude/                                                   @hvt426

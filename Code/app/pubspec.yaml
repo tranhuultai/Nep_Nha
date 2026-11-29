@@ -1,0 +1,70 @@
+name: nepnha
+description: "Nếp Nhà: lịch âm, gia phả, ngày giỗ và nếp nhà cho gia đình Việt."
+publish_to: 'none'
+
+# versionName+versionCode. Bản phát hành đặt qua tag v1.0.N (story 10.1).
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+# ADR-008: danh sách thư viện khóa sau story 1.1. Thêm/đổi phiên bản cần
+# đồng ý của Tech Lead + TV1. Mục ngoài architecture §8 ghi ở H-005 mục 4.
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # Lõi Dart thuần (ADR-002), path dependency (W2, plan 1.1 §1a).
+  nepnha_core:
+    path: ../packages/nepnha_core
+
+  # Do template Flutter 3.50 sinh (Material tách thành gói riêng).
+  material_ui: ^1.1.0
+  cupertino_icons: ^1.0.8
+
+  # architecture §8
+  flutter_riverpod: ^3.5.0
+  riverpod_annotation: ^4.0.8
+  go_router: ^18.1.4
+  drift: ^2.35.4
+  sqlite3_flutter_libs: ^0.6.0+eol
+  firebase_core: ^5.2.0
+  firebase_auth: ^7.1.0
+  cloud_firestore: ^7.2.0
+  flutter_local_notifications: ^23.0.4
+  timezone: ^0.11.2
+  record: ^7.2.0
+  just_audio: ^0.10.6
+  pdf: ^3.13.1
+  printing: ^5.15.1
+  archive: ^4.7.1
+  cryptography: ^2.9.0
+  cryptography_flutter: ^2.3.4
+  share_plus: ^13.3.1
+
+  # Ngầm định từ ADR/story, chờ TV1 xác nhận (H-005 mục 4).
+  intl: ^0.20.3
+  path_provider: ^2.1.6
+  uuid: ^4.6.0
+  crypto: ^3.0.8
+  image_picker: ^1.2.4
+  file_picker: ^13.4.1
+  flutter_timezone: ^5.1.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+  build_runner: ^2.17.1
+  riverpod_generator: ^4.0.10
+  drift_dev: ^2.35.3
+  mocktail: ^1.0.5
+  firebase_auth_mocks: ^0.16.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/content.db
+    - assets/fonts/
