@@ -1,0 +1,15 @@
+# KHUNG thẻ 6.7. AC: >= 3 câu hỏi mẫu; >= 1 nguồn bậc A/B kèm locator (trang/điều); regional_notes ghi Bắc và Nam
+# ("chưa có nguồn" nếu không biết); reviewed_by (TV2) khác author; lời của nhóm, không dùng AI soạn; không xem ngày/bói toán.
+# Chưa phát hành: cổng sẽ loại thẻ cho đến khi người soạn điền đủ (thêm reviewed_by khi được duyệt).
+id: xung-ho-01
+topic: xung-ho
+title: TODO(người soạn)
+answer: TODO(người soạn)
+author: TODO(người soạn)
+sources: []
+regional_notes: TODO(người soạn) - Bắc, Nam
+revisions: []
+sample_questions:
+  - TODO(người soạn)
+  - TODO(người soạn)
+  - TODO(người soạn)

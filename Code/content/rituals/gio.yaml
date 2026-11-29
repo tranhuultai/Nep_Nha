@@ -1,0 +1,9 @@
+# KHUNG - chưa có nội dung. Người soạn chép nguyên văn từ sách bậc B (không dùng AI, NFR-013).
+# Chỗ trống sẽ dùng trong lời văn: {{ngay_am}} {{can_chi}} {{tin_chu}} {{noi_o}} {{danh_xung}} {{ho_ten_nguoi_duoc_cung}}
+id: gio
+title: "Văn khấn ngày giỗ"
+occasion: "Giỗ"
+body: "TODO(người chép nguyên văn từ sách bậc B)"
+author: ""        # TODO(người soạn)
+reviewed_by: ""   # TODO(TV2 duyệt, khác author)
+sources: []       # TODO(người soạn): tier B, title, publisher, year, locator (trang)
