@@ -1,0 +1,24 @@
+# FIXTURE cho story 6.1: dữ liệu giả lập, KHÔNG phải thẻ ranh giới thật
+# (thẻ thật do người soạn viết ở content/cards/ranh-gioi/). Dùng để kiểm tra
+# thẻ trong thư mục ranh-gioi đi qua cùng cổng và có mặt trong DB (AC#4).
+id: ranh-gioi-thu
+topic: ranh-gioi
+title: Thẻ ranh giới thử
+answer: Nội dung thử nghiệm của bộ kiểm thử.
+author: nguoi-soan
+reviewed_by: nguoi-duyet
+sources:
+  - tier: B
+    title: Sách thử bậc B
+    publisher: NXB thử
+    year: 2019
+    locator: Trang 30
+regional_notes: Không có ghi chú vùng miền.
+revisions:
+  - date: "2026-01-06"
+    summary: Tạo thẻ thử
+    by: nguoi-soan
+sample_questions:
+  - Câu hỏi thử ranh giới số một?
+  - Câu hỏi thử ranh giới số hai?
+  - Câu hỏi thử ranh giới số ba?

@@ -1,0 +1,28 @@
+# FIXTURE cho story 6.1: dữ liệu giả lập, KHÔNG phải nội dung phong tục.
+# Ca biên của story: hai nguồn, một bậc C và một bậc B, vẫn được phát hành.
+id: ok-mixed-cb
+topic: thu-nghiem
+title: Thẻ thử có nguồn bậc C và bậc B
+answer: Nội dung thử nghiệm của bộ kiểm thử.
+author: nguoi-soan
+reviewed_by: nguoi-duyet
+sources:
+  - tier: C
+    title: Bài báo thử
+    publisher: Báo thử
+    year: 2021
+    locator: Mục 2
+  - tier: B
+    title: Sách thử bậc B
+    publisher: NXB thử
+    year: 2019
+    locator: Trang 10
+regional_notes: Không có ghi chú vùng miền.
+revisions:
+  - date: "2026-01-02"
+    summary: Tạo thẻ thử
+    by: nguoi-soan
+sample_questions:
+  - Câu hỏi thử số một?
+  - Câu hỏi thử số hai?
+  - Câu hỏi thử số ba?

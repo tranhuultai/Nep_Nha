@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "nepnha/ritual.schema.json",
+  "title": "Mẫu văn khấn (ADR-017)",
+  "type": "object",
+  "required": ["id", "title", "occasion", "body", "author", "sources"],
+  "additionalProperties": false,
+  "properties": {
+    "id": { "type": "string", "minLength": 1 },
+    "title": { "type": "string", "minLength": 1 },
+    "occasion": { "type": "string", "minLength": 1 },
+    "body": {
+      "type": "string",
+      "description": "Lời nguyên văn từ nguồn bậc B, có chỗ trống như {{danh_xung}}."
+    },
+    "author": { "type": "string", "minLength": 1 },
+    "reviewed_by": { "type": "string" },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["tier", "title", "publisher", "locator"],
+        "additionalProperties": false,
+        "properties": {
+          "tier": { "enum": ["A", "B", "C", "D"] },
+          "title": { "type": "string", "minLength": 1 },
+          "publisher": { "type": "string", "minLength": 1 },
+          "year": { "type": "integer" },
+          "locator": { "type": "string", "minLength": 1 }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,7 @@
+# FIXTURE cho story 6.1: tệp nguồn bổ sung giả lập (content/sources/*.yaml).
+sources:
+  - id: thu-d
+    tier: D
+    title: Trang web thử
+    publisher: Web thử
+    year: 2022

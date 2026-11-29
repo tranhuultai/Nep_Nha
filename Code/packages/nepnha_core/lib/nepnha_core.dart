@@ -13,5 +13,7 @@ export 'src/ports/content_reader.dart';
 export 'src/ports/family_reader.dart';
 export 'src/prompts/prompt_question.dart';
 export 'src/prompts/prompt_service.dart';
+export 'src/qa/publish_gate.dart';
+export 'src/qa/text_normalizer.dart';
 export 'src/result/failures.dart';
 export 'src/result/result.dart';

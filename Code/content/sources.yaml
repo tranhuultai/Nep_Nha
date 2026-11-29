@@ -1,0 +1,15 @@
+# Danh mục nguồn (ADR-017). Khung do kỹ sư nội dung tạo; người soạn bổ sung và xác nhận bậc.
+# Mục dưới đây trích từ danh mục tài liệu tham khảo của ThuyetMinhChiTiet_2 (mục [14], [15], [16]),
+# dùng cho thẻ ranh giới nội dung (Bảng 2.1). TODO(người soạn): xác nhận bậc A-D theo phiếu đăng ký
+# và bổ sung các nguồn còn lại (sách bậc B cho văn khấn, xưng hô, bàn thờ...).
+sources:
+  - id: tt-04-2011-bvhttdl
+    tier: A
+    title: Thông tư 04/2011/TT-BVHTTDL quy định về việc thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội
+    publisher: Bộ Văn hóa, Thể thao và Du lịch
+    year: 2011
+  - id: nd-110-2018
+    tier: A
+    title: Nghị định 110/2018/NĐ-CP quy định về quản lý và tổ chức lễ hội
+    publisher: Chính phủ
+    year: 2018

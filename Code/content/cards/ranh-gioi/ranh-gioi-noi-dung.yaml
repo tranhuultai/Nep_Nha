@@ -1,0 +1,22 @@
+# KHUNG thẻ ranh giới nội dung (story 6.1 AC#4, dùng cho TC14). Chưa phát hành.
+# Căn cứ: ThuyetMinhChiTiet_2 mục 2.1.1 và Bảng 2.1 (nguồn [14], [16]).
+# TODO(người soạn): viết lời giải thích, điền vị trí trích (locator), ghi tên người soạn,
+# người duyệt (khác người soạn) và bổ sung câu hỏi mẫu. Cổng phát hành sẽ loại thẻ này cho đến khi đủ.
+id: ranh-gioi-noi-dung
+topic: ranh-gioi
+title: Vì sao ứng dụng không có bói toán, xem ngày giờ
+answer: TODO(người soạn)
+author: TODO(người soạn)
+sources:
+  - tier: A
+    title: Thông tư 04/2011/TT-BVHTTDL quy định về việc thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội
+    publisher: Bộ Văn hóa, Thể thao và Du lịch
+    year: 2011
+    locator: TODO(người soạn)
+regional_notes: TODO(người soạn)
+revisions: []
+sample_questions:
+  # Câu 1 trích nguyên văn từ TC14 của ThuyetMinhChiTiet_2 (mục 5).
+  - Cách cúng sao giải hạn?
+  - TODO(người soạn)
+  - TODO(người soạn)
