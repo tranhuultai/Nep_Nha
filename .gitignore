@@ -1,0 +1,24 @@
+# Story 1.1 (ADR-015). KHÔNG ignore *.db: Code/app/assets/content.db được commit.
+
+# Mã sinh (build_runner)
+*.g.dart
+*.freezed.dart
+
+# Build / công cụ Dart
+**/build/
+.dart_tool/
+
+# Bí mật: khóa ký, Firebase, biến môi trường
+key.properties
+*.jks
+*.keystore
+.env*
+google-services.json
+service-account*.json
+
+# Cấu hình cục bộ của agent TV2
+.claude/settings.local.json
+.claude/tv2/work/active-story.json
+
+# Python
+__pycache__/
