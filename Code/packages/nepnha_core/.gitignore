@@ -1,0 +1,3 @@
+.dart_tool/
+# Lock của workspace nằm ở pubspec.yaml gốc (story 1.1); package lõi không commit lock riêng.
+pubspec.lock
