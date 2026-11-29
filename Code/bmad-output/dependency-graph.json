@@ -1,0 +1,799 @@
+{
+  "max_parallel": 3,
+  "nodes": [
+    {
+      "id": "1.1",
+      "slug": "monorepo-ci-app-shell",
+      "epic": 1,
+      "status": "ready-for-dev",
+      "scope": [
+        "pubspec.yaml",
+        "melos.yaml",
+        "app/pubspec.yaml",
+        "app/android/build.gradle.kts",
+        "app/android/settings.gradle.kts",
+        "app/android/gradle.properties",
+        "app/android/app/build.gradle.kts",
+        "app/android/app/src/main/",
+        "app/lib/main.dart",
+        "app/lib/app/",
+        "app/test/app/",
+        ".github/workflows/ci.yml",
+        ".github/CODEOWNERS",
+        ".github/pull_request_template.md",
+        ".gitignore",
+        "analysis_options.yaml",
+        "packages/nepnha_core/pubspec.yaml"
+      ]
+    },
+    {
+      "id": "1.2",
+      "slug": "core-contracts",
+      "epic": 1,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/nepnha_core.dart",
+        "packages/nepnha_core/lib/src/models/",
+        "packages/nepnha_core/lib/src/ports/",
+        "packages/nepnha_core/lib/src/result/",
+        "packages/nepnha_core/lib/testing/",
+        "packages/nepnha_core/test/models/"
+      ]
+    },
+    {
+      "id": "1.3",
+      "slug": "family-db-repositories",
+      "epic": 1,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/data/db/",
+        "app/lib/data/family_repository.dart",
+        "app/lib/data/person_repository.dart",
+        "app/lib/data/death_date_repository.dart",
+        "app/lib/data/recording_repository.dart",
+        "app/lib/data/family_rules_repository.dart",
+        "app/lib/data/reminder_repository.dart",
+        "app/lib/data/media_storage.dart",
+        "app/test/data/"
+      ]
+    },
+    {
+      "id": "1.4",
+      "slug": "auth-email",
+      "epic": 1,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/services/auth_service.dart",
+        "app/lib/features/auth/",
+        "app/test/features/auth/",
+        "app/test/services/auth_service_test.dart",
+        "firebase/firebase.json",
+        "firebase/.firebaserc",
+        "app/android/app/google-services.json"
+      ]
+    },
+    {
+      "id": "1.5",
+      "slug": "play-console-policy-site",
+      "epic": 1,
+      "status": "ready-for-dev",
+      "scope": [
+        "site/",
+        "docs/release/store-listing.md"
+      ]
+    },
+    {
+      "id": "10.1",
+      "slug": "release-closed-testing",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        ".github/workflows/release.yml",
+        "docs/release/README.md",
+        "app/android/app/signing.gradle.kts"
+      ]
+    },
+    {
+      "id": "10.2",
+      "slug": "device-matrix-tests",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "docs/testing/device-matrix.md"
+      ]
+    },
+    {
+      "id": "10.3",
+      "slug": "acceptance-sus",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "docs/testing/acceptance.md"
+      ]
+    },
+    {
+      "id": "10.4",
+      "slug": "cross-test-tv2-features",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "docs/testing/report-tv2-features.md"
+      ]
+    },
+    {
+      "id": "10.5",
+      "slug": "cross-test-tv1-features",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "docs/testing/report-tv1-features.md"
+      ]
+    },
+    {
+      "id": "10.6",
+      "slug": "survey-interviews",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "docs/research/raw-index.md"
+      ]
+    },
+    {
+      "id": "10.7",
+      "slug": "hypotheses-summary",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "docs/research/hypotheses.md"
+      ]
+    },
+    {
+      "id": "10.8",
+      "slug": "docs-core-modules",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "docs/modules/core-calendar.md",
+        "docs/modules/core-gio.md",
+        "docs/modules/core-kinship.md",
+        "docs/modules/core-qa.md",
+        "docs/modules/core-prompts.md",
+        "docs/modules/core-ritual.md",
+        "docs/modules/core-export.md"
+      ]
+    },
+    {
+      "id": "10.9",
+      "slug": "docs-app-readme",
+      "epic": 10,
+      "status": "ready-for-dev",
+      "scope": [
+        "README.md",
+        "docs/modules/app-data.md",
+        "docs/modules/app-services.md",
+        "docs/modules/app-features.md"
+      ]
+    },
+    {
+      "id": "2.1",
+      "slug": "lunar-converter",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/calendar/astro.dart",
+        "packages/nepnha_core/lib/src/calendar/lunar_converter.dart",
+        "packages/nepnha_core/lib/src/calendar/README.md",
+        "packages/nepnha_core/test/calendar/converter_test.dart",
+        "packages/nepnha_core/test/calendar/fixtures/reference_dates.yaml"
+      ]
+    },
+    {
+      "id": "2.2",
+      "slug": "can-chi-solar-terms",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/calendar/can_chi.dart",
+        "packages/nepnha_core/lib/src/calendar/solar_term.dart",
+        "packages/nepnha_core/test/calendar/can_chi_test.dart",
+        "packages/nepnha_core/test/calendar/solar_term_test.dart"
+      ]
+    },
+    {
+      "id": "2.3",
+      "slug": "era-rules-death-conversion",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/calendar/era_rules.dart",
+        "packages/nepnha_core/lib/src/calendar/lunar_calendar_service.dart",
+        "packages/nepnha_core/test/calendar/era_rules_test.dart"
+      ]
+    },
+    {
+      "id": "2.4",
+      "slug": "calendar-sweep-answer-key",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/test/calendar/sweep_test.dart",
+        "packages/nepnha_core/test/calendar/fixtures/answer_key.yaml",
+        "packages/nepnha_core/test/calendar/answer_key_test.dart",
+        ".github/workflows/calendar-sweep.yml"
+      ]
+    },
+    {
+      "id": "2.5",
+      "slug": "family-graph",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/family/",
+        "packages/nepnha_core/test/family/"
+      ]
+    },
+    {
+      "id": "2.6",
+      "slug": "family-tree-screen",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/family_tree/",
+        "app/test/features/family_tree/"
+      ]
+    },
+    {
+      "id": "2.7",
+      "slug": "person-profile-quick-add",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/person/",
+        "app/test/features/person/"
+      ]
+    },
+    {
+      "id": "2.8",
+      "slug": "death-date-entry",
+      "epic": 2,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/death_date/",
+        "app/test/features/death_date/"
+      ]
+    },
+    {
+      "id": "3.1",
+      "slug": "gio-scheduler",
+      "epic": 3,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/gio/",
+        "packages/nepnha_core/test/gio/"
+      ]
+    },
+    {
+      "id": "3.2",
+      "slug": "today-calendar-screens",
+      "epic": 3,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/today/",
+        "app/lib/features/calendar/",
+        "app/test/features/today/",
+        "app/test/features/calendar/"
+      ]
+    },
+    {
+      "id": "3.3",
+      "slug": "reminders-ics-invite",
+      "epic": 3,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/services/notification_service.dart",
+        "app/lib/services/ics_service.dart",
+        "app/lib/features/reminders/",
+        "app/test/features/reminders/",
+        "app/test/services/notification_service_test.dart"
+      ]
+    },
+    {
+      "id": "3.4",
+      "slug": "family-rules-screen",
+      "epic": 3,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/family_rules/",
+        "app/test/features/family_rules/"
+      ]
+    },
+    {
+      "id": "4.1",
+      "slug": "kinship-path-finder",
+      "epic": 4,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/kinship/path_finder.dart",
+        "packages/nepnha_core/test/kinship/path_finder_test.dart"
+      ]
+    },
+    {
+      "id": "4.2",
+      "slug": "kinship-address-rules",
+      "epic": 4,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/kinship/kinship_service.dart",
+        "packages/nepnha_core/lib/src/kinship/rules_north.dart",
+        "packages/nepnha_core/lib/src/kinship/rules_south.dart",
+        "packages/nepnha_core/test/kinship/kinship_service_test.dart",
+        "packages/nepnha_core/test/kinship/fixtures/kinship_pairs.yaml"
+      ]
+    },
+    {
+      "id": "4.3",
+      "slug": "kinship-screen",
+      "epic": 4,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/kinship/",
+        "app/test/features/kinship/"
+      ]
+    },
+    {
+      "id": "5.1",
+      "slug": "prompt-service",
+      "epic": 5,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/prompts/",
+        "packages/nepnha_core/test/prompts/",
+        "content/prompts.yaml"
+      ]
+    },
+    {
+      "id": "5.2",
+      "slug": "recording-screen",
+      "epic": 5,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/recording/",
+        "app/test/features/recording/"
+      ]
+    },
+    {
+      "id": "6.1",
+      "slug": "content-pipeline",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/schema/",
+        "content/cards/ranh-gioi/",
+        "tools/",
+        "packages/nepnha_core/lib/src/qa/text_normalizer.dart",
+        "packages/nepnha_core/lib/src/qa/publish_gate.dart",
+        "packages/nepnha_core/test/qa/text_normalizer_test.dart",
+        "packages/nepnha_core/test/qa/publish_gate_test.dart",
+        "app/assets/content.db",
+        ".github/workflows/content.yml",
+        "content/sources.yaml"
+      ]
+    },
+    {
+      "id": "6.10",
+      "slug": "cards-le-tet",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/cards/le-tet/",
+        "content/sources/le-tet.yaml"
+      ]
+    },
+    {
+      "id": "6.2",
+      "slug": "qa-test-question-set",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/test/qa/fixtures/questions.yaml"
+      ]
+    },
+    {
+      "id": "6.3",
+      "slug": "qa-service",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/qa/qa_service.dart",
+        "packages/nepnha_core/lib/src/qa/refusal_filter.dart",
+        "packages/nepnha_core/test/qa/qa_service_test.dart",
+        "content/refusal_terms.yaml"
+      ]
+    },
+    {
+      "id": "6.4",
+      "slug": "customs-screen",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/customs/",
+        "app/test/features/customs/"
+      ]
+    },
+    {
+      "id": "6.5",
+      "slug": "cards-tho-cung-to-tien",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/cards/tho-cung-to-tien/",
+        "content/sources/tho-cung-to-tien.yaml"
+      ]
+    },
+    {
+      "id": "6.6",
+      "slug": "cards-van-khan",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/cards/van-khan/",
+        "content/sources/van-khan.yaml"
+      ]
+    },
+    {
+      "id": "6.7",
+      "slug": "cards-xung-ho",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/cards/xung-ho/",
+        "content/sources/xung-ho.yaml"
+      ]
+    },
+    {
+      "id": "6.8",
+      "slug": "cards-le-vat",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/cards/le-vat/",
+        "content/sources/le-vat.yaml"
+      ]
+    },
+    {
+      "id": "6.9",
+      "slug": "cards-ban-tho",
+      "epic": 6,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/cards/ban-tho/",
+        "content/sources/ban-tho.yaml"
+      ]
+    },
+    {
+      "id": "7.1",
+      "slug": "ritual-templates-crosscheck",
+      "epic": 7,
+      "status": "ready-for-dev",
+      "scope": [
+        "content/rituals/",
+        "packages/nepnha_core/test/kinship/fixtures/kinship_pairs.yaml",
+        "content/sources/rituals.yaml"
+      ]
+    },
+    {
+      "id": "7.2",
+      "slug": "ritual-service",
+      "epic": 7,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/ritual/",
+        "packages/nepnha_core/test/ritual/"
+      ]
+    },
+    {
+      "id": "7.3",
+      "slug": "ritual-screen",
+      "epic": 7,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/ritual/",
+        "app/test/features/ritual/"
+      ]
+    },
+    {
+      "id": "8.1",
+      "slug": "export-policy",
+      "epic": 8,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/export/export_policy.dart",
+        "packages/nepnha_core/test/export/export_policy_test.dart"
+      ]
+    },
+    {
+      "id": "8.2",
+      "slug": "merge-detector",
+      "epic": 8,
+      "status": "ready-for-dev",
+      "scope": [
+        "packages/nepnha_core/lib/src/export/merge_detector.dart",
+        "packages/nepnha_core/test/export/merge_detector_test.dart"
+      ]
+    },
+    {
+      "id": "8.3",
+      "slug": "nepnha-archive",
+      "epic": 8,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/services/nepnha_archive_service.dart",
+        "app/lib/features/export/nepnha/",
+        "app/test/services/nepnha_archive_service_test.dart",
+        "app/test/features/export/nepnha/"
+      ]
+    },
+    {
+      "id": "8.4",
+      "slug": "pdf-book-export",
+      "epic": 8,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/services/pdf_export_service.dart",
+        "app/lib/features/export/pdf/",
+        "app/assets/fonts/",
+        "app/test/services/pdf_export_service_test.dart"
+      ]
+    },
+    {
+      "id": "9.1",
+      "slug": "firestore-backup-restore",
+      "epic": 9,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/data/backup_repository.dart",
+        "app/lib/services/backup_service.dart",
+        "app/lib/features/backup/",
+        "app/test/services/backup_service_test.dart",
+        "app/test/features/backup/"
+      ]
+    },
+    {
+      "id": "9.2",
+      "slug": "firestore-rules-tests",
+      "epic": 9,
+      "status": "ready-for-dev",
+      "scope": [
+        "firebase/firestore.rules",
+        "firebase/test/",
+        ".github/workflows/firestore-rules.yml"
+      ]
+    },
+    {
+      "id": "9.3",
+      "slug": "delete-account",
+      "epic": 9,
+      "status": "ready-for-dev",
+      "scope": [
+        "app/lib/features/account/",
+        "app/test/features/account/"
+      ]
+    }
+  ],
+  "ordering_edges": [
+    {
+      "from": "1.1",
+      "to": "1.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "1.2",
+      "to": "1.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "1.3",
+      "to": "1.4",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "1.4",
+      "to": "1.5",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.1",
+      "to": "10.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.2",
+      "to": "10.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.3",
+      "to": "10.4",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.4",
+      "to": "10.5",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.5",
+      "to": "10.6",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.6",
+      "to": "10.7",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.7",
+      "to": "10.8",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "10.8",
+      "to": "10.9",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "2.1",
+      "to": "2.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "2.2",
+      "to": "2.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "2.3",
+      "to": "2.4",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "2.4",
+      "to": "2.5",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "2.5",
+      "to": "2.6",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "2.6",
+      "to": "2.7",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "2.7",
+      "to": "2.8",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "3.1",
+      "to": "3.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "3.2",
+      "to": "3.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "3.3",
+      "to": "3.4",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "4.1",
+      "to": "4.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "4.2",
+      "to": "4.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "5.1",
+      "to": "5.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.1",
+      "to": "6.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.2",
+      "to": "6.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.3",
+      "to": "6.4",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.4",
+      "to": "6.5",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.5",
+      "to": "6.6",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.6",
+      "to": "6.7",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.7",
+      "to": "6.8",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.8",
+      "to": "6.9",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "6.9",
+      "to": "6.10",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "7.1",
+      "to": "7.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "7.2",
+      "to": "7.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "8.1",
+      "to": "8.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "8.2",
+      "to": "8.3",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "8.3",
+      "to": "8.4",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "9.1",
+      "to": "9.2",
+      "reason": "intra-epic-sequence"
+    },
+    {
+      "from": "9.2",
+      "to": "9.3",
+      "reason": "intra-epic-sequence"
+    }
+  ],
+  "conflicts": [
+    {
+      "a": "4.2",
+      "b": "7.1",
+      "class": "file",
+      "detail": "packages/nepnha_core/test/kinship/fixtures/kinship_pairs.yaml / packages/nepnha_core/test/kinship/fixtures/kinship_pairs.yaml"
+    }
+  ],
+  "blocked": []
+}

@@ -1,0 +1,77 @@
+# Decision Log — Nếp Nhà
+
+A threaded, append-only record of decisions made across BMAD planning workflows.
+Every later skill (brief, PRD, architecture, stories) appends here so the reasoning
+behind the plan stays visible and consistent.
+
+**How to use:** add a new entry at the top of the log (newest first). Never rewrite
+or delete past entries — supersede them with a new entry that references the old one.
+
+## Entry format
+
+```
+### YYYY-MM-DD — <short title>
+- **Decision:** <what was decided>
+- **Rationale:** <why; alternatives considered>
+- **Made by:** <skill/workflow, e.g. bmad-init, prd, architecture>
+- **Supersedes:** <link to prior entry, if any>
+```
+
+---
+
+### 2026-11-28 — Parallel plan: maxParallel = 2, 4 wave theo tuần, kịch bản A/B
+- **Decision:** Mỗi lúc chạy 1 story của TV1 + 1 story của TV2, xếp theo 4 wave tuần (W1–W4). Kịch bản A (S2 đạt) xong 19/12 (TV1) và 21/12 (TV2), dự phòng 20 % để riêng. Kịch bản B (S2 chưa làm) xong 2–4/1/2027, nên phải báo giảng viên trong tuần đầu. Phụ thuộc mềm: 3.2 → 3.1 (dùng bản giả); 6.5–6.10 → 6.1 (soạn trước). 10.1 không chờ 3.4. Merge theo ADR-015 (PR vào main), không dùng nhánh integration/wave-N. Không story nào bị hoãn vì thiếu scope.
+- **Rationale:** Script `plan-parallel-waves.py` của plugin bỏ qua dependencies khai báo và không biết chủ của story (ra 30 wave), nên dùng bộ xếp lịch 2 làn có kiểm scope.
+- **Made by:** bmad-parallel-plan
+- **Supersedes:** lịch theo sprint ở PROJECT_PLAN §6–§8 (phần thứ tự trong sprint)
+
+### 2026-11-28 — Sprint status: 8 wave theo phụ thuộc
+- **Decision:** `sprint-status.yaml` có 8 wave với độ rộng [7, 7, 11, 8, 8, 5, 3, 2]; trong mỗi wave không có xung đột scope (đã chạy scope-conflict-check theo từng wave). Wave 1 (`ready-for-dev`): 1.1, 1.2, 1.5, 6.2, 6.5, 6.6, 10.6. Thêm trường `owner`, `estimate_hours`, `planned_sprint` để xếp lịch cho 2 người.
+- **Rationale:** Wave theo phụ thuộc thì rộng hơn năng lực thật (2 người), nên lịch theo ngày được giao cho bmad-parallel-plan với maxParallel = 2 (1 TV1 + 1 TV2). 6.5, 6.6 không phụ thuộc 6.1 (soạn trước, chạy cổng sau). Script `sequence-stories.sh` của plugin lỗi khi gặp id `epic-1` (tên biến bash), nên dùng sort topo tự viết và đối chiếu bằng scope-conflict-check.
+- **Made by:** bmad-sprint-planning
+- **Supersedes:** none
+
+### 2026-11-28 — Epics & stories: 10 epic, 51 story ready-for-dev
+- **Decision:** 51 story context object (TV1 28, TV2 23), mỗi story 2–8 giờ (riêng 8.1, 8.2 là 2 giờ). 18 story thuộc S2 có ghi chú "cần xác minh". 30 thẻ chia theo chủ đề: TV1 soạn Thờ cúng tổ tiên, Văn khấn, Cách xưng hô, Bàn thờ; TV2 soạn Lễ vật, Lễ tết; người kia duyệt chéo. Story 1.1 khai báo sẵn pubspec, router, AndroidManifest (quyền, receiver), failure_messages, để các story sau không xung đột.
+- **Rationale:** Người dùng duyệt bản đồ epic. Kiểm tra scope chỉ còn 1 xung đột (4.2 ↔ 7.1, cùng `kinship_pairs.yaml`), và đây là xung đột có chủ đích vì 7.1 bị 4.2 chặn.
+- **Made by:** bmad-epics-and-stories
+- **Supersedes:** chia thẻ theo số lượng trong PROJECT_PLAN (TV1 11 / TV2 9 của 20 thẻ còn lại), nay là TV1 10 / TV2 10, chia theo chủ đề
+
+### 2026-11-28 — Architecture v1.1: bỏ file dùng chung providers.dart và vi.arb
+- **Decision:** Provider khai báo cùng file service hoặc repository; chuỗi giao diện đặt trong `features/<f>/ui/strings_vi.dart`; `failure_messages.dart` và `strings_common_vi.dart` do story 1.1 tạo đủ một lần.
+- **Rationale:** Khi soạn Owned Scope, các file dùng chung làm mọi story giao diện xung đột với nhau và không xếp vào cùng wave được.
+- **Made by:** bmad-epics-and-stories (Update architecture)
+- **Supersedes:** một phần ADR-005, ADR-007 của v1.0
+
+### 2026-11-28 — Architecture v1.0: 18 ADR
+- **Decision:** ADR-001 không có API mạng tự viết · ADR-002 lõi Dart thuần (ports & adapters) · ADR-003 drift `family.db` + `content.db` chỉ đọc + Firestore chỉ để sao lưu · ADR-004 Firebase Auth email, luật theo uid · ADR-005 Riverpod, một controller cho mỗi màn hình · ADR-006 `Result`/`NepNhaFailure` sealed · ADR-007 quy ước đặt tên, UUID, kiểu ngày · ADR-008 ranh giới module = ranh giới sở hữu TV1/TV2 · ADR-009 lịch âm tự cài, Bảng 2.3 · ADR-010 FTS5 + cổng phát hành lúc dựng · ADR-011 nhắc cuộn 60 ngày, exact nếu được cấp quyền, không thì inexact · ADR-012 sao lưu gzip, chia phần, manifest ghi sau cùng · ADR-013 (**Proposed**) .nepnha AES-256-GCM + PBKDF2 · ADR-014 ExportPolicy duy nhất · ADR-015 trunk-based, CODEOWNERS · ADR-016 GitHub Actions, Play internal → closed · ADR-017 nội dung YAML, mỗi thẻ một file · ADR-018 go_router đăng ký theo tính năng.
+- **Rationale:** Chuyển Chương 4 của thuyết minh thành các quyết định LOCKED; thêm Security và DevOps cho track Enterprise; trả lời Q1 (mã hóa .nepnha) ở mức Proposed.
+- **Made by:** bmad-architecture
+- **Supersedes:** none
+
+### 2026-11-28 — Bỏ qua bmad-ux ở vòng này
+- **Decision:** Không tạo DESIGN.md/EXPERIENCE.md. Story về giao diện sẽ dẫn trực tiếp tới thuyết minh: Bảng 4.4 (8 màn hình), Hình 4.9–4.11 (ảnh thiết kế), mục 4.7 (chữ, nút lớn, độ tương phản cao, luôn hiện cả ngày âm lẫn ngày dương).
+- **Rationale:** Thiết kế giao diện đã có và đã nộp ở mốc 16/11. Thời gian còn lại ngắn; bước UX là tùy chọn trong BMAD. Có thể chạy `bmad-ux` sau nếu cần token thiết kế cho màn hình.
+- **Made by:** bmad-help routing (Claude)
+- **Supersedes:** none
+
+### 2026-11-28 — PRD v1.0: giữ phạm vi, MoSCoW theo quy tắc 6.4
+- **Decision:** Mọi yêu cầu thuộc mức tối thiểu của phiếu đăng ký (FR-001…FR-018) là MUST. Phần làm thêm thành FR-019…FR-024 ở mức COULD, cắt theo thứ tự của mục 6.4.2. NFR-007 (hiệu năng) là SHOULD. Thêm NFR-011…NFR-015 cho track Enterprise.
+- **Rationale:** Quy tắc 6.4.1 của thuyết minh không cho tự bỏ mục đã đăng ký. Hiệu năng không nằm trong Bảng 5.6. Không dùng RICE vì thứ tự đã định sẵn.
+- **Made by:** bmad-prd
+- **Supersedes:** none
+
+### 2026-11-28 — Track selected: enterprise
+- **Decision:** Initialized this project on the **enterprise** track.
+- **Rationale:** Khoảng 45 story (18 FR, 10 NFR, 22 ca kiểm thử); một nhóm 2 người; có dữ liệu cá nhân của người thân, luật bảo mật Firestore, chính sách Google Play (xóa tài khoản, An toàn dữ liệu) và yêu cầu phát hành/CI. Script gợi ý Enterprise vì ≥30 story; Claude đề xuất BMad Method (nhẹ hơn), **người dùng chọn Enterprise** để có thêm kế hoạch Security và DevOps riêng.
+- **Nguồn đầu vào:** Thuyết minh chi tiết (bản nộp mốc 16/11/2026); kế hoạch sơ bộ `docs/planning/PROJECT_PLAN.md` (28/11/2026). Source code chưa truy cập được — mọi trạng thái "đã làm" của S2 cần xác minh trong repo.
+- **Made by:** bmad-init
+- **Supersedes:** none
+
+- 2026-11-29 — Cấu trúc thư mục (thay thế bản trước cùng ngày): toàn bộ dự án, gồm `bmad-output/`, `docs/`, `.claude/`, `CLAUDE.md`, nằm trong `Code/`; chỉ `.github/` và `README.md` ở gốc repo. Claude Code mở từ `Code/`. Đường dẫn trong story giữ nguyên, tính từ `Code/`. Hệ quả: `.claude/` trong PR #1 của TV2 (đang ở gốc repo) phải chuyển vào `Code/.claude/` bằng PR được hai thành viên duyệt.
+
+- 2026-11-29 — Kịch bản lịch: TV1 xác nhận chưa có mã nguồn nào (S2 chưa làm) → dùng **kịch bản B** trong parallelization-plan.md (dự kiến xong ~2–4/1/2027, vượt mốc đóng băng mã 23/12). Cần báo giảng viên trong tuần 30/11–06/12 và chốt phần cắt giảm; thử nghiệm kín Google Play cần bản đầu tiên lên track kín sớm nhất có thể.
+
+- 2026-11-29 — Hạn nộp (TV1 xác nhận): bản hoàn thiện nộp trước **23:59 ngày 02/12/2026**, giữ đủ phạm vi, không cắt chức năng. Mốc 23/12, 28/12 trong project-context.md, parallelization-plan.md, waves.json không còn dùng để xếp lịch; chờ TV2 xác nhận để cập nhật các file đó.
+
+- 2026-11-29 — D1, D8 (TV1 đề xuất, chờ TV2 đồng ý): TV1 tự tạo `packages/nepnha_core/pubspec.yaml` trong story 1.2 thay cho ngoại lệ X1, và 1.2 merge trước 1.1. Khi 1.1 tạo `pubspec.yaml` gốc dạng workspace thì thêm dòng `resolution: workspace` vào pubspec lõi. Lý do: AC #4 của 1.2 cần chạy `dart pub deps --no-dev` và `dart test`, mà 1.1 lại cần `NepNhaFailure` của 1.2 (H-002).
