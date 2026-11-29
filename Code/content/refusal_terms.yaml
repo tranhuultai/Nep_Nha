@@ -1,0 +1,17 @@
+# Cụm từ RefusalFilter từ chối (Story 6.3 AC#2, TC14, BR-10).
+# Nguồn: ThuyetMinhChiTiet_2 mục 2.1.1 Bảng 2.1, cột "Không có". Không tự thêm từ.
+boi-toan:
+  - xem số
+  - xem bói
+  - gọi hồn
+  - cầu cơ
+  - cúng vong
+xem-ngay:
+  - xem ngày giờ
+  - giờ hoàng đạo
+tu-vi:
+  - tử vi
+  - phong thủy
+giai-han:
+  - giải hạn
+  - cúng sao
