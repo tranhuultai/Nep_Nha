@@ -29,3 +29,4 @@ export 'src/qa/refusal_filter.dart';
 export 'src/qa/text_normalizer.dart';
 export 'src/result/failures.dart';
 export 'src/result/result.dart';
+export 'src/ritual/ritual_service.dart';
