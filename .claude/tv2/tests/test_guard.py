@@ -45,6 +45,18 @@ def run(agent, tool, arg, expect, name, content=None):
     print(f"{'PASS' if ok else 'FAIL'} [{got:5}] {name:58} {msg}")
 
 
+def run_agent(agent, subagent_type, expect, name):
+    for tool in ("Agent", "Task"):
+        payload = json.dumps({"tool_name": tool, "tool_input": {"subagent_type": subagent_type, "prompt": "x"}, "cwd": ROOT})
+        env = dict(os.environ, CLAUDE_PROJECT_DIR=ROOT)
+        p = subprocess.run([sys.executable, GUARD, agent], input=payload.encode("utf-8"), capture_output=True, env=env)
+        got = "ALLOW" if p.returncode == 0 else "BLOCK"
+        ok = got == expect
+        RESULTS.append(ok)
+        msg = p.stderr.decode("utf-8", "replace").strip().replace("[TV2 guard] CHẶN: ", "")[:90]
+        print(f"{'PASS' if ok else 'FAIL'} [{got:5}] {(tool + ': ' + name):58} {msg}")
+
+
 STORY_11 = {"story": "1.1.monorepo-ci-app-shell", "assignments": {
     "tv2-devops-release": ["pubspec.yaml", "app/pubspec.yaml", "app/android/", ".github/", "packages/nepnha_core/pubspec.yaml"],
     "tv2-flutter-developer": ["app/lib/main.dart", "app/lib/app/", "app/lib/features/kinship/routes.dart",
@@ -278,6 +290,57 @@ def main():
         print(f"SKIP không tạo được junction/symlink: {e}")
     if made:
         run("tv2-flutter-developer", "Write", "app/lib/app/core_link/evil.dart", "BLOCK", "ghi qua junction trỏ vào lõi")
+
+    print("== J. H-TV1-002 — lệnh shell lọt guard, gọi agent không có guard")
+    setup({"story": "3.2.today-calendar-screens", "assignments": {"tv2-qa-security": ["app/test/features/today/"]}})
+    for name, cmd in [
+        ("thay lệnh $( ) ghi vào lõi", "echo $(touch packages/nepnha_core/lib/src/calendar/x.dart)"),
+        ("thay lệnh `...`", "echo `touch app/lib/app/x.dart`"),
+        ("git apply bản vá", "git apply app/test/features/today/p.diff"),
+        ("git add -A", "git add -A"), ("git stash", "git stash"), ("git stash pop", "git stash pop"),
+        ("git pull", "git pull"), ("git clone", "git clone https://example.invalid/r.git"),
+        ("git rm", "git rm app/test/features/today/a_test.dart"),
+        ("git mv", "git mv app/test/features/today/a.dart app/test/features/today/b.dart"),
+        ("git reset (mềm)", "git reset HEAD~1"), ("git switch nhánh", "git switch main"),
+        ("tar -x không -C", "tar -xf app/test/features/today/x.tar"),
+        ("tar x (không gạch) không -C", "tar xf app/test/features/today/x.tar"),
+        ("tar -x -C vào lõi", "tar -xf app/test/features/today/x.tar -C packages/nepnha_core"),
+        ("unzip không -d", "unzip app/test/features/today/x.zip"),
+        ("dart format .", "dart format ."), ("dart format (không đích)", "dart format"),
+        ("dart format thư mục ngoài phần giao", "dart format app/lib"),
+        ("dart format thư mục cha của phần giao", "dart format app/test"),
+        ("dart fix --apply cả cây", "dart fix --apply"),
+        ("bash -c lồng", "bash -c \"cp a packages/nepnha_core/x\""),
+        ("sh -c lồng (lệnh vô hại)", "sh -c 'ls'"),
+        ("bash.exe -c lồng", "bash.exe -c 'ls'"),
+        ("powershell lồng", "powershell Get-ChildItem"), ("pwsh lồng", "pwsh -NoProfile -File x.ps1"),
+        ("cmd /c lồng", "cmd /c dir"),
+        ("source script", "source app/test/features/today/x.sh"), ("dấu . nạp script", ". ./x.sh"),
+        ("eval", "eval \"rm -rf app\""),
+    ]:
+        run("tv2-qa-security", "Bash", cmd, "BLOCK", name)
+    for name, cmd in [
+        ("tar -x -C vào phần giao", "tar -xf x.tar -C app/test/features/today/"),
+        ("tar -t chỉ liệt kê", "tar -tf app/test/features/today/x.tar"),
+        ("unzip -d vào phần giao", "unzip x.zip -d app/test/features/today/"),
+        ("dart format file được giao", "dart format app/test/features/today/a_test.dart"),
+        ("dart format thư mục được giao", "dart format app/test/features/today"),
+        ("dart fix --dry-run", "dart fix --dry-run"),
+        ("flutter test phần giao", "flutter test app/test/features/today"),
+        ("git status vẫn được", "git status --porcelain"),
+    ]:
+        run("tv2-qa-security", "Bash", cmd, "ALLOW", name)
+    run("tv2-qa-security", "PowerShell", "Get-ChildItem", "BLOCK", "công cụ PowerShell (không phân tích được)")
+    for agent, sub, expect, name in [
+        ("tv2-tech-lead", "general-purpose", "BLOCK", "tech-lead gọi general-purpose (không guard)"),
+        ("tv2-tech-lead", "", "BLOCK", "tech-lead gọi agent mặc định"),
+        ("tv2-tech-lead", "tv1-core-algorithm", "BLOCK", "tech-lead gọi agent TV1"),
+        ("tv2-tech-lead", "Explore", "BLOCK", "tech-lead gọi Explore"),
+        ("tv2-qa-security", "tv2-flutter-developer", "BLOCK", "agent thường gọi agent khác"),
+        ("tv2-tech-lead", "tv2-qa-security", "ALLOW", "tech-lead gọi tv2-qa-security"),
+        ("tv2-tech-lead", "tv2-devops-release", "ALLOW", "tech-lead gọi tv2-devops-release"),
+    ]:
+        run_agent(agent, sub, expect, name)
 
     print("== I. audit_scope.py — tên tiếng Việt, lọc mtime, rename (hồi quy I14, QA 28/11 khuya)")
     audit_regression()

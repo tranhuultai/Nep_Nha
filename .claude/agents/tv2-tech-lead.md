@@ -11,7 +11,7 @@ skills:
   - superpowers:verification-before-completion
 hooks:
   PreToolUse:
-    - matcher: "Write|Edit|NotebookEdit|Bash"
+    - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task"
       hooks:
         - type: command
           command: 'py -3 "$CLAUDE_PROJECT_DIR/.claude/tv2/guard_scope.py" tv2-tech-lead || exit 2'
