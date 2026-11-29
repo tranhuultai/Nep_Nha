@@ -1,0 +1,41 @@
+# Kiểm tra lõi nepnha_core trên mọi PR và mỗi lần main thay đổi (TV1).
+# Khi story 1.1 có ci.yml chạy melos cho cả workspace, job này gộp vào đó.
+name: nepnha_core
+
+on:
+  pull_request:
+    paths:
+      - Code/packages/nepnha_core/**
+      - .github/workflows/core.yml
+  push:
+    branches: [main]
+    paths:
+      - Code/packages/nepnha_core/**
+      - .github/workflows/core.yml
+
+permissions:
+  contents: read
+
+concurrency:
+  group: core-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  core:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: Code/packages/nepnha_core
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dart-lang/setup-dart@v1
+        with:
+          sdk: 3.14.0
+      - run: dart pub get
+      - name: Định dạng
+        run: dart format --output=none --set-exit-if-changed lib test
+      - name: Phân tích tĩnh
+        run: dart analyze --fatal-infos
+      - name: Test
+        run: dart test
