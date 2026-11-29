@@ -2,6 +2,7 @@
 library;
 
 export 'src/calendar/lunar_converter.dart';
+export 'src/family/family_graph.dart';
 export 'src/models/content.dart';
 export 'src/models/dates.dart';
 export 'src/models/family.dart';
