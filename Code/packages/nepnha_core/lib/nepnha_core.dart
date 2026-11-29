@@ -8,6 +8,7 @@ export 'src/calendar/lunar_converter.dart';
 export 'src/calendar/solar_term.dart';
 export 'src/export/export_policy.dart';
 export 'src/family/family_graph.dart';
+export 'src/kinship/path_finder.dart';
 export 'src/models/content.dart';
 export 'src/models/dates.dart';
 export 'src/models/family.dart';
