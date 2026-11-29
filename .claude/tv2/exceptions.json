@@ -1,0 +1,36 @@
+{
+  "_comment": "CHỈ NGƯỜI DÙNG (TV2) SỬA FILE NÀY. Agent bị guard chặn ghi. Một ngoại lệ chỉ có hiệu lực khi: status = \"approved\" VÀ tv1_approval_evidence khác rỗng (vd: 'TV1 đồng ý qua Zalo 29/11/2026 14:05' hoặc link comment PR) VÀ story đang mở trong active-story.json khớp 'story' VÀ agent khớp VÀ path khớp CHÍNH XÁC. Ngoại lệ tự hết hiệu lực khi story khác được mở; sau khi đóng story hãy đổi status thành \"revoked\". X4 không phải ngoại lệ: là quy tắc bắt buộc (guard chỉ cho agent TẠO MỚI file khung thẻ).",
+  "exceptions": {
+    "X1": {
+      "status": "pending",
+      "tv1_approval_evidence": "",
+      "story": "1.1",
+      "agent": "tv2-devops-release",
+      "paths": ["packages/nepnha_core/pubspec.yaml"],
+      "purpose": "Khởi tạo pubspec của package lõi trong story 1.1 (khai báo SDK + dependency Dart thuần theo ADR-002; resolution: workspace). Không tạo file Dart nào trong lõi.",
+      "revoke_when": "Story 1.1 đóng"
+    },
+    "X2": {
+      "status": "pending",
+      "tv1_approval_evidence": "",
+      "story": "1.1",
+      "agent": "tv2-flutter-developer",
+      "paths": [
+        "app/lib/features/kinship/routes.dart",
+        "app/lib/features/customs/routes.dart",
+        "app/lib/features/ritual/routes.dart"
+      ],
+      "purpose": "Stub routes.dart rỗng/placeholder để router.dart ghép sẵn (ADR-018). Guard giới hạn ≤ 30 dòng, không import nepnha_core, không service/controller/@riverpod.",
+      "revoke_when": "Story 1.1 đóng"
+    },
+    "X3": {
+      "status": "pending",
+      "tv1_approval_evidence": "",
+      "story": "6.2",
+      "agent": "tv2-qa-security",
+      "paths": ["packages/nepnha_core/test/qa/fixtures/questions.yaml"],
+      "purpose": "Bộ ≥ 60 câu hỏi thử có đáp án (story 6.2). Chỉ đúng một file; không mở quyền ghi packages/nepnha_core/.",
+      "revoke_when": "Story 6.2 đóng"
+    }
+  }
+}

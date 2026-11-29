@@ -1,0 +1,7 @@
+# Cục bộ của TV2 — KHÔNG đưa lên GitHub (commit-manifest nhóm C)
+settings.local.json
+tv2/work/active-story.json
+tv2/work/progress.md
+tv2/reports/
+**/__pycache__/
+*.pyc

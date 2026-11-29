@@ -1,0 +1,18 @@
+{
+  "_comment": "MẪU. Tech Lead sao thành active-story.json khi mở một story; xóa active-story.json khi người dùng xác nhận đóng story. Mỗi path chỉ được giao cho MỘT agent; path kết thúc bằng '/' là thư mục. Mọi path phải nằm trong Owned File/Module Scope của story.",
+  "story": "3.2.today-calendar-screens",
+  "opened_at": "2026-11-30T08:00:00+07:00",
+  "approved_by_user": true,
+  "assignments": {
+    "tv2-flutter-developer": [
+      "app/lib/features/today/",
+      "app/lib/features/calendar/"
+    ],
+    "tv2-qa-security": [
+      "app/test/features/today/",
+      "app/test/features/calendar/"
+    ],
+    "tv2-data-backend": [],
+    "tv2-devops-release": []
+  }
+}
