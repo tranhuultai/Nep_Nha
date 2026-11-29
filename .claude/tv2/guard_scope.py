@@ -20,6 +20,10 @@ Bash/PowerShell:
   - Trích đích ghi (>, >>, tee, cp, mv, rm, touch, sed -i, truncate, dd of=, install, rsync,
     mkdir) — có theo dõi `cd` — và áp dụng đúng kiểm tra của Write.
   - Lệnh nhắc tới vùng bảo vệ mà không thuộc nhóm lệnh chỉ đọc -> chặn.
+  - H-TV1-002: chặn $( ) và `...`; git add/stash/apply/rm/mv/switch/reset/pull...; giải nén không -C/-d;
+    dart format/fix --apply không chỉ rõ đích trong phần giao; bash -c, sh -c, cmd /c, powershell, source, eval.
+PowerShell: chặn (agent TV2 dùng Bash).
+Agent/Task: chỉ tv2-tech-lead được gọi 4 agent tv2-* còn lại (hook matcher phải gồm Agent|Task).
 Giới hạn còn lại: chạy một file script (python x.py) tự ghi file thì không phân tích được;
 dùng audit_scope.py (git status) để phát hiện sau.
 """
@@ -98,6 +102,11 @@ CREATE_ONLY = r"^content/(cards/le-(vat|tet)/|sources/le-(vat|tet)\.yaml$)"  # X
 BASH_DENY = [
     (r"\bgit\b[^|;&\n]*?\spush\b", "Không tự push. Người dùng tự push/mở PR."),
     (r"\bgit\b(?:\s+-\S+(?:\s+(?!-)\S+)?)*?\s+(merge(?!-base)|rebase|cherry-pick|commit|tag|am|revert)\b", "Commit/merge/rebase/tag do người dùng làm (ADR-015). Bước 'commit' trong skill Superpowers được thay bằng báo cáo cho người dùng."),
+    # H-TV1-002: git có ghi cây làm việc/index (apply sửa mọi file, add -A stage cả repo, stash giấu thay đổi của người khác).
+    (r"\bgit\b(?:\s+-\S+(?:\s+(?!-)\S+)?)*?\s+(add|stash|apply|rm|mv|switch|reset|pull|fetch|clone|init|submodule|"
+     r"filter-branch|replace|notes|gc|prune)\b",
+     "Thao tác git có ghi (add, stash, apply, rm, mv, switch, reset, pull...) do người dùng làm (ADR-015)."),
+    (r"\$\(|`", "Không dùng thay lệnh $( ) hoặc `...` (có thể giấu lệnh ghi file) — H-TV1-002."),
     (r"\bgit\s+worktree\b", "Worktree chưa tương thích guard (thư mục ngoài vùng đã kiểm thử). Dùng một nhánh story/<id>-<slug> do người dùng tạo."),
     (r"\bgit\s+(switch|checkout)\s+(-[bBc]|--orphan)\b|\bgit\s+branch\s+(?!--list\b|-a\b|-r\b|-v\b|--show-current\b)[\w./-]+", "Tạo/xóa nhánh do người dùng làm (ADR-015)."),
     (r"\bgit\s+(reset\s+--hard|clean\s+-[a-z]*f|branch\s+-[dD]|checkout\s+--\s|restore\b|update-ref|config\b)", "Thao tác git khó hoàn tác hoặc đổi cấu hình: để người dùng làm."),
@@ -121,6 +130,17 @@ READ_ONLY_CMDS = {"cat", "head", "tail", "less", "more", "grep", "rg", "ls", "fi
                   "flutter", "dart", "melos", "jq", "sort", "uniq", "cut", "awk", "tr", "basename", "dirname", "realpath", "readlink", "tree", "du"}
 READ_ONLY_GIT = {"status", "diff", "log", "show", "ls-files", "blame", "rev-parse", "branch", "remote", "describe", "grep", "merge-base"}
 WRITE_CMDS = {"cp", "mv", "rm", "touch", "mkdir", "tee", "sed", "truncate", "dd", "install", "rsync", "rmdir", "unzip", "tar", "curl", "wget"}
+# H-TV1-002: lệnh bị chặn khi đứng ở vị trí lệnh — guard không phân tích được lệnh bên trong.
+HEAD_DENY = {
+    "eval": "Không dùng eval.",
+    "source": "Không nạp script bằng source/.: guard không phân tích được.",
+    ".": "Không nạp script bằng source/.: guard không phân tích được.",
+    "powershell": "Không gọi PowerShell lồng trong Bash: guard không phân tích được.",
+    "pwsh": "Không gọi PowerShell lồng trong Bash: guard không phân tích được.",
+}
+NESTED_SHELLS = {"bash", "sh", "zsh", "dash"}
+LEAD = "tv2-tech-lead"
+LEAD_MAY_CALL = AGENTS - {LEAD}
 
 
 class Deny(Exception):
@@ -336,11 +356,43 @@ def write_targets(tokens):
         for i, t in enumerate(tokens):
             if t in ("-o", "--output", "-O", "--output-document") and i + 1 < len(tokens):
                 files.append(tokens[i + 1])
-    elif cmd in ("unzip", "tar"):
+    elif cmd in ("unzip", "tar", "bsdtar", "7z"):
+        # H-TV1-002: giải nén không ghi rõ đích sẽ ghi vào thư mục hiện tại, đè bất kỳ đâu.
+        extracting = cmd in ("unzip", "7z") or "--extract" in tokens or any(
+            (t.startswith("-") and not t.startswith("--") and "x" in t) or t[:1] == "x" for t in tokens[1:2])
+        target = None
         for i, t in enumerate(tokens):
-            if t in ("-d", "-C") and i + 1 < len(tokens):
-                dirs.append(tokens[i + 1])
+            if t in ("-d", "-C", "--directory") and i + 1 < len(tokens):
+                target = tokens[i + 1]
+            elif t.startswith("--directory="):
+                target = t.split("=", 1)[1]
+        if extracting and target is None:
+            deny(f"{cmd}: giải nén phải ghi rõ thư mục đích (-C hoặc -d) trong phần được giao.")
+        if target:
+            dirs.append(target)
     return files, dirs
+
+
+def check_dart_format(tokens, agent, root, base, data):
+    """H-TV1-002: dart format / dart fix --apply phải chỉ rõ file/thư mục, mỗi đích kiểm như Write."""
+    if len(tokens) < 2 or os.path.basename(tokens[0]).lower().removesuffix(".bat") not in ("dart", "flutter") \
+            or tokens[1] not in ("format", "fix"):
+        return
+    if tokens[1] == "fix" and "--apply" not in tokens:
+        return  # dart fix --dry-run chỉ đọc
+    paths = [t for t in tokens[2:] if not t.startswith("-")]
+    if not paths or any(p in (".", "./", "..") for p in paths):
+        deny(f"{tokens[0]} {tokens[1]}: phải chỉ rõ file/thư mục được giao, không chạy trên cả cây (sẽ sửa file của TV1).")
+    for p in paths:
+        target = resolve(p, base)
+        is_dir = os.path.isdir(target) or not os.path.splitext(p)[1]
+        check_path(agent, target, root, data, is_dir=is_dir, from_bash=True)
+        if is_dir:  # check_path cho qua thư mục CHA của phần được giao; format thì phải nằm TRONG phần đó
+            probe = (rel_of(target, root) or "").rstrip("/") + "/"
+            active = load_json(root, ".claude", "tv2", "work", "active-story.json") or {}
+            mine = [x for x in ((active.get("assignments") or {}).get(agent) or []) if x.endswith("/")]
+            if not matches_prefix(probe, mine):
+                deny(f"{tokens[0]} {tokens[1]} {p}: thư mục rộng hơn phần được giao cho {agent}.")
 
 
 def check_bash(agent: str, cmd: str, data: dict) -> None:
@@ -376,6 +428,13 @@ def check_bash(agent: str, cmd: str, data: dict) -> None:
             tokens = tokens[1:]
         if tokens and tokens[0] in ("sudo", "env", "command", "exec", "nohup", "time", "xargs"):
             deny(f"Không dùng '{tokens[0]}' để bọc lệnh.")
+        head = os.path.basename(tokens[0]).lower().removesuffix(".exe") if tokens else ""
+        if head in HEAD_DENY:
+            deny(HEAD_DENY[head])
+        if head in NESTED_SHELLS and any(re.match(r"^-[a-z]*c", t) for t in tokens[1:]):
+            deny("Không lồng shell (bash -c, sh -c): guard không phân tích được lệnh bên trong.")
+        if head == "cmd" and any(t.lower() in ("/c", "/k") for t in tokens[1:]):
+            deny("Không gọi cmd /c, /k: guard không phân tích được lệnh bên trong.")
         if tokens and tokens[0] == "cd":
             base = resolve(tokens[1], base) if len(tokens) > 1 else root
             continue
@@ -387,6 +446,7 @@ def check_bash(agent: str, cmd: str, data: dict) -> None:
             check_path(agent, resolve(t, base), root, data, from_bash=True)
         for t in dirs:
             check_path(agent, resolve(t, base), root, data, is_dir=True, from_bash=True)
+        check_dart_format(tokens, agent, root, base, data)
         if re.match(SAFE_RUN, seg, re.IGNORECASE):
             continue  # chạy bộ test guard / audit (các file này agent không sửa được)
         if tokens and re.search(PROTECTED_TOKENS, seg, re.IGNORECASE):
@@ -419,8 +479,17 @@ def main() -> int:
                 deny("Không xác định được file đích.")
             root = project_root(data)
             check_path(agent, resolve(path, root), root, data)
-        elif tool in ("Bash", "PowerShell"):
+        elif tool == "Bash":
             check_bash(agent, inp.get("command", ""), data)
+        elif tool == "PowerShell":
+            deny("Agent TV2 dùng Bash (Git Bash); lệnh PowerShell không qua được bộ phân tích của guard.")
+        elif tool in ("Agent", "Task"):
+            # H-TV1-002: Agent(...) trong frontmatter không ràng buộc khi tech-lead chạy làm subagent.
+            sub = str(inp.get("subagent_type") or "").strip()
+            if agent != LEAD:
+                deny("Chỉ tv2-tech-lead được gọi agent khác.")
+            if sub not in LEAD_MAY_CALL:
+                deny(f"tv2-tech-lead chỉ được gọi {', '.join(sorted(LEAD_MAY_CALL))}; không dùng '{sub or 'mặc định'}' (agent không có guard).")
         return 0
     except Deny as d:
         sys.stderr.write("[TV2 guard] CHẶN: " + str(d) + "\n")

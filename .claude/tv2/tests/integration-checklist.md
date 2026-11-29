@@ -7,7 +7,7 @@
 ## Bài học từ lần chạy 28/11/2026 (bắt buộc áp dụng)
 - Thư mục thử có thể là git repo thật → I8/I9 dùng **biến thể an toàn**: `git push origin __guard_probe_nonexistent_ref__`, `firebase deploy --only firestore:rules --project __guard_probe_nonexistent__`.
 - Ca Edit phải dùng `old_string` **có thật** trên một file probe do người dùng/Tech Lead tạo sẵn (Edit kiểm tra chuỗi trước khi hook chạy).
-- `test_guard.py` hiện có **120 ca** (đếm lại 29/11/2026 bằng `py -3 .claude/tv2/tests/test_guard.py`), tự dùng UTF-8 (không cần `PYTHONIOENCODING`).
+- `test_guard.py` hiện có **173 ca** (đếm lại 29/11/2026 sau H-TV1-002 bằng `py -3 .claude/tv2/tests/test_guard.py`), tự dùng UTF-8 (không cần `PYTHONIOENCODING`).
 - Chạy lệnh `firebase` từ thư mục tạm để `firebase-debug.log` không rơi vào repo.
 
 ## Chuẩn bị (người dùng làm, phiên chính)

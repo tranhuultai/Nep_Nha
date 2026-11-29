@@ -30,5 +30,5 @@ TV1 không có quyền sửa file TV2. Lớp kiểm cuối vẫn là `audit_scop
 
 ## Trạng thái
 - [x] Người dùng (TV1) đã duyệt gửi (29/11/2026, gửi kèm trả lời D1–D12 trong PR #1)
-- [ ] TV2 đã nhận
-- [ ] TV2 đã xử lý (link PR)
+- [x] TV2 đã nhận (29/11/2026)
+- [x] TV2 đã xử lý (29/11/2026, nhánh `fix/tv2-guard-holes`, test_guard 173/173 PASS; link PR: chờ mở)
