@@ -23,9 +23,19 @@ final class KinshipPathFinder {
   static const _maxSpouseSteps = 2;
 
   // U = lên cha/mẹ, D = xuống con, S = anh chị em, P = vợ/chồng. Danh sách phạm vi đã kiểm (AC3).
-  static final _inScope = RegExp(r'^(U{0,4}|D{0,4}|S|USD?|USP|P|DP|PU)$');
+  // SD và PSD là chiều ngược của US và USP (cháu ruột, cháu của vợ/chồng) để xưng hô hai chiều (4.2).
+  static final _inScope = RegExp(
+    r'^(U{0,4}|D{0,4}|S|USD?|USP|P|DP|PU|SD|PSD)$',
+  );
 
-  Result<List<KinshipStep>> findPath(String aId, String bId) {
+  Result<List<KinshipStep>> findPath(String aId, String bId) =>
+      switch (findRoute(aId, bId)) {
+        Ok(:final value) => Ok([for (final (step, _) in value) step]),
+        Err(:final failure) => Err(failure),
+      };
+
+  /// Như [findPath] nhưng mỗi bước kèm id người đến (để dựng xưng hô, story 4.2).
+  Result<List<(KinshipStep, String)>> findRoute(String aId, String bId) {
     final byId = {for (final p in _snapshot.persons) p.id: p};
     for (final id in [aId, bId]) {
       if (!byId.containsKey(id)) return Err(Unknown('Không có người $id'));
@@ -77,7 +87,7 @@ final class KinshipPathFinder {
     }
 
     // BFS theo tầng trên trạng thái (người, số bước vợ chồng); cùng độ dài thì ít bước vợ chồng nhất.
-    var frontier = [(aId, 0, <KinshipStep>[])];
+    var frontier = [(aId, 0, <(KinshipStep, String)>[])];
     final seen = {'$aId|0'};
     for (var depth = 0; depth <= _maxSteps && frontier.isNotEmpty; depth++) {
       final hits = frontier.where((s) => s.$1 == bId).toList()
@@ -86,7 +96,7 @@ final class KinshipPathFinder {
         final path = hits.first.$3;
         final shape = path
             .map(
-              (s) => switch (s) {
+              (s) => switch (s.$1) {
                 KinshipStep.father || KinshipStep.mother => 'U',
                 KinshipStep.child => 'D',
                 KinshipStep.spouse => 'P',
@@ -98,12 +108,12 @@ final class KinshipPathFinder {
             ? Ok(path)
             : const Err(OutOfScopeKinship());
       }
-      final nextFrontier = <(String, int, List<KinshipStep>)>[];
+      final nextFrontier = <(String, int, List<(KinshipStep, String)>)>[];
       for (final (id, k, path) in frontier) {
         for (final (to, step) in next(id)) {
           final k2 = step == KinshipStep.spouse ? k + 1 : k;
           if (k2 > _maxSpouseSteps || !seen.add('$to|$k2')) continue;
-          nextFrontier.add((to, k2, [...path, step]));
+          nextFrontier.add((to, k2, [...path, (step, to)]));
         }
       }
       frontier = nextFrontier;

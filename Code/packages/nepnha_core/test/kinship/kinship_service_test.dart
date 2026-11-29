@@ -1,0 +1,271 @@
+// Story 4.2 (RED): KinshipService.address, luật xưng hô Bắc/Nam.
+// Nguồn đáp án: ThuyetMinhChiTiet_2 Bảng 5.2, §5.1.2, §4.6.1, Bảng 5.5 TC11 (chi tiết trong fixtures/kinship_pairs.yaml).
+// Đáp án CHƯA đối chiếu sách bậc B (pending_crosscheck, story 7.1). Test không tự đặt đáp án ngoài tài liệu:
+// các ca trực hệ / dâu rể chỉ kiểm "có trả lời, không rỗng", chờ TODO(người soạn) cung cấp đáp án.
+//
+// API dev phải cài (export trong lib/nepnha_core.dart):
+//   lib/src/kinship/kinship_service.dart
+//     final class KinshipAddress {
+//       const KinshipAddress({required String fromCallsTo, required String toCallsFrom, required String explanation});
+//       final String fromCallsTo;   // `from` gọi `to` là gì (vd "mợ Út")
+//       final String toCallsFrom;   // `to` gọi `from` là gì (vd "cháu")
+//       final String explanation;   // vd "vợ của em trai mẹ" (quan hệ của `to` đối với `from`)
+//     }
+//     final class KinshipService {
+//       KinshipService(FamilySnapshot snapshot);
+//       Result<KinshipAddress> address(String fromId, String toId, Region region);
+//     }
+//   lib/src/kinship/rules_north.dart, rules_south.dart: luật theo vùng (nội bộ, test qua KinshipService).
+// Quy ước:
+// - Dùng KinshipPathFinder.findPath; lỗi của nó (Unknown, OutOfScopeKinship) trả nguyên, không ném exception.
+// - Miền Bắc không kèm thứ. Miền Nam kèm thứ của người bên huyết thống (birthOrder n -> thứ n+1: 1=Hai, 2=Ba,
+//   3=Tư, 4=Năm) và "Út" khi người đó có birthOrder lớn nhất trong các anh chị em ruột của họ (từ 2 người trở lên).
+// - Không biết birthOrder (của người đó hoặc anh chị em) -> bỏ thứ, vẫn gọi trơn ("mợ", "thím", "dượng").
+// - Giải thích viết theo hướng from -> to; anh/chị/em/trai/gái theo birthOrder và giới tính.
+import 'dart:io';
+
+import 'package:nepnha_core/nepnha_core.dart';
+import 'package:nepnha_core/testing/sample_family.dart';
+import 'package:test/test.dart';
+import 'package:yaml/yaml.dart';
+
+const _fixturePath = 'test/kinship/fixtures/kinship_pairs.yaml';
+
+Person _person(Map p) => Person(
+  id: p['id'] as String,
+  fullName: p['id'] as String,
+  gender: p['g'] == 'm' ? Gender.male : Gender.female,
+  fatherId: p['f'] as String?,
+  motherId: p['m'] as String?,
+  birthOrder: p['o'] as int?,
+);
+
+FamilySnapshot _snapshot(YamlMap family) => sampleFamily().copyWith(
+  persons: [for (final p in family['persons'] as YamlList) _person(p as Map)],
+  marriages: [
+    for (final (i, m) in (family['marriages'] as YamlList).indexed)
+      Marriage(
+        id: 'm$i',
+        personAId: (m as YamlList)[0] as String,
+        personBId: m[1] as String,
+        orderIndex: 1,
+      ),
+  ],
+  deathDates: const [],
+  dateSources: const [],
+  recordings: const [],
+);
+
+KinshipAddress _ok(Result<KinshipAddress> r, String reason) {
+  expect(r, isA<Ok<KinshipAddress>>(), reason: reason);
+  return (r as Ok<KinshipAddress>).value;
+}
+
+void main() {
+  final doc = loadYaml(File(_fixturePath).readAsStringSync()) as YamlMap;
+  final families = doc['families'] as YamlMap;
+  final pairs = (doc['pairs'] as YamlList).cast<YamlMap>();
+  KinshipService service(String family) =>
+      KinshipService(_snapshot(families[family] as YamlMap));
+
+  group('AC#4 bộ cặp đáp án', () {
+    test('AC#4 TC-fixture: mọi cặp có nguồn (bảng, mục) và pending_crosscheck: true', () {
+      expect(pairs, isNotEmpty);
+      for (final p in pairs) {
+        expect(p['pending_crosscheck'], isTrue, reason: '${p['id']}');
+        final src = p['source'] as YamlMap;
+        expect(src['doc'], isNotEmpty, reason: '${p['id']}');
+        expect(src['table'], isNotEmpty, reason: '${p['id']}');
+        expect(src['section'], isNotEmpty, reason: '${p['id']}');
+      }
+    });
+
+    test('AC#4 TC-tỉ-lệ-đúng: 100 % cặp x vùng x chiều khớp fixture', () {
+      var total = 0;
+      final wrong = <String>[];
+      for (final p in pairs) {
+        final svc = service(p['family'] as String);
+        for (final (key, region) in [
+          ('north', Region.north),
+          ('south', Region.south),
+        ]) {
+          final exp = p[key] as YamlMap;
+          final r = svc.address(p['from'] as String, p['to'] as String, region);
+          final got = r is Ok<KinshipAddress> ? r.value : null;
+          void check(String what, Object? want, Object? have) {
+            if (want == null) return; // chưa có đáp án có nguồn: bỏ qua
+            total++;
+            if (want != have)
+              wrong.add('${p['id']} $key $what: muốn "$want", có "$have"');
+          }
+
+          check('from_calls_to', exp['from_calls_to'], got?.fromCallsTo);
+          check('to_calls_from', exp['to_calls_from'], got?.toCallsFrom);
+        }
+        // Giải thích không phụ thuộc vùng.
+        total++;
+        final ex = service(p['family'] as String)
+            .address(p['from'] as String, p['to'] as String, Region.south);
+        final have = ex is Ok<KinshipAddress> ? ex.value.explanation : null;
+        if (have != p['explanation'])
+          wrong.add(
+            '${p['id']} explanation: muốn "${p['explanation']}", có "$have"',
+          );
+      }
+      expect(total, greaterThan(0));
+      expect(wrong, isEmpty, reason: 'đúng ${total - wrong.length}/$total');
+    });
+  });
+
+  group('AC#1 hai chiều và giải thích', () {
+    test('AC#1 TC-giải-thích: "vợ của em trai mẹ"', () {
+      final a = _ok(service('cau').address('c', 'w', Region.north), 'c->w');
+      expect(a.explanation, 'vợ của em trai mẹ');
+    });
+
+    test(
+      'AC#1 TC-hai-chiều: chiều ngược đủ trả lời, không rỗng (cả hai vùng)',
+      () {
+        for (final region in Region.values) {
+          final svc = service('cau');
+          final fwd = _ok(svc.address('c', 'w', region), 'c->w $region');
+          final back = _ok(svc.address('w', 'c', region), 'w->c $region');
+          expect(fwd.fromCallsTo, isNotEmpty);
+          expect(
+            back.fromCallsTo,
+            fwd.toCallsFrom,
+            reason: 'chiều ngược khớp toCallsFrom',
+          );
+          expect(back.toCallsFrom, fwd.fromCallsTo);
+          expect(back.explanation, isNotEmpty);
+        }
+      },
+    );
+
+    test('AC#1 TC-trực-hệ-dâu-rể: có trả lời không rỗng (đáp án cụ thể chờ TODO(người soạn))', () {
+      final svc = service('cau');
+      // c -> m (mẹ), m -> c (con), c -> gf (ông ngoại), w -> m (cháu dâu... qua chồng; chỉ kiểm có kết quả)
+      for (final (a, b) in [
+        ('c', 'm'),
+        ('m', 'c'),
+        ('c', 'gf'),
+        ('gf', 'c'),
+        ('cau', 'w'),
+        ('w', 'cau'),
+      ]) {
+        final r = _ok(svc.address(a, b, Region.north), '$a->$b');
+        expect(r.fromCallsTo.trim(), isNotEmpty, reason: '$a->$b');
+        expect(r.toCallsFrom.trim(), isNotEmpty, reason: '$a->$b');
+        expect(r.explanation.trim(), isNotEmpty, reason: '$a->$b');
+      }
+    });
+
+    test('AC#1 TC-không-có-người: Err(Unknown), không ném exception', () {
+      final r = service('cau').address('c', 'khong-co', Region.south);
+      expect(r, isA<Err<KinshipAddress>>());
+      expect((r as Err<KinshipAddress>).failure, isA<Unknown>());
+    });
+
+    test('AC#1 TC-ngoài-phạm-vi: trả OutOfScopeKinship ("chưa hỗ trợ")', () {
+      final r = KinshipService(sampleFamily())
+          .address(anId, thuId, Region.south);
+      expect(r, isA<Err<KinshipAddress>>());
+      expect((r as Err<KinshipAddress>).failure, isA<OutOfScopeKinship>());
+    });
+  });
+
+  group('AC#2 luật Bắc/Nam (Bảng 5.2)', () {
+    test('AC#2 TC-Bắc: không kèm thứ, kể cả khi biết thứ tự sinh', () {
+      expect(
+        _ok(service('chu').address('c', 'w', Region.north), 'chu').fromCallsTo,
+        'thím',
+      );
+      expect(
+        _ok(service('cau').address('c', 'w', Region.north), 'cau').fromCallsTo,
+        'mợ',
+      );
+      expect(
+        _ok(service('di').address('c', 'h', Region.north), 'di').fromCallsTo,
+        'chú',
+      );
+      expect(
+        _ok(service('co').address('c', 'h', Region.north), 'co').fromCallsTo,
+        'chú',
+      );
+    });
+
+    test(
+      'AC#2 TC-Nam-thứ: thím Năm (thứ 4 -> Năm), dượng Tư (thứ 3 -> Tư)',
+      () {
+        expect(
+          _ok(
+            service('chu').address('c', 'w', Region.south),
+            'chu',
+          ).fromCallsTo,
+          'thím Năm',
+        );
+        expect(
+          _ok(service('di').address('c', 'h', Region.south), 'di').fromCallsTo,
+          'dượng Tư',
+        );
+      },
+    );
+
+    test('AC#2 TC-Nam-Út: người út gọi kèm Út (mợ Út, dượng Út)', () {
+      expect(
+        _ok(service('cau').address('c', 'w', Region.south), 'cau').fromCallsTo,
+        'mợ Út',
+      );
+      expect(
+        _ok(service('co').address('c', 'h', Region.south), 'co').fromCallsTo,
+        'dượng Út',
+      );
+    });
+
+    test('AC#2 TC-thứ-theo-thứ-tự-sinh-không-theo-tuổi: đổi birthOrder đổi thứ dù năm sinh không đổi', () {
+      // Cùng cây "chu" nhưng chú là người út (z chuyển lên thứ 4, chú xuống thứ 5): thím Út.
+      final snap = _snapshot(families['chu'] as YamlMap);
+      final swapped = snap.copyWith(
+        persons: [
+          for (final p in snap.persons)
+            if (p.id == 'chu')
+              p.copyWith(birthOrder: 5)
+            else if (p.id == 'z')
+              p.copyWith(birthOrder: 4)
+            else
+              p,
+        ],
+      );
+      expect(
+        _ok(
+          KinshipService(swapped).address('c', 'w', Region.south),
+          'swapped',
+        ).fromCallsTo,
+        'thím Út',
+      );
+    });
+  });
+
+  group('AC#3 TC11 mức đơn vị', () {
+    test('AC#3 TC11: miền Nam, vợ của cậu -> "mợ" kèm thứ ("mợ Út"); chiều ngược lại "cháu"', () {
+      final svc = service('cau');
+      final a = _ok(svc.address('c', 'w', Region.south), 'c->w');
+      expect(a.fromCallsTo, 'mợ Út');
+      expect(a.toCallsFrom, 'cháu');
+      expect(a.explanation, 'vợ của em trai mẹ');
+      final back = _ok(svc.address('w', 'c', Region.south), 'w->c');
+      expect(back.fromCallsTo, 'cháu');
+      expect(back.toCallsFrom, 'mợ Út');
+    });
+
+    test('AC#3 TC11 biên: không biết thứ tự sinh -> bỏ thứ, vẫn gọi "mợ"', () {
+      final a = _ok(
+        service('cau_khong_thu').address('c', 'w', Region.south),
+        'khong thu',
+      );
+      expect(a.fromCallsTo, 'mợ');
+      expect(a.explanation, contains('vợ của'));
+      expect(a.explanation, contains('mẹ'));
+    });
+  });
+}
