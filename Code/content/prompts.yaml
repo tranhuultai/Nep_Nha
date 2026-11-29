@@ -1,0 +1,72 @@
+# Bộ câu hỏi gợi ý ghi âm (story 5.1).
+# Nguồn: ThuyetMinhChiTiet_2, Phụ lục C, Bảng C.1 (16 câu), chép nguyên văn.
+# Ô [Cụ]/[ông]/[bà] đổi thành {{doi_tuong}} (người được kể) hoặc {{nguoi_ke}} (người kể).
+# TODO(người soạn): đối chiếu từng câu với Bảng C.1; quyết định missing_item cho câu 14, 15
+#   (Bảng C.1 ghi "Thứ bậc trong gia phả", "Nguồn của gia phả", không thuộc 6 mục) và câu 7, 8 ("[Ông] bà").
+questions:
+  - id: c1-01
+    theme: ritual
+    missing_item: death_lunar_date
+    text: "Nhà mình giỗ những ai, vào ngày nào âm lịch?"
+  - id: c1-02
+    theme: ritual
+    missing_item: death_lunar_date
+    text: "{{doi_tuong}} mất ở đâu, năm nào; lúc đó nhà mình ở miền Bắc hay miền Nam?"
+  - id: c1-03
+    theme: ritual
+    missing_item: worship_custom
+    text: "Nhà mình có làm lễ tiên thường không?"
+  - id: c1-04
+    theme: ritual
+    missing_item: worship_custom
+    text: "Giỗ {{doi_tuong}}, nhà mình thường cúng những món gì; có món nào {{doi_tuong}} lúc sinh thời thích không?"
+  - id: c1-05
+    theme: ritual
+    missing_item: worship_custom
+    text: "Ngày giỗ, ai thường đứng khấn; khấn xưng thế nào?"
+  - id: c1-06
+    theme: ritual
+    missing_item: worship_custom
+    text: "Ngoài giỗ, nhà mình cúng vào những dịp lễ tết nào?"
+  - id: c1-07
+    theme: life_advice
+    missing_item: advice
+    # TODO(người soạn): gốc "[Ông] bà mong con cháu nhớ điều gì nhất?"; ở đây chỉ dùng một ô.
+    text: "{{doi_tuong}} mong con cháu nhớ điều gì nhất?"
+  - id: c1-08
+    theme: life_advice
+    missing_item: advice
+    # TODO(người soạn): gốc "Có câu nào [ông] bà hay dặn con cháu?"
+    text: "Có câu nào {{doi_tuong}} hay dặn con cháu?"
+  - id: c1-09
+    theme: life_advice
+    missing_item: life_story
+    text: "{{doi_tuong}} ngày xưa làm nghề gì, tính tình thế nào?"
+  - id: c1-10
+    theme: life_advice
+    missing_item: life_story
+    text: "Hồi nhỏ {{doi_tuong}} sống ở đâu, đi học thế nào?"
+  - id: c1-11
+    theme: life_advice
+    missing_item: life_story
+    text: "Chuyện gì về {{doi_tuong}} mà {{nguoi_ke}} nhớ nhất?"
+  - id: c1-12
+    theme: genealogy
+    missing_item: homeland
+    text: "Ông bà của {{doi_tuong}} tên gì, quê ở đâu?"
+  - id: c1-13
+    theme: genealogy
+    missing_item: homeland
+    text: "Ngày xưa nhà mình ở làng nào, vì sao chuyển đi?"
+  - id: c1-14
+    theme: genealogy
+    missing_item: homeland # TODO(người soạn): Bảng C.1 ghi "Thứ bậc trong gia phả"
+    text: "Anh chị em của {{doi_tuong}} là những ai, ai lớn ai nhỏ?"
+  - id: c1-15
+    theme: genealogy
+    missing_item: homeland # TODO(người soạn): Bảng C.1 ghi "Nguồn của gia phả"
+    text: "Nhà mình có gia phả viết tay không, ai đang giữ?"
+  - id: c1-16
+    theme: genealogy
+    missing_item: burial_place
+    text: "Mộ các cụ ở đâu, đường đến mộ đi thế nào?"
