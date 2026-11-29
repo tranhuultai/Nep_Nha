@@ -129,6 +129,88 @@ void main() {
     });
   });
 
+  // Story 6.1b: thẻ còn khung 'TODO(' (chỗ người soạn điền) bị loại ở mọi trường nội dung.
+  // API thêm: PublishRejection.unresolvedTodo (giá trị enum mới, thêm vào cuối enum).
+  group('PublishGate TODO(người soạn) - story 6.1b', () {
+    const todo = 'TODO(người soạn): điền nội dung.';
+    final base = _card(tiers: [SourceTier.a]);
+
+    Card variant({
+      String? title,
+      String? answer,
+      List<String>? questions,
+      String? regional,
+      String? locator,
+    }) => Card(
+      id: base.id,
+      topic: base.topic,
+      title: title ?? base.title,
+      answer: answer ?? base.answer,
+      author: base.author,
+      reviewedBy: base.reviewedBy,
+      citations: [
+        Citation(
+          source: base.citations.single.source,
+          locator: locator ?? base.citations.single.locator,
+        ),
+      ],
+      sampleQuestions: questions ?? base.sampleQuestions,
+      regionalNotes: regional,
+      revisions: base.revisions,
+    );
+
+    test('AC#3 TC-6.1b-09 thẻ sạch TODO vẫn phát hành (đối chứng)', () {
+      expect(
+        PublishGate.isPublishable(variant(regional: 'ghi chú vùng')),
+        isTrue,
+      );
+    });
+
+    final cases = <String, Card>{
+      'title': variant(title: todo),
+      'answer': variant(answer: todo),
+      'sample_questions': variant(questions: ['câu 1', todo, 'câu 3']),
+      'regional_notes': variant(regional: todo),
+      'locator của citation': variant(locator: todo),
+      'TODO( giữa câu': variant(answer: 'Phần đầu. TODO(người soạn) phần sau.'),
+    };
+    cases.forEach((field, card) {
+      test('AC#3 TC-6.1b-10 TODO ở $field: bị loại (unresolvedTodo)', () {
+        expect(PublishGate.isPublishable(card), isFalse);
+        expect(PublishGate.rejections(card), [PublishRejection.unresolvedTodo]);
+      });
+    });
+
+    test('AC#3 TC-6.1b-11 TODO cộng thiếu nguồn A/B: liệt kê cả hai lý do', () {
+      final card = Card(
+        id: 'x',
+        topic: 't',
+        title: 'Thẻ',
+        answer: todo,
+        author: 'a',
+        reviewedBy: 'b',
+        citations: [
+          Citation(source: _src('s', SourceTier.c), locator: 'tr. 1'),
+        ],
+        sampleQuestions: const ['câu 1'],
+        revisions: const [],
+      );
+      expect(
+        PublishGate.rejections(card),
+        unorderedEquals([
+          PublishRejection.noQualifiedSource,
+          PublishRejection.unresolvedTodo,
+        ]),
+      );
+    });
+
+    test('AC#3 TC-6.1b-12 partition đưa thẻ TODO vào rejected kèm lý do', () {
+      final report = PublishGate.partition([base, variant(answer: todo)]);
+      expect(report.published, hasLength(1));
+      expect(report.rejected.single.reasons, [PublishRejection.unresolvedTodo]);
+    });
+  });
+
   group('PublishGate.partition', () {
     test('AC#3 tách thẻ phát hành và thẻ bị loại, giữ thứ tự, kèm lý do', () {
       final ok = _card(id: 'ok', tiers: [SourceTier.a]);

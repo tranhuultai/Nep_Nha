@@ -1,0 +1,13 @@
+# FIXTURE story 6.1b: dữ liệu giả lập, KHÔNG phải văn khấn thật. Schema: content/schema/ritual.schema.json (ADR-017).
+id: ritual-ok
+title: Mẫu thử đủ điều kiện
+occasion: thu-nghiem
+body: "Nội dung thử nghiệm, gọi {{danh_xung}}."
+author: nguoi-soan
+reviewed_by: nguoi-duyet
+sources:
+  - tier: B
+    title: Nguồn thử bậc B
+    publisher: Cơ quan thử
+    year: 2020
+    locator: tr. 1

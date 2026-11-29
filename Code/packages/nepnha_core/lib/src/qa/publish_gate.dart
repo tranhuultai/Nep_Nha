@@ -1,7 +1,12 @@
 import '../models/content.dart';
 
 /// Lý do thẻ không được phát hành (BR-08).
-enum PublishRejection { noQualifiedSource, noReviewer, selfReviewed }
+enum PublishRejection {
+  noQualifiedSource,
+  noReviewer,
+  selfReviewed,
+  unresolvedTodo,
+}
 
 final class RejectedCard {
   const RejectedCard(this.card, this.reasons);
@@ -24,6 +29,13 @@ abstract final class PublishGate {
   /// Rỗng khi thẻ đạt cổng.
   static List<PublishRejection> rejections(Card card) {
     final reviewer = card.reviewedBy;
+    final texts = [
+      card.title,
+      card.answer,
+      ...card.sampleQuestions,
+      ?card.regionalNotes,
+      for (final c in card.citations) c.locator,
+    ];
     return [
       if (!card.citations.any(
         (c) => c.source.tier == SourceTier.a || c.source.tier == SourceTier.b,
@@ -33,6 +45,8 @@ abstract final class PublishGate {
         PublishRejection.noReviewer
       else if (reviewer == card.author)
         PublishRejection.selfReviewed,
+      if (texts.any((t) => t.contains('TODO(')))
+        PublishRejection.unresolvedTodo,
     ];
   }
 

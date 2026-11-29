@@ -1,0 +1,12 @@
+# FIXTURE story 6.1b: sai schema do thừa trường (additionalProperties: false).
+id: ritual-extra
+title: Mẫu thử thừa trường
+occasion: thu-nghiem
+body: "Nội dung thử nghiệm."
+author: nguoi-soan
+ghi_chu: trường không có trong schema
+sources:
+  - tier: B
+    title: Nguồn thử bậc B
+    publisher: Cơ quan thử
+    locator: tr. 1

@@ -1,0 +1,10 @@
+# FIXTURE story 6.1b: sai schema do thiếu trường bắt buộc author (khóa vắng mặt => lỗi dựng).
+id: ritual-no-author
+title: Mẫu thử thiếu người soạn
+occasion: thu-nghiem
+body: "Nội dung thử nghiệm."
+sources:
+  - tier: B
+    title: Nguồn thử bậc B
+    publisher: Cơ quan thử
+    locator: tr. 1

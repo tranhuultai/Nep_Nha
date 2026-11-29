@@ -1,0 +1,11 @@
+# FIXTURE story 6.1b: mẫu hợp schema nhưng body còn khung TODO, không được nạp vào DB.
+id: ritual-todo
+title: Mẫu thử còn TODO
+occasion: thu-nghiem
+body: "TODO(người soạn): chép nguyên văn từ nguồn."
+author: nguoi-soan
+sources:
+  - tier: B
+    title: Nguồn thử bậc B
+    publisher: Cơ quan thử
+    locator: tr. 1

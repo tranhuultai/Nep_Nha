@@ -1,0 +1,7 @@
+# FIXTURE story 6.1b: hợp schema (mảng sources rỗng được phép) nhưng chưa có nguồn, không nạp vào DB.
+id: ritual-no-source
+title: Mẫu thử chưa có nguồn
+occasion: thu-nghiem
+body: "Nội dung thử nghiệm."
+author: nguoi-soan
+sources: []

@@ -1,0 +1,11 @@
+# FIXTURE story 6.1b: mẫu đạt, đi cùng b-todo.yaml trong cùng thư mục.
+id: ritual-mixed-ok
+title: Mẫu thử đạt
+occasion: thu-nghiem
+body: "Nội dung thử nghiệm."
+author: nguoi-soan
+sources:
+  - tier: B
+    title: Nguồn thử bậc B
+    publisher: Cơ quan thử
+    locator: tr. 1
