@@ -47,6 +47,14 @@ S65 = {"story": "6.5.cards-tho-cung-to-tien", "assignments": {
 SDUP = {"story": "GUARD-TEST", "assignments": {
     "tv1-core-algorithm": ["packages/nepnha_core/lib/src/gio/x.dart"],
     "tv1-qa-research": ["packages/nepnha_core/lib/src/gio/x.dart"]}}
+SPKG = {"story": "PKG-T2-T3", "assignments": {
+    "tv1-flutter-developer": ["app/lib/features/today/", "app/lib/features/calendar/", "app/lib/features/family_rules/",
+                              "app/lib/features/reminders/", "app/lib/features/export/",
+                              "app/lib/services/notification_service.dart", "app/lib/services/ics_service.dart",
+                              "app/lib/services/pdf_export_service.dart", "app/lib/services/nepnha_archive_service.dart",
+                              "app/lib/services/auth_service.dart", "app/lib/features/person/", "app/assets/fonts/"],
+    "tv1-qa-research": ["app/test/features/today/", "app/test/features/export/", "app/test/features/person/",
+                        "app/test/services/"]}}
 SRES = {"story": "10.6.survey-interviews", "assignments": {"tv1-qa-research": ["docs/research/"]}}
 
 
@@ -194,7 +202,7 @@ def main():
         ("tv1-qa-research", "Code/app/lib/data/family_repository.dart", "app/lib/data"),
         ("tv1-tech-lead", "Code/app/lib/app/router.dart", "app/lib/app (router)"),
         ("tv1-flutter-developer", "Code/app/lib/main.dart", "main.dart"),
-        ("tv1-flutter-developer", "Code/app/lib/features/today/today_screen.dart", "features/today"),
+        ("tv1-flutter-developer", "Code/app/lib/features/auth/sign_in_screen.dart", "features/auth"),
         ("tv1-qa-research", "Code/app/test/data/x_test.dart", "app/test của TV2"),
         ("tv1-flutter-developer", "Code/app/android/app/build.gradle.kts", "app/android"),
         ("tv1-knowledge-engineer", "Code/firebase/firestore.rules", "firebase/"),
@@ -211,6 +219,32 @@ def main():
     run("tv1-qa-research", "Bash", "sed -i s/a/b/ Code/app/lib/services/auth_service.dart", "BLOCK", "chặn sed -i vùng TV2")
     run("tv1-qa-research", "Bash", "cp Code/x.dart Code/app/lib/data/", "BLOCK", "chặn cp vào vùng TV2")
     run("tv1-qa-research", "Bash", "cat > Code/app/lib/data/x.dart <<EOF", "BLOCK", "chặn heredoc vào vùng TV2")
+
+    print("== 2a. Gói T2, T3: chỉ mở đúng thư mục và service đã chuyển sang TV1")
+    setup(ROOT, SPKG)
+    for f in ("today", "calendar", "family_rules", "reminders", "export"):
+        run("tv1-flutter-developer", "Write", f"Code/app/lib/features/{f}/x.dart", "ALLOW", f"flutter: features/{f}")
+    for s in ("notification", "ics", "pdf_export", "nepnha_archive"):
+        run("tv1-flutter-developer", "Write", f"Code/app/lib/services/{s}_service.dart", "ALLOW", f"flutter: {s}_service")
+        run("tv1-qa-research", "Write", f"Code/app/test/services/{s}_service_test.dart", "ALLOW", f"qa: {s}_service_test")
+    run("tv1-flutter-developer", "Write", "Code/app/assets/fonts/NotoSans-Regular.ttf", "ALLOW", "flutter: assets/fonts")
+    run("tv1-qa-research", "Write", "Code/app/test/features/export/x_test.dart", "ALLOW", "qa: test features/export")
+    run("tv1-qa-research", "Bash", "mkdir -p Code/app/test/services", "ALLOW", "qa: mkdir test/services")
+    run("tv1-flutter-developer", "Bash", "dart format Code/app/lib/services/ics_service.dart", "ALLOW", "flutter: dart format service của TV1")
+    for agent, path, name in [
+        ("tv1-flutter-developer", "Code/app/lib/services/auth_service.dart", "auth_service dù được giao"),
+        ("tv1-flutter-developer", "Code/app/lib/services/notification_service.dart.bak", "tên gần giống service của TV1"),
+        ("tv1-flutter-developer", "Code/app/lib/features/person/x.dart", "features/person dù được giao"),
+        ("tv1-qa-research", "Code/app/test/services/auth_service_test.dart", "auth_service_test dù được giao"),
+        ("tv1-qa-research", "Code/app/test/features/person/x_test.dart", "test features/person dù được giao"),
+        ("tv1-qa-research", "Code/app/lib/features/today/x.dart", "qa ghi mã giao diện"),
+        ("tv1-flutter-developer", "Code/app/test/features/today/x_test.dart", "flutter ghi test của QA"),
+    ]:
+        run(agent, "Write", path, "BLOCK", f"chặn {name}")
+    run("tv1-flutter-developer", "Bash", "echo x > Code/app/lib/services/backup_service.dart", "BLOCK", "chặn chuyển hướng vào service TV2")
+    run("tv1-flutter-developer", "Bash", "cp Code/x.dart Code/app/lib/services/", "BLOCK", "chặn cp vào thư mục services")
+    setup(ROOT, S21)
+    run("tv1-flutter-developer", "Write", "Code/app/lib/features/today/x.dart", "BLOCK", "today khi gói không giao")
 
     print("== 3. Bị chặn khi chưa mở story")
     setup(ROOT, None)
