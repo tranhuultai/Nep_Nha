@@ -22,3 +22,29 @@ service-account*.json
 
 # Python
 __pycache__/
+
+# ---------- Bổ sung của TV1 (repo công khai) ----------
+# Khóa, chứng chỉ, tệp xác thực khác
+*.p12
+*.pem
+*credentials*.json
+
+# Firebase CLI, Emulator (story 9.2)
+.firebase/
+firebase-debug.log
+firestore-debug.log
+ui-debug.log
+
+# Worktree tạm của agent Claude Code
+.claude/worktrees/
+
+# Báo cáo coverage của các package Dart
+coverage/
+
+# IDE, hệ điều hành, tệp khóa của Word/PowerPoint (tài liệu nộp trong Doc/, Slides/)
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+desktop.ini
+~$*
