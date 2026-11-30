@@ -2,7 +2,7 @@
   "_comment": "CHỈ NGƯỜI DÙNG (TV2) SỬA FILE NÀY. Agent bị guard chặn ghi. Một ngoại lệ chỉ có hiệu lực khi: status = \"approved\" VÀ tv1_approval_evidence khác rỗng (vd: 'TV1 đồng ý qua Zalo 29/11/2026 14:05' hoặc link comment PR) VÀ story đang mở trong active-story.json khớp 'story' VÀ agent khớp VÀ path khớp CHÍNH XÁC. Ngoại lệ tự hết hiệu lực khi story khác được mở; sau khi đóng story hãy đổi status thành \"revoked\". X4 không phải ngoại lệ: là quy tắc bắt buộc (guard chỉ cho agent TẠO MỚI file khung thẻ).",
   "exceptions": {
     "X1": {
-      "status": "pending",
+      "status": "revoked",
       "tv1_approval_evidence": "",
       "story": "1.1",
       "agent": "tv2-devops-release",
@@ -11,8 +11,8 @@
       "revoke_when": "Story 1.1 đóng"
     },
     "X2": {
-      "status": "pending",
-      "tv1_approval_evidence": "",
+      "status": "revoked",
+      "tv1_approval_evidence": "Đã đồng ý",
       "story": "1.1",
       "agent": "tv2-flutter-developer",
       "paths": [

@@ -19,6 +19,7 @@ service-account*.json
 # Cấu hình cục bộ của agent TV2
 .claude/settings.local.json
 .claude/tv2/work/active-story.json
+/nepnha-planning.zip
 
 # Python
 __pycache__/
