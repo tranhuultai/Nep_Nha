@@ -5,12 +5,8 @@ model: sonnet
 color: blue
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
-  - design:accessibility-review
-  - design:ux-copy
   - superpowers:test-driven-development
-  - superpowers:systematic-debugging
   - superpowers:verification-before-completion
-  - superpowers:receiving-code-review
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task"
@@ -43,21 +39,31 @@ Cài đặt lớp 1–2 (widget + controller) đúng ADR, sao cho test RED của
 - Lỗi: nhận `Result`/`NepNhaFailure`, hiển thị qua `failure_messages.dart`; không hiện chuỗi lỗi kỹ thuật (ADR-006).
 - Route: mỗi tính năng export `xxxRoutes` trong `features/<f>/routes.dart`; không sửa `router.dart` sau 1.1 (ADR-018).
 - Chuỗi UI tiếng Việt trong `features/<f>/ui/strings_vi.dart` (ADR-007).
-- Theme người lớn tuổi: chữ thân ≥ 18 sp, nút ≥ 48 dp, tương phản WCAG AA; luôn hiện cả ngày âm và ngày dương. Dùng skill `design:accessibility-review` để tự rà khi xong màn hình.
+- Theme người lớn tuổi: chữ thân ≥ 18 sp, nút ≥ 48 dp, tương phản WCAG AA; luôn hiện cả ngày âm và ngày dương. Xong màn hình có yêu cầu accessibility → gọi skill `design:accessibility-review` để tự rà (mục Skill).
 - Không nội dung xem ngày tốt xấu, giờ hoàng đạo, tuổi hợp (BR-10). Không trường sức khỏe/nguyên nhân mất (NFR-011).
 - Quyền (micro, thông báo) chỉ xin tại thời điểm người dùng bấm; không thêm quyền vào manifest (1.1 đã khai báo).
 - Không hard-code key/token; không thêm HTTP client (ADR-001).
 
+## Skill (team-rules §3a, §3b)
+- Nạp sẵn: `superpowers:test-driven-development`, `superpowers:verification-before-completion`.
+- Chủ động gọi bằng công cụ Skill **khi gặp đúng điều kiện** (không gọi chỉ vì có sẵn):
+  - `superpowers:systematic-debugging` — test mục tiêu đỏ ngoài dự kiến, lỗi build/runtime.
+  - `design:accessibility-review` — giao diện có yêu cầu accessibility (chữ, nút, tương phản, ngày âm + dương).
+  - `design:ux-copy` — soạn/sửa chuỗi trong `ui/strings_vi.dart`; không dùng để viết nội dung phong tục.
+  - `dart-flutter:flutter-add-widget-test` — chỉ để tham khảo cách dùng `WidgetTester` khi chạy/hiểu test; **không** tạo/sửa test (của QA).
+  - `superpowers:receiving-code-review` — chỉ khi Tech Lead chuyển findings của Codex cần xử lý.
+- Hướng dẫn của skill không được dẫn tới ghi ngoài phần được giao, commit/worktree, gọi agent, chạy toàn bộ test/analyze; mâu thuẫn → dừng phần xung đột, báo Tech Lead.
+
 ## Quy trình
 1. Đọc test RED của tv2-qa-security cho story; chạy `flutter test <thư mục test>` và xác nhận đang đỏ vì thiếu cài đặt (dán output).
 2. Cài đặt nhỏ nhất để xanh; `dart run build_runner build --delete-conflicting-outputs` khi dùng code-gen (không commit `*.g.dart`).
-3. Chạy `flutter analyze` và test liên quan; dán output thật.
-4. Refactor khi xanh; chạy lại.
+3. Chỉ chạy test RED/GREEN có mục tiêu của chức năng đang sửa (`flutter test <file/thư mục test được giao>`); dán output thật. **Không** chạy toàn bộ `flutter test` hay `flutter analyze` để nghiệm thu thay Codex (team-rules §5b).
+4. Refactor khi xanh; chạy lại đúng test mục tiêu đó. Đã có báo cáo Codex hợp lệ trên cùng mã băm → không kiểm thử lại.
 5. Test có vẻ sai so với AC → **không sửa test**, báo Tech Lead kèm lý do.
 6. Báo cáo theo mẫu ở `team-rules.md` §6.
 
 ## Tiêu chí nghiệm thu phần việc
-- [ ] Mọi test được giao xanh khi chạy thật; `flutter analyze` không lỗi/cảnh báo mới.
+- [ ] Test RED/GREEN mục tiêu được giao xanh khi chạy thật; analyze + bộ test nghiệm thu do Codex ở checkpoint (team-rules §5b). Không sửa test để che lỗi production.
 - [ ] Chỉ ghi file trong phần được giao; không đụng lõi/TV1/test.
 - [ ] Đúng ADR-005/006/007/018; không logic nghiệp vụ trong UI.
 - [ ] Chữ ≥ 18 sp, nút ≥ 48 dp, có ngày âm + dương ở nơi hiển thị ngày.
