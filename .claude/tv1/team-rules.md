@@ -27,8 +27,8 @@ Android SDK chưa cần cho phần TV1 (không build APK). BMAD (`bmad-planning-
 | tv1-tech-lead | `.claude/tv1/{work,reports,handoffs}/`, hợp đồng lõi `packages/nepnha_core/lib/src/{models,ports,result}/` (chỉ trong story 1.2), `lib/nepnha_core.dart`, `lib/testing/` |
 | tv1-core-algorithm | `packages/nepnha_core/lib/src/{calendar,gio,family,kinship,ritual,export}/` |
 | tv1-knowledge-engineer | `packages/nepnha_core/lib/src/{qa,prompts}/`, `content/schema/`, khung thẻ `content/cards/{tho-cung-to-tien,van-khan,xung-ho,ban-tho,ranh-gioi}/`, `content/rituals/`, `content/{sources,prompts,refusal_terms}.yaml`, `content/sources/{…}.yaml` của TV1, `tools/` (trừ `tools/test/`) |
-| tv1-flutter-developer | `app/lib/features/{kinship,customs,ritual}/` |
-| tv1-qa-research | `packages/nepnha_core/test/` (trừ X3 `test/qa/fixtures/questions.yaml`), `app/test/features/{kinship,customs,ritual}/`, `tools/test/`, `docs/testing/{acceptance,report-tv2-features}.md`, `docs/research/{hypotheses,raw-index}.md`, `docs/modules/core-*.md`, `.claude/tv1/reports/` |
+| tv1-flutter-developer | `app/lib/features/{kinship,customs,ritual,today,calendar,family_rules,reminders,export}/`, `app/lib/services/{notification,ics,nepnha_archive,pdf_export}_service.dart`, `app/assets/fonts/` (từ gói T2, T3) |
+| tv1-qa-research | `packages/nepnha_core/test/` (trừ X3 `test/qa/fixtures/questions.yaml`), `app/test/features/{kinship,customs,ritual,today,calendar,family_rules,reminders,export}/`, `app/test/services/{notification,ics,nepnha_archive,pdf_export}_service_test.dart`, `tools/test/`, `docs/testing/{acceptance,report-tv2-features}.md`, `docs/research/{hypotheses,raw-index}.md`, `docs/modules/core-*.md`, `.claude/tv1/reports/` |
 
 Mọi đường dẫn trên tính từ `Code/`. Mọi agent được ghi `.claude/tv1/handoffs/`.
 
@@ -36,7 +36,7 @@ Mọi đường dẫn trên tính từ `Code/`. Mọi agent được ghi `.claud
 
 | Vùng | Lý do |
 |---|---|
-| `app/lib/{main.dart,app,data,services}/`, `app/android/`, `app/pubspec.yaml`, `app/assets/fonts/`, `app/lib/features/<tính năng TV2>/`, `app/test/**` trừ kinship/customs/ritual, `firebase/`, `site/`, `docs/release/`, `docs/testing/{device-matrix,report-tv1-features}.md`, `docs/modules/app-*` | Của TV2 (architecture.md §4) |
+| `app/lib/{main.dart,app,data}/`, `app/lib/services/` trừ 4 service của TV1, `app/android/`, `app/pubspec.yaml`, `app/lib/features/<tính năng TV2>/`, `app/test/**` trừ phần của TV1 ở mục 1, `firebase/`, `site/`, `docs/release/`, `docs/testing/{device-matrix,report-tv1-features}.md`, `docs/modules/app-*` | Của TV2 (architecture.md §4) |
 | `content/cards/le-vat|le-tet/`, `content/sources/le-vat|le-tet.yaml`, `packages/nepnha_core/test/qa/fixtures/questions.yaml` | Của TV2 (6.8, 6.10, X3) |
 | `pubspec.yaml`, `melos.yaml`, `analysis_options.yaml`, `.gitignore`, `.gitattributes` (gốc `Code/`) | Story 1.1 của TV2 |
 | `bmad-output/**`, `docs/planning/**`, `CLAUDE.md` | Kế hoạch chung: agent ghi đề xuất vào `.claude/tv1/work/`, người dùng cập nhật |

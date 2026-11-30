@@ -35,7 +35,10 @@ from typing import NoReturn
 
 AGENTS = {"tv1-tech-lead", "tv1-core-algorithm", "tv1-knowledge-engineer", "tv1-flutter-developer", "tv1-qa-research"}
 LEAD_MAY_CALL = AGENTS - {"tv1-tech-lead"}
-TV2_FEATURES = "auth|today|calendar|family_tree|person|death_date|reminders|family_rules|recording|backup|export|account"
+TV2_FEATURES = "auth|family_tree|person|death_date|recording|backup|account"
+# Gói T2, T3 (kế hoạch v2.1, 30/11): TV1 nhận today, calendar, family_rules, reminders, export và 4 service.
+TV1_FEATURES = "kinship|customs|ritual|today|calendar|family_rules|reminders|export"
+TV1_SERVICES = "(notification|ics|nepnha_archive|pdf_export)_service"
 OUTSIDE = "\0ngoai-code\0"
 
 GLOBAL_DENY = [
@@ -53,9 +56,9 @@ GLOBAL_DENY = [
     (r"^core/", "Đường dẫn chuẩn của lõi là packages/nepnha_core/ (một số tài liệu viết tắt là core/)."),
     (r"^(pubspec\.yaml|melos\.yaml|analysis_options\.yaml|\.gitignore|\.gitattributes|pubspec\.lock)$",
      "File cấu hình workspace thuộc TV2 (story 1.1)."),
-    (r"^app/(pubspec\.yaml|android/|lib/(main\.dart|app/|data/|services/)|assets/fonts/)", "Vùng của TV2 (app shell, dữ liệu, dịch vụ, Android)."),
+    (rf"^app/(pubspec\.yaml|android/|lib/(main\.dart|app/|data/|services/(?!{TV1_SERVICES}\.dart$)))", "Vùng của TV2 (app shell, dữ liệu, dịch vụ, Android)."),
     (rf"^app/(lib|test)/features/({TV2_FEATURES})/", "Tính năng của TV2."),
-    (r"^app/test/(?!features/(kinship|customs|ritual)/)", "Test của TV2."),
+    (rf"^app/test/(?!features/({TV1_FEATURES})/|services/({TV1_SERVICES}_test\.dart)?$)", "Test của TV2."),
     (r"^(firebase|site)/", "Firebase và trang chính sách thuộc TV2."),
     (r"^docs/(release/|testing/(device-matrix|report-tv1-features)\.md$|modules/app-)", "Tài liệu của TV2."),
     (r"^content/(cards/le-(vat|tet)/|sources/le-(vat|tet)\.yaml$)", "Thẻ Lễ vật, Lễ tết thuộc TV2 (story 6.8, 6.10)."),
@@ -82,10 +85,12 @@ ROLE_ALLOW = {
         r"^tools/(?!test/)",
         HANDOFF,
     ],
-    "tv1-flutter-developer": [r"^app/lib/features/(kinship|customs|ritual)/", HANDOFF],
+    "tv1-flutter-developer": [rf"^app/lib/features/({TV1_FEATURES})/", rf"^app/lib/services/{TV1_SERVICES}\.dart$",
+                              r"^app/assets/fonts/", HANDOFF],
     "tv1-qa-research": [
         r"^packages/nepnha_core/test/",
-        r"^app/test/features/(kinship|customs|ritual)/",
+        rf"^app/test/features/({TV1_FEATURES})/",
+        rf"^app/test/services/{TV1_SERVICES}_test\.dart$",
         r"^tools/test/",
         r"^docs/testing/(acceptance|report-tv2-features)\.md$",
         r"^docs/research/(hypotheses|raw-index)\.md$",
@@ -122,7 +127,7 @@ INLINE_INTERP = r"\b(python3?|py|node|deno|ruby|perl|php|bash|sh|zsh)\b[^|;&]*?\
 INLINE_WRITE = (r"(open\s*\(|\.write|write_text|write_bytes|writeFile|appendFile|createWriteStream|shutil|"
                 r"os\.(remove|unlink|rename|replace|makedirs|mkdir|symlink|link)|unlink|rmtree|>\s*\S|\bs/)")
 PROTECTED_TOKENS = (
-    r"(app/lib/(main\.dart|app/|data/|services/)|app/android|app/pubspec|app/assets/fonts|"
+    rf"(app/lib/(main\.dart|app/|data/|services/(?!{TV1_SERVICES}\.dart))|app/android|app/pubspec|"
     rf"features/({TV2_FEATURES})\b|firebase/|(^|[\s\"'=/])site/|docs/release|docs/modules/app-|"
     r"le-vat|le-tet|questions\.yaml|bmad-output|docs/planning|claude\.md|content\.db|"
     r"\.claude/(agents|settings|tv2|tv1/(guard_scope|audit_scope|team-rules|exceptions|tests|\.gitignore))|"
