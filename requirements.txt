@@ -1,0 +1,15 @@
+# Nếp Nhà: yêu cầu môi trường
+#
+# Dự án là Flutter/Dart. Gói Dart khai báo trong các pubspec.yaml
+# (Code/packages/nepnha_core, Code/tools, Code/app) và tải bằng `dart pub get` / `flutter pub get`.
+# Script Python trong .claude/ (guard_scope.py, audit_scope.py, tests/test_guard.py của tv1 và tv2)
+# chỉ dùng thư viện chuẩn, nên file này không có gói pip nào:
+# `pip install -r requirements.txt` chạy được nhưng không cài gì.
+#
+# Công cụ cần có (phiên bản khớp CI, kiểm 30/11/2026):
+#   Flutter 3.50.1, kèm Dart 3.14.0         bắt buộc (ci.yml, core.yml, content.yml)
+#   Python >= 3.9 (đã chạy với 3.14)        bắt buộc, cho guard và audit của agent
+#   Git >= 2.40                              bắt buộc
+#   GitHub CLI (gh)                          tùy chọn, mở PR từ dòng lệnh
+#   Android SDK Platform 37, JDK 17          khi dựng Code/app (compileSdk 37, targetSdk 36, minSdk 24)
+#   SQLite                                   không cần cài: gói sqlite3 3.x của Code/tools tự tải bản có FTS5
