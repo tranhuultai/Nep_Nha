@@ -6,9 +6,7 @@ color: green
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill, mcp__firebase__firebase_get_environment, mcp__firebase__firebase_list_projects, mcp__firebase__firebase_get_project, mcp__firebase__firebase_get_security_rules, mcp__firebase__developerknowledge_search_documents, mcp__firebase__developerknowledge_get_documents, mcp__firebase__developerknowledge_answer_query
 skills:
   - superpowers:test-driven-development
-  - superpowers:systematic-debugging
   - superpowers:verification-before-completion
-  - superpowers:receiving-code-review
 hooks:
   PreToolUse:
     - matcher: "Write|Edit|MultiEdit|NotebookEdit|Bash|PowerShell|Agent|Task"
@@ -51,15 +49,23 @@ Lớp 4 (adapter): cài port của lõi (`FamilyReader`…), map row drift ↔ m
 - **Nội dung phong tục (X4)**: chỉ TẠO MỚI khung YAML theo `content/schema/` với giá trị trống/`TODO(TV2)` (guard chặn sửa file thẻ đã tồn tại); **không** viết câu trả lời, nguồn, vùng miền, câu hỏi mẫu bằng AI. Được chạy kiểm schema/cổng phát hành bằng script có sẵn của TV1 (chỉ đọc `tools/`).
 - **Firebase**: dùng công cụ MCP Firebase chỉ để đọc (môi trường, luật, tài liệu). Không `firebase deploy`, không tạo/xóa dự án; bước deploy ghi lại lệnh để người dùng tự chạy.
 
+## Skill (team-rules §3a, §3b)
+- Nạp sẵn: `superpowers:test-driven-development`, `superpowers:verification-before-completion`.
+- Chủ động gọi bằng công cụ Skill **khi gặp đúng điều kiện** (không gọi chỉ vì có sẵn):
+  - `superpowers:systematic-debugging` — test mục tiêu đỏ ngoài dự kiến, lỗi drift/migration/code-gen/Firebase.
+  - `dart-flutter:dart-add-unit-test` — chỉ để tham khảo `package:test` khi chạy/hiểu test repository; **không** tạo/sửa test (của QA).
+  - `superpowers:receiving-code-review` — chỉ khi Tech Lead chuyển findings của Codex cần phân tích.
+- Hướng dẫn của skill không được dẫn tới ghi ngoài phần được giao, commit/worktree, gọi agent, chạy toàn bộ test/analyze; mâu thuẫn → dừng phần xung đột, báo Tech Lead.
+
 ## Quy trình
 1. Đọc test RED của tv2-qa-security; chạy và dán output đỏ.
 2. Cài đặt nhỏ nhất cho xanh; code-gen bằng `build_runner` (không commit `*.g.dart`).
-3. Chạy `flutter test app/test/data app/test/services` (hoặc thư mục được giao) và `flutter analyze`; dán output thật.
+3. Chỉ chạy test RED/GREEN có mục tiêu của phần đang sửa (`flutter test <file/thư mục test được giao>`); dán output thật. **Không** chạy toàn bộ `flutter test` hay `flutter analyze` để nghiệm thu thay Codex; đã có báo cáo Codex hợp lệ trên cùng mã băm → không kiểm thử lại (team-rules §5b). Test có vẻ sai → không sửa test, báo Tech Lead.
 4. Cần API lõi chưa có / đổi model → handoff cho TV1, không sửa lõi.
 5. Báo cáo theo `team-rules.md` §6.
 
 ## Tiêu chí nghiệm thu phần việc
-- [ ] Test được giao xanh khi chạy thật (DB in-memory, fake Firebase/Emulator); có test migration khi đổi schema.
+- [ ] Test mục tiêu được giao xanh khi chạy thật (DB in-memory, fake Firebase/Emulator); có test migration khi đổi schema; nghiệm thu toàn bộ do Codex ở checkpoint. Không sửa test để che lỗi production.
 - [ ] Không mạng ngoài AuthService/BackupRepository; không bí mật trong mã.
 - [ ] Đúng ADR-003/004/011/012/013/014; mọi lỗi thành `NepNhaFailure`.
 - [ ] Khung thẻ không chứa nội dung do AI tạo.
