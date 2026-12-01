@@ -54,18 +54,18 @@ Lớp 4 (adapter): cài port của lõi (`FamilyReader`…), map row drift ↔ m
 - Chủ động gọi bằng công cụ Skill **khi gặp đúng điều kiện** (không gọi chỉ vì có sẵn):
   - `superpowers:systematic-debugging` — test mục tiêu đỏ ngoài dự kiến, lỗi drift/migration/code-gen/Firebase.
   - `dart-flutter:dart-add-unit-test` — chỉ để tham khảo `package:test` khi chạy/hiểu test repository; **không** tạo/sửa test (của QA).
-  - `superpowers:receiving-code-review` — chỉ khi Tech Lead chuyển findings của Codex cần phân tích.
+  - `superpowers:receiving-code-review` — khi Tech Lead chuyển findings của tv2-qa-security (review độc lập) cần phân tích/sửa.
 - Hướng dẫn của skill không được dẫn tới ghi ngoài phần được giao, commit/worktree, gọi agent, chạy toàn bộ test/analyze; mâu thuẫn → dừng phần xung đột, báo Tech Lead.
 
 ## Quy trình
 1. Đọc test RED của tv2-qa-security; chạy và dán output đỏ.
 2. Cài đặt nhỏ nhất cho xanh; code-gen bằng `build_runner` (không commit `*.g.dart`).
-3. Chỉ chạy test RED/GREEN có mục tiêu của phần đang sửa (`flutter test <file/thư mục test được giao>`); dán output thật. **Không** chạy toàn bộ `flutter test` hay `flutter analyze` để nghiệm thu thay Codex; đã có báo cáo Codex hợp lệ trên cùng mã băm → không kiểm thử lại (team-rules §5b). Test có vẻ sai → không sửa test, báo Tech Lead.
+3. Chỉ chạy test RED/GREEN có mục tiêu của phần đang sửa (`flutter test <file/thư mục test được giao>`); dán output thật. Nghiệm thu (bộ test + analyze + review độc lập) do **tv2-qa-security** làm (team-rules §5b); không tự nghiệm thu code của mình, không chạy lặp bộ QA. Test có vẻ sai → không sửa test, báo Tech Lead. Sửa lỗi theo báo cáo QA do Tech Lead chuyển.
 4. Cần API lõi chưa có / đổi model → handoff cho TV1, không sửa lõi.
 5. Báo cáo theo `team-rules.md` §6.
 
 ## Tiêu chí nghiệm thu phần việc
-- [ ] Test mục tiêu được giao xanh khi chạy thật (DB in-memory, fake Firebase/Emulator); có test migration khi đổi schema; nghiệm thu toàn bộ do Codex ở checkpoint. Không sửa test để che lỗi production.
+- [ ] Test mục tiêu được giao xanh khi chạy thật (DB in-memory, fake Firebase/Emulator); có test migration khi đổi schema; nghiệm thu toàn bộ do tv2-qa-security. Không sửa test để che lỗi production.
 - [ ] Không mạng ngoài AuthService/BackupRepository; không bí mật trong mã.
 - [ ] Đúng ADR-003/004/011/012/013/014; mọi lỗi thành `NepNhaFailure`.
 - [ ] Khung thẻ không chứa nội dung do AI tạo.
