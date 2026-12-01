@@ -158,7 +158,8 @@ void main() {
       expect(await cleaning, isA<Ok<void>>());
 
       expect(f.store.pendingMediaDeletions, isEmpty);
-      expect(f.store.update(withPhoto), isA<Ok<void>>(), reason: 'rủi ro chấp nhận: không kiểm tồn tại tệp khi ghi');
+      expect(f.store.update(withPhoto), isA<Ok<void>>(), reason: 'CP1 giữ hợp đồng hiện hành: chưa bắt buộc kiểm tệp tồn tại khi ghi tham chiếu; '
+              'giới hạn đã ghi nhận, đánh giá lại ở CP2');
     }, timeout: _timeout);
   });
 

@@ -53,8 +53,8 @@ final class InMemoryFamilyStore {
       } finally {
         _inCallback = false;
       }
-      if (next == null) return const Ok(null);
       if (_disposed) return const Err(Unknown(_disposedMessage));
+      if (next == null) return const Ok(null);
       final problem = integrityProblem(next);
       if (problem != null) return Err(Unknown(problem));
       if (_pendingDeletions.isNotEmpty) {
@@ -73,27 +73,32 @@ final class InMemoryFamilyStore {
   }
 
   /// Thay danh sách nhắc; id trùng → `Err`, dữ liệu cũ giữ nguyên.
-  /// Sau [dispose] (kể cả dispose trong [change]) → `Err`. Ghi lồng trong
-  /// [change] → `Err`, không chạy.
+  /// Kết quả của [change] được sao chép đúng một lần; kiểm và commit trên bản
+  /// sao. Sau [dispose] (kể cả dispose trong [change] hoặc lúc sao chép) →
+  /// `Err`. Ghi lồng trong [change] hoặc lúc sao chép → `Err`, không chạy.
   Result<void> updateReminders(
     List<StoredReminder> Function(List<StoredReminder> current) change,
   ) {
     if (_disposed) return const Err(Unknown(_disposedMessage));
     if (_inCallback) return const Err(Unknown(_nestedWriteMessage));
     try {
-      final List<StoredReminder> next;
+      final copy = <StoredReminder>[];
       _inCallback = true;
       try {
-        next = change(_reminders);
+        final next = change(_reminders);
+        for (final r in next) {
+          copy.add(r);
+        }
       } finally {
         _inCallback = false;
       }
       if (_disposed) return const Err(Unknown(_disposedMessage));
       final ids = <String>{};
-      for (final r in next) {
+      for (final r in copy) {
         if (!ids.add(r.id)) return Err(Unknown('Trùng id nhắc: ${r.id}'));
       }
-      _reminders = List.unmodifiable(next);
+      if (_disposed) return const Err(Unknown(_disposedMessage));
+      _reminders = List.unmodifiable(copy);
       _reminderChanges.add(_reminders);
       return const Ok(null);
     } catch (e) {
@@ -103,23 +108,32 @@ final class InMemoryFamilyStore {
 
   /// Xóa các tệp trong [candidates] mà snapshot hiện tại không còn tham chiếu.
   ///
-  /// Đặt chỗ đồng bộ các path cần xóa (bỏ qua path đang do cleanup khác giữ);
-  /// trong lúc đặt chỗ, mọi [update] tham chiếu path đó bị từ chối. Mỗi path
-  /// nhả đặt chỗ ngay khi xóa xong (Ok/Err/ngoại lệ). Lỗi chuẩn bị →
+  /// [candidates] được duyệt một lần vào tập nội bộ TRƯỚC khi đọc snapshot
+  /// (mã của caller chạy lúc duyệt không làm lệch phép tính). Sau đó đặt chỗ
+  /// đồng bộ các path cần xóa (bỏ qua path đang do cleanup khác giữ); trong
+  /// lúc đặt chỗ, mọi [update] tham chiếu path đó bị từ chối. Mỗi path nhả đặt
+  /// chỗ ngay khi xóa xong (Ok/Err/ngoại lệ). Lỗi chuẩn bị →
   /// `Err(Unknown(cause))`, không xóa gì; lỗi xóa →
-  /// `Err(Unknown(MediaCleanupIncomplete(...)))`. Sau [dispose] → `Err`.
+  /// `Err(Unknown(MediaCleanupIncomplete(...)))`. Sau [dispose] (kể cả dispose
+  /// lúc duyệt [candidates]) → `Err`.
   Future<Result<void>> cleanUpUnreferencedMedia(
     MediaStorage media,
     Iterable<String> candidates,
   ) async {
-    final List<String> toDelete;
+    final toDelete = <String>[];
     try {
       if (_disposed) return const Err(Unknown(_disposedMessage));
-      toDelete = candidates
-          .toSet()
-          .difference(_mediaPathsOf(_snapshot).toSet())
-          .difference(_pendingDeletions)
-          .toList();
+      final wanted = <String>{};
+      for (final c in candidates) {
+        wanted.add(c);
+      }
+      if (_disposed) return const Err(Unknown(_disposedMessage));
+      final inUse = _mediaPathsOf(_snapshot).toSet();
+      for (final path in wanted) {
+        if (!inUse.contains(path) && !_pendingDeletions.contains(path)) {
+          toDelete.add(path);
+        }
+      }
     } catch (e) {
       return Err(Unknown(e));
     }

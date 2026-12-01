@@ -2,6 +2,8 @@
 // "Vòng sửa 2" (PKG-D1.cp1.contracts.md) trước khi sửa mã sản phẩm (RED).
 // update/updateReminders: kiểm _disposed LẠI ngay trước commit (callback có thể gọi dispose) và
 // từ chối ghi lồng trong callback → Err(Unknown), state nguyên, không phát event mới.
+// Vòng sửa 3 (D1-09): chờ stream bằng StreamProbe (event/done), khẳng định "không event" bằng chuỗi
+// đầy đủ tới done sau dispose; không dùng flush().
 import 'dart:async';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +13,7 @@ import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 
 import 'data_test_helpers.dart';
+import 'stream_probe.dart';
 
 const _timeout = Timeout(Duration(seconds: 5));
 
@@ -50,47 +53,46 @@ void main() {
     test('D1-06 AC#3 callback update gọi dispose() rồi trả snapshot hợp lệ → Err(Unknown), snapshot nguyên, '
         'không event dữ liệu mới', () async {
       final store = _store();
-      final rec = Recorder(store.watchSnapshot((s) => s));
-      await flush();
+      final rec = StreamProbe(store.watchSnapshot((s) => s));
 
       final result = store.update((s) {
         unawaited(store.dispose());
         return _withHometown(s, 'Huế');
       });
-      await flush();
+      await rec.done;
 
       expect(store.snapshot, equals(sample), reason: 'không được gán snapshot sau khi đã dispose');
       expect(result, isErrUnknown());
-      expect(rec.values, equals([sample]));
+      expect(rec.values, equals([sample]), reason: 'chuỗi đầy đủ tới done: chỉ giá trị đầu');
       expect(rec.errors, isEmpty);
     }, timeout: _timeout);
 
     test('D1-06 AC#2 callback updateReminders gọi dispose() rồi trả danh sách mới → Err(Unknown), reminders nguyên, '
         'không event mới', () async {
       final store = _store();
-      final rec = Recorder(store.watchReminders());
-      await flush();
+      final rec = StreamProbe(store.watchReminders());
 
       final result = store.updateReminders((rs) {
         unawaited(store.dispose());
         return [...rs, _reminder2];
       });
-      await flush();
+      await rec.done;
 
       expect(result, isErrUnknown(), reason: 'dispose đã bắt đầu trước commit');
       expect(store.reminders, equals([_reminder]));
-      expect(rec.values, equals([[_reminder]]));
+      expect(rec.values, equals([[_reminder]]), reason: 'chuỗi đầy đủ tới done: chỉ giá trị đầu');
       expect(rec.errors, isEmpty);
     }, timeout: _timeout);
 
     test('D1-06 AC#3 update thường (không dispose) vẫn Ok + đúng 1 event', () async {
       final store = _store();
       addTearDown(store.dispose);
-      final rec = Recorder(store.watchSnapshot((s) => s));
-      await flush();
+      final rec = StreamProbe(store.watchSnapshot((s) => s));
 
       final result = store.update((s) => _withHometown(s, 'Huế'));
-      await flush();
+      await rec.untilCount(2);
+      await store.dispose();
+      await rec.done;
 
       expect(result, isA<Ok<void>>());
       expect(store.snapshot, equals(_withHometown(sample, 'Huế')));
@@ -103,15 +105,15 @@ void main() {
         '1 event', () async {
       final store = _store();
       addTearDown(store.dispose);
-      final rec = Recorder(store.watchSnapshot((s) => s));
-      await flush();
+      final rec = StreamProbe(store.watchSnapshot((s) => s));
       Result<void>? nested;
 
       final outer = store.update((s) {
         nested = store.update((s2) => _withHometown(s2, 'Lồng'));
         return _withHometown(s, 'Ngoài');
       });
-      await flush();
+      await store.dispose();
+      await rec.done;
 
       expect(nested, isErrUnknown(), reason: 'ghi lồng sẽ bị lệnh ngoài ghi đè (lost update)');
       expect(outer, isA<Ok<void>>());
@@ -123,15 +125,15 @@ void main() {
         '1 event', () async {
       final store = _store();
       addTearDown(store.dispose);
-      final rec = Recorder(store.watchReminders());
-      await flush();
+      final rec = StreamProbe(store.watchReminders());
       Result<void>? nested;
 
       final outer = store.updateReminders((rs) {
         nested = store.updateReminders((rs2) => [...rs2, _reminder3]);
         return [...rs, _reminder2];
       });
-      await flush();
+      await store.dispose();
+      await rec.done;
 
       expect(nested, isErrUnknown());
       expect(outer, isA<Ok<void>>());

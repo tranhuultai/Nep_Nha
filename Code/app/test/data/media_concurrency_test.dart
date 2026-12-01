@@ -4,6 +4,8 @@
 // → Err(Unknown), snapshot nguyên, không phát; delete vẫn Ok và tệp bị xóa. Ghi path khác → Ok.
 // Invariant: không bao giờ có "ghi Ok + tệp được tham chiếu không còn".
 // Chỉ dùng API public đã có; thứ tự điều khiển bằng DeleteGate (Completer), không Future.delayed.
+// Vòng sửa 3 (D1-09): stream chờ bằng StreamProbe (event/done); "không event" khẳng định bằng chuỗi
+// đầy đủ tới done sau dispose (cleanup đã bắt đầu vẫn chạy tới hết theo hợp đồng); không dùng flush().
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nepnha/data/family_repository.dart';
 import 'package:nepnha/data/media_storage.dart';
@@ -14,6 +16,7 @@ import 'package:nepnha_core/testing/sample_family.dart';
 
 import 'data_test_helpers.dart';
 import 'fake_media_storage.dart';
+import 'stream_probe.dart';
 
 const _timeout = Timeout(Duration(seconds: 5));
 
@@ -99,8 +102,8 @@ void main() {
       final f = _Fixture();
       final (:a, :b) = await f.khangWithPhotoAndRecording();
       final gate = f.media.gate(a);
-      final rec = Recorder(f.family.watch());
-      await flush();
+      final before = f.family.snapshot();
+      final rec = StreamProbe(f.family.watch());
 
       final deleting = f.persons.delete(khangId);
       await gate.entered;
@@ -108,14 +111,15 @@ void main() {
       expect(committed.personById(khangId), isNull, reason: 'bản ghi đã commit trước khi dọn media');
 
       final write = await f.persons.save(_withPhoto(committed, minhId, a));
-      await flush();
 
       expect(write, isErrUnknown(), reason: 'ghi tham chiếu path đang xóa phải bị từ chối');
       expect(f.family.snapshot(), equals(committed));
-      expect(rec.values, hasLength(2), reason: 'chỉ giá trị đầu + commit của delete');
 
       gate.release();
       expect(await deleting, isA<Ok<void>>());
+      await f.store.dispose();
+      await rec.done;
+      expect(rec.values, equals([before, committed]), reason: 'chỉ giá trị đầu + commit của delete');
       expect(f.fileExists(a), isFalse);
       expect(f.fileExists(b), isFalse);
       expect(_refs(f.family.snapshot()).intersection({a, b}), isEmpty);
@@ -127,25 +131,25 @@ void main() {
       final f = _Fixture();
       final (:a, :b) = await f.khangWithPhotoAndRecording();
       final gate = f.media.gate(a);
-      final rec = Recorder(f.family.watch());
-      await flush();
+      final before = f.family.snapshot();
+      final rec = StreamProbe(f.family.watch());
 
       final deleting = f.persons.delete(khangId);
       await gate.entered;
       final committed = f.family.snapshot();
 
       final write = await f.persons.save(_withPhoto(committed, minhId, b));
-      await flush();
-      final eventsAfterWrite = rec.values.length;
       gate.release();
       final deleted = await deleting;
       final last = f.family.snapshot();
+      await f.store.dispose();
+      await rec.done;
 
       // Invariant trước: ghi Ok mà tệp đã mất là lỗi nghiêm trọng nhất (D1-02).
       expect(_dangling(last, f.media), isEmpty, reason: 'snapshot trỏ tới tệp đã bị xóa');
       expect(write, isErrUnknown());
       expect(last, equals(committed));
-      expect(eventsAfterWrite, 2);
+      expect(rec.values, equals([before, committed]), reason: 'ghi bị từ chối không phát');
       expect(deleted, isA<Ok<void>>());
       expect(f.fileExists(a), isFalse);
       expect(f.fileExists(b), isFalse);
@@ -210,22 +214,22 @@ void main() {
       final sampleRec = sample.recordings.single.copyWith(filePath: r);
       okValue(await f.recordings.save(sampleRec));
       final gate = f.media.gate(r);
-      final rec = Recorder(f.family.watch());
-      await flush();
+      final before = f.family.snapshot();
+      final rec = StreamProbe(f.family.watch());
 
       final deleting = f.recordings.delete(sampleRec.id);
       await gate.entered;
       final committed = f.family.snapshot();
       final write = await f.persons.save(_withPhoto(committed, minhId, r));
-      await flush();
-      final events = rec.values.length;
       gate.release();
       final deleted = await deleting;
+      await f.store.dispose();
+      await rec.done;
 
       expect(_dangling(f.family.snapshot(), f.media), isEmpty);
       expect(write, isErrUnknown());
       expect(f.family.snapshot(), equals(committed));
-      expect(events, 2);
+      expect(rec.values, equals([before, committed]), reason: 'ghi bị từ chối không phát');
       expect(deleted, isA<Ok<void>>());
       expect(f.fileExists(r), isFalse);
     }, timeout: _timeout);
@@ -260,15 +264,13 @@ void main() {
         final (:a, :b) = await f.khangWithPhotoAndRecording();
         final target = which.startsWith('A') ? a : b;
         final gate = f.media.gate(a);
-        final rec = Recorder(f.family.watch());
-        await flush();
+        final before = f.family.snapshot();
+        final rec = StreamProbe(f.family.watch());
 
         final deleting = f.persons.delete(khangId);
         await gate.entered;
         final committed = f.family.snapshot();
         final write = await f.family.replaceAll(_snapshotWithPhoto(committed, lanId, target));
-        await flush();
-        final events = rec.values.length;
         gate.release();
         final deleted = await deleting;
 
@@ -276,7 +278,9 @@ void main() {
         expect(write, isErrUnknown());
         expect(f.family.snapshot(), equals(committed));
         expect(await f.family.exportSnapshot(), equals(committed));
-        expect(events, 2, reason: 'replaceAll bị từ chối không phát');
+        await f.store.dispose();
+        await rec.done;
+        expect(rec.values, equals([before, committed]), reason: 'replaceAll bị từ chối không phát');
         expect(deleted, isA<Ok<void>>());
         expect(f.fileExists(a), isFalse);
         expect(f.fileExists(b), isFalse);
@@ -313,22 +317,22 @@ void main() {
     final f = _Fixture();
     final (:a, b: _) = await f.khangWithPhotoAndRecording();
     final gate = f.media.gate(a);
-    final rec = Recorder(f.family.watch());
-    await flush();
+    final before = f.family.snapshot();
+    final rec = StreamProbe(f.family.watch());
 
     final deleting = f.persons.delete(khangId);
     await gate.entered;
     final committed = f.family.snapshot();
     final write = f.store.update((s) => _snapshotWithPhoto(s, minhId, a));
-    await flush();
-    final events = rec.values.length;
     gate.release();
     final deleted = await deleting;
+    await f.store.dispose();
+    await rec.done;
 
     expect(_dangling(f.store.snapshot, f.media), isEmpty);
     expect(write, isErrUnknown());
     expect(f.store.snapshot, equals(committed));
-    expect(events, 2);
+    expect(rec.values, equals([before, committed]), reason: 'update bị từ chối không phát');
     expect(deleted, isA<Ok<void>>());
     expect(f.fileExists(a), isFalse);
   }, timeout: _timeout);
@@ -338,21 +342,25 @@ void main() {
     final (:a, :b) = await f.khangWithPhotoAndRecording();
     final c = await f.newFile('jpg');
     final gate = f.media.gate(a);
-    final rec = Recorder(f.family.watch());
-    await flush();
+    final before = f.family.snapshot();
+    final rec = StreamProbe(f.family.watch());
 
     final deleting = f.persons.delete(khangId);
     await gate.entered;
+    final committed = f.family.snapshot();
     final write = await f.persons.save(_withPhoto(f.family.snapshot(), minhId, c));
-    await flush();
+    await rec.untilCount(3);
 
     expect(write, isA<Ok<void>>(), reason: 'không chặn quá tay path không liên quan');
     expect(f.family.snapshot().personById(minhId)!.photoPath, c);
-    expect(rec.values, hasLength(3));
     expect(rec.values.last, equals(f.family.snapshot()));
 
     gate.release();
     expect(await deleting, isA<Ok<void>>());
+    final last = f.family.snapshot();
+    await f.store.dispose();
+    await rec.done;
+    expect(rec.values, equals([before, committed, last]), reason: 'đúng 1 event cho ghi không xung đột');
     expect(f.fileExists(a), isFalse);
     expect(f.fileExists(b), isFalse);
     expect(f.fileExists(c), isTrue);
@@ -442,11 +450,8 @@ void main() {
     final f = _Fixture();
     final (:a, :b) = await f.khangWithPhotoAndRecording();
     final gate = f.media.gate(a);
-    var done = false;
-    final values = <FamilySnapshot>[];
-    final sub = f.family.watch().listen(values.add, onDone: () => done = true);
-    addTearDown(sub.cancel);
-    await flush();
+    final before = f.family.snapshot();
+    final rec = StreamProbe(f.family.watch());
 
     final deleting = f.persons.delete(khangId);
     await gate.entered;
@@ -455,13 +460,13 @@ void main() {
     gate.release();
     final deleted = await deleting;
     await disposing;
-    await flush();
+    await rec.done;
 
     expect(deleted, isA<Ok<void>>());
     expect(f.fileExists(a), isFalse);
     expect(f.fileExists(b), isFalse);
-    expect(done, isTrue);
-    expect(values.last, equals(committed));
+    expect(rec.isDone, isTrue);
+    expect(rec.values, equals([before, committed]));
     final c = await f.newFile('jpg');
     expect(await f.persons.save(_withPhoto(committed, minhId, c)), isErrUnknown());
     expect(f.family.snapshot(), equals(committed));
