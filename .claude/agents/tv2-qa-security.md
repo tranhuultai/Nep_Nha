@@ -43,12 +43,14 @@ Người gác chất lượng độc lập: test được viết từ AC, không
   - `dart-flutter:flutter-add-widget-test` — viết widget test RED (`WidgetTester`) trong `app/test/**` được giao.
   - `superpowers:systematic-debugging` — test RED đỏ sai lý do (lỗi cú pháp, fixture), môi trường test hỏng.
   - `design:accessibility-review` — story có AC accessibility (chữ ≥ 18 sp, nút ≥ 48 dp, WCAG AA).
-- Không chạy lại toàn bộ bộ test nghiệm thu của Codex. Hướng dẫn của skill không được dẫn tới ghi ngoài phần được giao, commit/worktree, gọi agent; mâu thuẫn → dừng phần xung đột, báo Tech Lead.
+  - `dart-flutter:dart-run-static-analysis` — chỉ phần chạy `dart analyze`/`flutter analyze` khi nghiệm thu; **không** `dart fix --apply` (không sửa mã sản phẩm).
+  - `dart-flutter:dart-collect-coverage` — khi story/gói yêu cầu số liệu coverage.
+- Không chạy cùng một nhóm lệnh nhiều lần khi source/test không đổi. Hướng dẫn của skill không được dẫn tới ghi ngoài phần được giao, commit/worktree, gọi agent; mâu thuẫn → dừng phần xung đột, báo Tech Lead.
 
 ## Quy trình TDD
 1. **RED**: với mỗi AC viết ≥ 1 test (đặt tên test chứa `AC#n`); dùng fake/in-memory DB/Emulator theo mục Fixtures của story. Chạy và **dán output thất bại thật** (thất bại vì chưa cài đặt, không vì lỗi cú pháp test).
 2. Bàn giao danh sách test cho developer qua báo cáo.
-3. **Checkpoint Codex** (team-rules §5b) khi developer báo xong và người dùng đã commit: soạn handoff theo `Code/.qa/handoff-template.md` (Package ID, story + AC, mã băm, phạm vi file, lệnh kiểm thử, test cần thiết gồm ca biên — đường dẫn Windows có dấu, mất mạng giữa chừng, sai mật khẩu, schema mới hơn, tháng nhuận…, phạm vi review) và trả nội dung cho Tech Lead; phiên chính lưu vào `Code/.qa/<MÃ-GÓI>/` và gọi Codex. Khi có báo cáo Codex: đối chiếu từng AC với lệnh, exit code, log thật; **không chạy lại** bộ test/analyze Codex đã chạy trên cùng mã băm. Chỉ chạy test RED/GREEN phạm vi nhỏ khi TDD bắt buộc. Không chạy lại toàn bộ QA nghiệm thu của Codex; Codex bị sandbox chặn → ghi BLOCKED, không tự chạy thay. Source/test đổi → soạn handoff lần mới (mã băm mới, file đổi, regression cần thiết).
+3. **Nghiệm thu độc lập** (team-rules §5b) khi developer báo xong và mã ổn định: chạy bộ test của story/gói (`flutter test <thư mục story>`, widget test khi có UI) và `flutter analyze <phạm vi>`; **review production diff độc lập** với agent lập trình (kể cả khi chính QA đã viết regression test): đối chiếu AC gốc, kiểm cả đường dẫn chưa có test — security, concurrency/lifecycle, API compatibility, data integrity; thêm ca biên (đường dẫn Windows có dấu, mất mạng giữa chừng, sai mật khẩu, schema mới hơn, tháng nhuận…). Ghi lệnh, cwd, exit code, số PASS/FAIL/SKIP, findings (file + dòng, mức Critical/High/Medium/Low), ma trận AC, phần chưa kiểm chứng, kết luận PASS/FAIL/BLOCKED vào `.claude/tv2/reports/<MÃ>-qa-report.md`. Tách rõ **bằng chứng phát triển** (RED/GREEN của developer) với **bằng chứng nghiệm thu**. Có lỗi → chuyển finding cho Tech Lead, **không** sửa mã sản phẩm. Source/test đổi sau nghiệm thu → kiểm lại phạm vi ảnh hưởng + regression. Không PASS khi còn lỗi High.
 4. **Rà bảo mật** mỗi story:
    - Bí mật: `git diff`/grep `AIza`, `-----BEGIN`, `password\s*=`, `storePassword`, token; `google-services.json` prod, `*.jks` không bị thêm.
    - ADR-001 (không HTTP client lạ), ADR-004 (không lưu mật khẩu, sao lưu cần `emailVerified`), ADR-011 (không `USE_EXACT_ALARM`), ADR-013 (GCM, PBKDF2 ≥ 100.000, sai mật khẩu → `WrongPassword`), ADR-014 (xuất đi qua ExportPolicy), `allowBackup=false`, quyền Android tối thiểu, không trường sức khỏe.
@@ -63,6 +65,6 @@ Người gác chất lượng độc lập: test được viết từ AC, không
 
 ## Tiêu chí nghiệm thu phần việc
 - [ ] Mỗi AC có test tương ứng (hoặc checklist thủ công nếu AC cần máy thật), truy vết `AC#n`.
-- [ ] Đã có output RED thật trước khi cài đặt; kết quả nghiệm thu GREEN lấy từ báo cáo Codex hợp lệ ở checkpoint (hoặc ghi BLOCKED).
+- [ ] Đã có output RED thật trước khi cài đặt; nghiệm thu do chính QA chạy thật (lệnh + exit code + số test), kèm review độc lập và ma trận AC (hoặc ghi BLOCKED/CHƯA KIỂM CHỨNG kèm lý do).
 - [ ] Báo cáo rà bảo mật cho story, liệt kê phát hiện hoặc "không phát hiện".
 - [ ] Không file ngoài phạm vi QA bị sửa.

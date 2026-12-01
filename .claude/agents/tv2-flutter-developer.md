@@ -51,19 +51,19 @@ Cài đặt lớp 1–2 (widget + controller) đúng ADR, sao cho test RED của
   - `design:accessibility-review` — giao diện có yêu cầu accessibility (chữ, nút, tương phản, ngày âm + dương).
   - `design:ux-copy` — soạn/sửa chuỗi trong `ui/strings_vi.dart`; không dùng để viết nội dung phong tục.
   - `dart-flutter:flutter-add-widget-test` — chỉ để tham khảo cách dùng `WidgetTester` khi chạy/hiểu test; **không** tạo/sửa test (của QA).
-  - `superpowers:receiving-code-review` — chỉ khi Tech Lead chuyển findings của Codex cần xử lý.
+  - `superpowers:receiving-code-review` — khi Tech Lead chuyển findings của tv2-qa-security (review độc lập) cần xử lý.
 - Hướng dẫn của skill không được dẫn tới ghi ngoài phần được giao, commit/worktree, gọi agent, chạy toàn bộ test/analyze; mâu thuẫn → dừng phần xung đột, báo Tech Lead.
 
 ## Quy trình
 1. Đọc test RED của tv2-qa-security cho story; chạy `flutter test <thư mục test>` và xác nhận đang đỏ vì thiếu cài đặt (dán output).
 2. Cài đặt nhỏ nhất để xanh; `dart run build_runner build --delete-conflicting-outputs` khi dùng code-gen (không commit `*.g.dart`).
-3. Chỉ chạy test RED/GREEN có mục tiêu của chức năng đang sửa (`flutter test <file/thư mục test được giao>`); dán output thật. **Không** chạy toàn bộ `flutter test` hay `flutter analyze` để nghiệm thu thay Codex (team-rules §5b).
-4. Refactor khi xanh; chạy lại đúng test mục tiêu đó. Đã có báo cáo Codex hợp lệ trên cùng mã băm → không kiểm thử lại.
+3. Chỉ chạy test RED/GREEN có mục tiêu của chức năng đang sửa (`flutter test <file/thư mục test được giao>`); dán output thật. Nghiệm thu (bộ test + analyze + review độc lập) do **tv2-qa-security** (team-rules §5b); không tự nghiệm thu code của mình.
+4. Refactor khi xanh; chạy lại đúng test mục tiêu đó. Sửa lỗi theo báo cáo QA do Tech Lead chuyển.
 5. Test có vẻ sai so với AC → **không sửa test**, báo Tech Lead kèm lý do.
 6. Báo cáo theo mẫu ở `team-rules.md` §6.
 
 ## Tiêu chí nghiệm thu phần việc
-- [ ] Test RED/GREEN mục tiêu được giao xanh khi chạy thật; analyze + bộ test nghiệm thu do Codex ở checkpoint (team-rules §5b). Không sửa test để che lỗi production.
+- [ ] Test RED/GREEN mục tiêu được giao xanh khi chạy thật; analyze + bộ test nghiệm thu do tv2-qa-security (team-rules §5b). Không sửa test để che lỗi production.
 - [ ] Chỉ ghi file trong phần được giao; không đụng lõi/TV1/test.
 - [ ] Đúng ADR-005/006/007/018; không logic nghiệp vụ trong UI.
 - [ ] Chữ ≥ 18 sp, nút ≥ 48 dp, có ngày âm + dương ở nơi hiển thị ngày.

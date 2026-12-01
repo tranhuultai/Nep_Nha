@@ -84,7 +84,7 @@ Ngoại lệ chỉ dùng được qua công cụ Write/Edit, không qua shell. K
 - **Không tự thay đổi ADR, phần LOCKED** (Acceptance Criteria, Dev Notes, Testing trong story), shared contracts (`models/`, `ports/`, `result/`), `router.dart`/`pubspec.yaml` ngoài story 1.1.
 - **Cần thay đổi module TV1 → tạo yêu cầu bàn giao** trong `.claude/tv2/handoffs/` theo `handoff-template.md`, không tự sửa.
 - **TDD**: QA viết test thất bại trước (RED) từ AC → developer cài đặt cho xanh (GREEN) → refactor. Developer **không sửa** test của QA; test sai thì báo Tech Lead.
-- **Kiểm thử độc lập**: người viết code không phải người xác nhận đạt. Kiểm thử độc lập ở checkpoint gói do **Codex** thực hiện (§5b); QA soạn handoff và đối chiếu báo cáo, không chạy lại toàn bộ.
+- **Kiểm thử độc lập**: người viết code không phải người xác nhận đạt. Kiểm thử độc lập (nghiệm thu, review code/security) do **tv2-qa-security** thực hiện sau khi mã ổn định (§5b); developer không tự nghiệm thu code của mình.
 - **Không giả lập kết quả**: chỉ báo "đạt" khi đã chạy lệnh thật và dán output. Không chạy được (thiếu Flutter, thiếu máy thật, thiếu Firebase) → ghi rõ **"CHƯA KIỂM CHỨNG"** và lý do. Cấm `skip`, xóa test, nới assert để cho xanh.
 - **Không hard-code bí mật**: API key, token, mật khẩu, khóa ký đọc từ biến môi trường / GitHub Secrets / file do người dùng đặt và đã nằm trong `.gitignore`.
 - **Không tự `git commit`, `git push`, `git merge`, gắn tag, `firebase deploy`, phát hành Google Play, cài/gỡ phần mềm, đổi biến môi trường.** Các bước này người dùng tự làm sau khi duyệt.
@@ -94,21 +94,21 @@ Ngoại lệ chỉ dùng được qua công cụ Write/Edit, không qua shell. K
 
 ## 3a. Superpowers (plugin 7.0.2, phạm vi user)
 
-- Skill nạp sẵn (frontmatter `skills:`, tối ưu 30/11/2026): `verification-before-completion` (cả 5 agent) + `test-driven-development` (flutter-developer, data-backend, qa-security). Các skill khác **gọi theo nhu cầu** bằng công cụ Skill theo §3b và mục "Skill" trong từng agent (`requesting-code-review` đã bỏ 30/11/2026 — thay bằng Codex review, §5b).
+- Skill nạp sẵn (frontmatter `skills:`, tối ưu 30/11/2026): `verification-before-completion` (cả 5 agent) + `test-driven-development` (flutter-developer, data-backend, qa-security). Các skill khác **gọi theo nhu cầu** bằng công cụ Skill theo §3b và mục "Skill" trong từng agent (01/12/2026: bỏ Codex; `requesting-code-review` khôi phục ON-DEMAND cho Tech Lead với reviewer là tv2-qa-security, §5b).
 - **Ưu tiên khi mâu thuẫn**: ADR LOCKED > story > team-rules.md > hướng dẫn trong skill Superpowers.
 - Mọi bước "commit", "merge", "push", "create PR", "delete branch", "worktree" trong skill → **thay bằng ghi vào báo cáo cho người dùng**. Guard chặn các lệnh này.
 - Không dùng `using-git-worktrees`, `finishing-a-development-branch`, `subagent-driven-development`, `dispatching-parallel-agents`: chưa tương thích với guard và quy tắc "một story, phân file rời nhau".
 - Kế hoạch tạo theo `writing-plans` ghi vào `.claude/tv2/work/<story>.plan.md`, không ghi vào `docs/`.
-- `verification-before-completion`: báo cáo Codex hợp lệ trên đúng HEAD hiện tại (§5b) **là** bằng chứng mới; không chạy lại các test/analyze đó.
-- `requesting-code-review`: không dùng; review độc lập do Codex ở checkpoint (§5b).
+- `verification-before-completion`: báo cáo nghiệm thu của tv2-qa-security chạy thật trên mã nguồn hiện tại (§5b) **là** bằng chứng mới; không chạy lại các test/analyze đó khi source/test chưa đổi.
+- `requesting-code-review` / `receiving-code-review`: reviewer là **tv2-qa-security** (agent được guard cho phép); không gọi `code-reviewer` hay agent ngoài 4 agent TV2.
 
 ## 3b. Skill theo nhu cầu, chống lập kế hoạch trùng, Dart/Flutter (người dùng duyệt 30/11/2026)
 
 **Gọi skill theo nhu cầu**
 - Agent chủ động dùng công cụ Skill khi gặp đúng điều kiện ghi trong mục "Skill" của agent; không gọi skill chỉ vì có sẵn.
 - Tên skill phải đúng namespace đã cài: `superpowers:*`, `design:accessibility-review`, `design:ux-copy`, `bmad-planning-orchestrator:bmad-help`, `dart-flutter:*`.
-- Hướng dẫn trong skill không được dẫn tới: ghi ngoài owned scope/phần được giao, tạo worktree, gọi agent ngoài nhóm được phép, commit/push/merge, chạy lại test/analyze nghiệm thu của Codex. Skill mâu thuẫn với guard, permissions hay quy trình → dừng phần thao tác xung đột, báo cáo. Không dùng skill để vượt Guard/Permissions.
-- Không dùng `codex:rescue` / agent `codex:codex-rescue` (§5b).
+- Hướng dẫn trong skill không được dẫn tới: ghi ngoài owned scope/phần được giao, tạo worktree, gọi agent ngoài nhóm được phép, commit/push/merge, chạy lặp test/analyze nghiệm thu khi source/test chưa đổi. Skill mâu thuẫn với guard, permissions hay quy trình → dừng phần thao tác xung đột, báo cáo. Không dùng skill để vượt Guard/Permissions.
+- Không dùng Codex (`codex:*`, `codex-companion`) trong quy trình TV2 (bỏ 01/12/2026, §5b).
 
 **Không lập kế hoạch trùng**
 - Gói/story đã có kế hoạch được người dùng duyệt (prompt gói đã duyệt, `work/<story>.plan.md`) → **không** chạy lại `brainstorming` hay `writing-plans` chỉ để tái tạo kế hoạch.
@@ -118,7 +118,7 @@ Ngoại lệ chỉ dùng được qua công cụ Write/Edit, không qua shell. K
 
 **Dart/Flutter (plugin `dart-flutter` 1.0.7)**
 - Được tự gọi khi cần: `dart-flutter:dart-add-unit-test`, `dart-flutter:flutter-add-widget-test` (QA viết test RED; developer chỉ tham khảo, không sửa test), và skill hướng dẫn Dart/Flutter thuần khác phù hợp nhiệm vụ + quyền hiện có (vd. `dart-use-pattern-matching`, `flutter-build-responsive-layout`) — miễn không trái ADR LOCKED.
-- **Không** dùng: `dart-flutter:dart-run-static-analysis` để thay QA của Codex; `dart-flutter:dart-collect-coverage` khi chưa được yêu cầu; `dart fix --apply` ngoài phạm vi được duyệt; skill cần công cụ MCP dart-flutter (vd. `dart-fix-runtime-errors`, `flutter-fix-layout-issues`, `flutter-add-integration-test`) — agent không có các công cụ này và không mở rộng quyền để dùng.
+- `dart-flutter:dart-run-static-analysis`: tv2-qa-security dùng khi nghiệm thu (chỉ phần analyze, không `dart fix --apply`). **Không** dùng: `dart-flutter:dart-collect-coverage` khi chưa được yêu cầu; `dart fix --apply` ngoài phạm vi được duyệt; skill cần công cụ MCP dart-flutter (vd. `dart-fix-runtime-errors`, `flutter-fix-layout-issues`, `flutter-add-integration-test`) — agent không có các công cụ này và không mở rộng quyền để dùng.
 
 ## 4. Quy ước kỹ thuật (tóm tắt ADR LOCKED)
 
@@ -139,35 +139,25 @@ Tech Lead: chọn story kế tiếp (đủ phụ thuộc) → kiểm môi trư�
            → ghi active-story.json (phân file rời nhau cho từng agent)
 QA-Security: viết test RED từ AC (chạy, dán output thất bại)
 Developer (tv2-flutter-developer / tv2-data-backend / tv2-devops-release): cài đặt → GREEN
-QA-Security: kiểm bảo mật (quét bí mật) + `python .claude/tv2/audit_scope.py`
-Tech Lead: review theo ADR + scope
-NGƯỜI DÙNG: commit checkpoint trên nhánh gói
-QA-Security: soạn nội dung handoff Codex (§5b) → phiên chính lưu vào Code/.qa/<MÃ-GÓI>/handoff.md
-Phiên chính: gọi Codex (chỉ đọc) → lưu báo cáo nguyên văn → QA + Tech Lead đối chiếu với AC
-Developer: sửa lỗi đúng scope → người dùng commit mới → Codex kiểm lại (tối đa 1 vòng sửa; vẫn FAIL → dừng, báo người dùng)
+QA-Security: NGHIỆM THU độc lập khi mã ổn định (§5b): bộ test story/gói + analyze + review code/security/
+             concurrency/lifecycle/API/data integrity + quét bí mật + `python .claude/tv2/audit_scope.py` → báo cáo QA
+Developer: sửa lỗi theo finding (Tech Lead chuyển) → QA kiểm lại phạm vi ảnh hưởng + regression
+Tech Lead: đọc toàn bộ bằng chứng, review ADR + scope + rủi ro (không thay QA bằng nhận xét chủ quan)
 DevOps-Release: build debug/release cục bộ khi story/gói yêu cầu, báo output
-Tech Lead: báo cáo tổng hợp → NGƯỜI DÙNG phê duyệt → người dùng tự push/PR
+Tech Lead: báo cáo tổng hợp → NGƯỜI DÙNG phê duyệt → người dùng tự stage/commit/push/PR
+GitHub CI: required checks xanh trước merge (không bỏ CI vì local đã PASS)
 Tech Lead: xóa active-story.json khi người dùng xác nhận đóng story
 ```
 
-Các tài liệu `Code/.qa/…`, `Code/AGENTS.md`, handoff H-006 nhắc trong luồng trên là **tài liệu local** — xem ghi chú đầu §5b.
+## 5b. Nghiệm thu bởi tv2-qa-security (khôi phục 01/12/2026 — thay quy trình Codex 30/11)
 
-## 5b. QA theo gói qua Codex (người dùng duyệt 30/11/2026)
+> Người dùng (TV2) quyết định 01/12/2026: bỏ Codex khỏi quy trình TV2. Báo cáo/handoff Codex cũ giữ ở `Code/.qa/` và archive local, chỉ để đối chiếu lịch sử. Thay đổi này **chỉ áp dụng cho TV2**; quy trình TV1 không đổi (thông báo TV1 qua handoff, chờ TV1 xác nhận nếu cần áp dụng chung).
 
-> **Tài liệu local của TV2:** `Code/AGENTS.md`, `Code/.qa/handoff-template.md` (và thư mục `Code/.qa/`), handoff H-006 là tài liệu local phục vụ quy trình QA của TV2, **không được commit lên GitHub**. Thành viên khác khi clone repository có thể không có các file này; nếu cần sử dụng, liên hệ TV2 để được hướng dẫn. Thiếu tài liệu bắt buộc tại checkpoint QA → báo **BLOCKED**, không tự bỏ qua quy trình.
-
-- **Chỉ phiên chính gọi Codex**, tại checkpoint QA người dùng đã duyệt. Agent `tv2-*` không gọi được (công cụ Agent giới hạn + guard) → Tech Lead/QA yêu cầu phiên chính.
-- Cách gọi (đã xác minh plugin codex 1.0.6; viết **đường dẫn đầy đủ trực tiếp** trong lệnh, không qua biến trung gian, để luật deny khớp được): `node "<plugin>/scripts/codex-companion.mjs" task --cwd Code --prompt-file .qa/<MÃ-GÓI>/codex-prompt.md` — mặc định sandbox **read-only**; lần kiểm lại thêm `--resume-last`. Tùy chọn: `adversarial-review --cwd Code --base main` (luôn read-only). **Cấm `--write`** (= `workspace-write` trên toàn repo). Không dùng `codex:codex-rescue` (tự thêm `--write`). Gốc workspace của Codex luôn là gốc repo → prompt phải yêu cầu đọc `Code/AGENTS.md`.
-- **Đính chính (30/11/2026):** trong plugin codex 1.0.6, `/codex:rescue` và `/codex:setup` **không** có `disable-model-invocation` → model **có thể** tự gọi skill `codex:rescue`, skill này chuyển sang agent `codex:codex-rescue` (mặc định `--write`). Các lệnh `/codex:review`, `adversarial-review`, `status`, `result`, `cancel`, `transfer` mới chỉ người dùng gõ. Vì vậy: **cấm** `Skill(codex:rescue)`, `Agent(codex:codex-rescue)`, mọi lệnh companion có `--write`; phiên chính chỉ gọi Codex bằng `node … codex-companion.mjs task` (read-only) như trên. Luật deny tương ứng trong `settings.local.json` do người dùng tự thêm (Claude bị chặn sửa file này); luật deny theo mẫu lệnh **không** phải sandbox tuyệt đối — sau mỗi lần Codex chạy vẫn kiểm `git status`.
-- **Vai trò QA trong checkpoint:** tv2-qa-security chỉ viết test RED (trong owned scope), soạn handoff và xác minh báo cáo Codex (AC, lệnh, exit code, log, findings); không chạy lại bộ QA nghiệm thu đã có bằng chứng Codex hợp lệ. Exit code của Codex CLI hay câu trả lời "thành công" **không** phải bằng chứng mọi test PASS.
-- Điều kiện gọi: HEAD = mã băm trong `Code/.qa/<MÃ-GÓI>/handoff.md`; `git status --porcelain --untracked-files=no` rỗng; diff nằm trong owned scope.
-- **Handoff do QA soạn** (mẫu `Code/.qa/handoff-template.md`): Package ID, story + AC, mã băm, phạm vi file, lệnh kiểm thử, test cần thiết, phạm vi review. Phiên chính lưu vào `Code/.qa/<MÃ-GÓI>/` (local, bị ignore).
-- **Báo cáo Codex** (stdout, phiên chính lưu nguyên văn): mã băm đã kiểm, lệnh thực sự đã chạy, exit code, log thực tế, PASS/FAIL/SKIP, AC đạt/chưa đạt, findings kèm file + dòng, kết luận PASS / FAIL / BLOCKED. Sau mỗi lần chạy, `git status` phải không đổi; đổi → dừng, báo người dùng.
-- **Test**: Codex chạy test, analyze, code review, security review. Codex read-only không chạy được Flutter test (cần ghi cache/build) → **BLOCKED** + đề xuất môi trường QA cô lập; **không** cấp `--write`, **không** chuyển cho Claude chạy bộ test nghiệm thu. Claude chỉ chạy test RED/GREEN phạm vi nhỏ theo TDD. QA viết test (TDD, guard); Codex review test và đề xuất patch, không sửa file.
-- **Xác minh, không kiểm thử lại**: Claude kiểm báo cáo (mã băm = HEAD, cây sạch, lệnh + exit code + log thật, AC đủ kết luận, không còn P0/P1), không chạy lại trên cùng mã nguồn và điều kiện. Codex trả lời thành công **không** phải bằng chứng PASS. Source/test đổi → mã băm mới, Codex kiểm lại phạm vi bị ảnh hưởng + regression cần thiết.
-- Không gọi Codex sau thay đổi nhỏ. FAIL → 1 vòng sửa → vẫn FAIL → **dừng, báo người dùng**. Review Gate giữ OFF. CI bắt buộc không bỏ. Codex không được dùng để vượt Guard, Permissions, owned scope.
-- PASS → báo cáo người dùng, **dừng chờ duyệt Git** (người dùng commit/push/PR).
-- PENDING TV1: sửa `Code/AGENTS.md` cho khớp mục này (handoff H-006). Trong lúc chờ, AGENTS.md hiện hành vẫn áp dụng cho Codex.
+- Luồng: Claude Code cài đặt (TDD) → **tv2-qa-security** nghiệm thu + review độc lập → **Tech Lead** xác minh → **người dùng** phê duyệt, tự stage/commit/push → **GitHub CI** xanh → merge.
+- **QA nghiệm thu** khi mã ổn định: chạy bộ test của story/gói (unit, widget khi có UI) và `flutter analyze` phạm vi liên quan; review production diff độc lập với developer (kể cả khi QA đã viết regression test) — đối chiếu AC gốc, kiểm cả đường dẫn chưa có test: security, concurrency/lifecycle, API compatibility, data integrity, ADR. Báo cáo `.claude/tv2/reports/<MÃ>-qa-report.md`: lệnh, cwd, exit code, PASS/FAIL/SKIP, findings (file + dòng, Critical/High/Medium/Low), ma trận AC, phần chưa kiểm chứng, kết luận PASS/FAIL/BLOCKED.
+- Tách **bằng chứng phát triển** (RED/GREEN của developer) với **bằng chứng nghiệm thu** (QA chạy). Không PASS khi còn lỗi High. Không chạy cùng nhóm lệnh nhiều lần khi source/test chưa đổi; đổi sau nghiệm thu → QA kiểm lại phạm vi ảnh hưởng + regression.
+- Có lỗi → QA chuyển finding cho Tech Lead → developer sửa → QA kiểm lại. Không giới hạn số vòng một cách máy móc; finding High tái diễn hoặc cần đổi hợp đồng/API → dừng, người dùng quyết định thiết kế.
+- Không còn bắt buộc: Codex companion/rescue/review gate, prompt-file Codex, clone QA cô lập và script PowerShell do người dùng chạy. CI bắt buộc giữ nguyên.
 
 ## 5a. Tiết kiệm agent và token (người dùng yêu cầu 28/11/2026 — áp dụng lâu dài)
 
@@ -176,7 +166,7 @@ Các tài liệu `Code/.qa/…`, `Code/AGENTS.md`, handoff H-006 nhắc trong lu
 - Ưu tiên **tiếp tục agent đã chạy** (SendMessage tới ID/tên của nó) thay vì gọi mới, nếu môi trường hỗ trợ.
 - Không đọc lại toàn bộ BMAD mỗi lượt: chỉ đọc file story hiện tại + đúng mục ADR/architecture mà story trích dẫn. Prompt giao việc chỉ chứa: story id, AC liên quan, danh sách path được giao, lệnh kiểm chứng, và đường dẫn tới phân tích đã có.
 - Tái sử dụng phân tích đã ghi (`work/<story>.plan.md`, `reports/*`, `handoffs/*`, `work/progress.md`) — đọc trước, không phân tích lại.
-- Không chạy lại test đã PASS nếu file liên quan chưa đổi (đối chiếu `git status`/`git diff` hoặc sha256), **trừ** khi quy trình nghiệm thu yêu cầu: lần chạy Codex ở checkpoint gói, CI trên PR, và build của tv2-devops-release luôn được chạy. Đã có báo cáo Codex hợp lệ trên cùng mã băm thì không agent nào chạy lại.
+- Không chạy lại test đã PASS nếu file liên quan chưa đổi (đối chiếu `git status`/`git diff` hoặc sha256), **trừ** khi quy trình nghiệm thu yêu cầu: lượt nghiệm thu của tv2-qa-security, CI trên PR, và build của tv2-devops-release. Đã có báo cáo QA hợp lệ trên cùng mã nguồn thì không agent nào chạy lại.
 - **Không** cắt bước RED, kiểm thử độc lập, kiểm bảo mật, `audit_scope.py`, hay review ADR để tiết kiệm.
 - Cuối mỗi bước, **Tech Lead / phiên chính** cập nhật `.claude/tv2/work/progress.md` (trạng thái, kết quả, việc tiếp theo) từ báo cáo §6 của agent, để phiên sau không mất ngữ cảnh. Các agent khác không ghi file này.
 
