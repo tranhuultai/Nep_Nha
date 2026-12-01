@@ -23,6 +23,8 @@ final class InMemoryFamilyStore {
   FamilySnapshot _snapshot;
   List<StoredReminder> _reminders;
   bool _disposed = false;
+  bool _inCallback = false;
+  final Set<String> _pendingDeletions = {};
   final _snapshotChanges = StreamController<FamilySnapshot>.broadcast();
   final _reminderChanges = StreamController<List<StoredReminder>>.broadcast();
 
@@ -32,16 +34,36 @@ final class InMemoryFamilyStore {
   /// Danh sách nhắc hiện tại (chỉ đọc).
   List<StoredReminder> get reminders => _reminders;
 
-  /// Áp [change] lên snapshot hiện tại; bản mới vi phạm toàn vẹn → `Err`,
-  /// dữ liệu cũ giữ nguyên và không phát gì. [change] trả `null` = không đổi.
-  /// Sau [dispose] → `Err`, không gọi [change].
+  /// Các path media đang được [cleanUpUnreferencedMedia] xóa (bản sao chỉ đọc).
+  Set<String> get pendingMediaDeletions =>
+      Set.unmodifiable({..._pendingDeletions});
+
+  /// Áp [change] lên snapshot hiện tại; bản mới vi phạm toàn vẹn hoặc tham
+  /// chiếu tệp media đang được xóa → `Err`, dữ liệu cũ giữ nguyên và không phát
+  /// gì. [change] trả `null` = không đổi. Sau [dispose] (kể cả dispose trong
+  /// [change]) → `Err`. Ghi lồng trong [change] → `Err`, không chạy.
   Result<void> update(FamilySnapshot? Function(FamilySnapshot current) change) {
     if (_disposed) return const Err(Unknown(_disposedMessage));
+    if (_inCallback) return const Err(Unknown(_nestedWriteMessage));
     try {
-      final next = change(_snapshot);
+      final FamilySnapshot? next;
+      _inCallback = true;
+      try {
+        next = change(_snapshot);
+      } finally {
+        _inCallback = false;
+      }
       if (next == null) return const Ok(null);
+      if (_disposed) return const Err(Unknown(_disposedMessage));
       final problem = integrityProblem(next);
       if (problem != null) return Err(Unknown(problem));
+      if (_pendingDeletions.isNotEmpty) {
+        for (final path in _mediaPathsOf(next)) {
+          if (_pendingDeletions.contains(path)) {
+            return Err(Unknown('Tệp media đang được xóa: $path'));
+          }
+        }
+      }
       _snapshot = next;
       _snapshotChanges.add(next);
       return const Ok(null);
@@ -51,13 +73,22 @@ final class InMemoryFamilyStore {
   }
 
   /// Thay danh sách nhắc; id trùng → `Err`, dữ liệu cũ giữ nguyên.
-  /// Sau [dispose] → `Err`, không gọi [change].
+  /// Sau [dispose] (kể cả dispose trong [change]) → `Err`. Ghi lồng trong
+  /// [change] → `Err`, không chạy.
   Result<void> updateReminders(
     List<StoredReminder> Function(List<StoredReminder> current) change,
   ) {
     if (_disposed) return const Err(Unknown(_disposedMessage));
+    if (_inCallback) return const Err(Unknown(_nestedWriteMessage));
     try {
-      final next = change(_reminders);
+      final List<StoredReminder> next;
+      _inCallback = true;
+      try {
+        next = change(_reminders);
+      } finally {
+        _inCallback = false;
+      }
+      if (_disposed) return const Err(Unknown(_disposedMessage));
       final ids = <String>{};
       for (final r in next) {
         if (!ids.add(r.id)) return Err(Unknown('Trùng id nhắc: ${r.id}'));
@@ -68,6 +99,44 @@ final class InMemoryFamilyStore {
     } catch (e) {
       return Err(Unknown(e));
     }
+  }
+
+  /// Xóa các tệp trong [candidates] mà snapshot hiện tại không còn tham chiếu.
+  ///
+  /// Đặt chỗ đồng bộ các path cần xóa (bỏ qua path đang do cleanup khác giữ);
+  /// trong lúc đặt chỗ, mọi [update] tham chiếu path đó bị từ chối. Mỗi path
+  /// nhả đặt chỗ ngay khi xóa xong (Ok/Err/ngoại lệ). Lỗi chuẩn bị →
+  /// `Err(Unknown(cause))`, không xóa gì; lỗi xóa →
+  /// `Err(Unknown(MediaCleanupIncomplete(...)))`. Sau [dispose] → `Err`.
+  Future<Result<void>> cleanUpUnreferencedMedia(
+    MediaStorage media,
+    Iterable<String> candidates,
+  ) async {
+    final List<String> toDelete;
+    try {
+      if (_disposed) return const Err(Unknown(_disposedMessage));
+      toDelete = candidates
+          .toSet()
+          .difference(_mediaPathsOf(_snapshot).toSet())
+          .difference(_pendingDeletions)
+          .toList();
+    } catch (e) {
+      return Err(Unknown(e));
+    }
+    _pendingDeletions.addAll(toDelete);
+
+    final failed = <String>[];
+    for (final path in toDelete) {
+      try {
+        if (await media.delete(path) is Err<void>) failed.add(path);
+      } catch (_) {
+        failed.add(path);
+      } finally {
+        _pendingDeletions.remove(path);
+      }
+    }
+    if (failed.isEmpty) return const Ok(null);
+    return Err(Unknown(MediaCleanupIncomplete(List.unmodifiable(failed))));
   }
 
   /// Stream phát `read()` ngay khi nghe, rồi mỗi lần snapshot đổi.
@@ -102,6 +171,15 @@ final class InMemoryFamilyStore {
 }
 
 const _disposedMessage = 'InMemoryFamilyStore đã đóng';
+const _nestedWriteMessage =
+    'InMemoryFamilyStore: không ghi lồng trong callback';
+
+/// Mọi đường dẫn media mà [s] tham chiếu (`Person.photoPath` khác null,
+/// `Recording.filePath`).
+Iterable<String> _mediaPathsOf(FamilySnapshot s) => [
+  for (final p in s.persons) ?p.photoPath,
+  for (final r in s.recordings) r.filePath,
+];
 
 /// Mô tả vi phạm toàn vẹn đầu tiên của [s], hoặc `null` nếu hợp lệ.
 ///

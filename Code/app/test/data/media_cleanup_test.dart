@@ -208,4 +208,111 @@ void main() {
       expect(rec.values, equals([sample]));
     });
   });
+
+  // Vòng sửa 2 · finding Codex D1-07: lỗi khi chuẩn bị ứng viên (duyệt iterable) phải đi qua Result.
+  group('D1-07 ADR-006 helper deleteUnreferencedMedia trả lỗi qua Result', () {
+    const timeout = Timeout(Duration(seconds: 5));
+
+    Iterable<String> throwsBeforeFirst() sync* {
+      throw StateError('iterable hỏng trước phần tử đầu');
+    }
+
+    Iterable<String> throwsAfterOne(String first) sync* {
+      yield first;
+      throw StateError('iterable hỏng giữa chừng');
+    }
+
+    Matcher errUnknownStateError() => isA<Err<void>>().having(
+      (e) => e.failure,
+      'failure',
+      isA<Unknown>().having((u) => u.cause, 'cause', isA<StateError>()),
+    );
+
+    test('D1-07 iterable sync* ném StateError trước phần tử đầu → Future hoàn tất bằng Err(Unknown(StateError)), '
+        'không gọi delete', () async {
+      final f = _Fixture();
+
+      await expectLater(
+        deleteUnreferencedMedia(f.media, throwsBeforeFirst(), sample),
+        completion(errUnknownStateError()),
+        reason: 'không được ném ra ngoài Result',
+      );
+      expect(f.media.deleteCalls, isEmpty);
+    }, timeout: timeout);
+
+    test('D1-07 iterable sync* ném sau 1 phần tử → Err(Unknown(StateError)), không gọi delete, không failedPaths',
+        () async {
+      final f = _Fixture();
+      final file = await f.newFile('jpg');
+
+      await expectLater(
+        deleteUnreferencedMedia(f.media, throwsAfterOne(file), sample),
+        completion(errUnknownStateError()),
+      );
+      expect(f.media.deleteCalls, isEmpty, reason: 'lỗi chuẩn bị → storage chưa nhận lần xóa nào');
+      expect(await f.media.exists(file), isTrue);
+    }, timeout: timeout);
+
+    test('D1-07 delete ném → Err(MediaCleanupIncomplete[p])', () async {
+      final f = _Fixture();
+      final p = await f.newFile('jpg');
+      f.media.throwOn.add(p);
+
+      expect(await deleteUnreferencedMedia(f.media, [p], sample), _cleanupIncomplete([p]));
+      expect(f.media.deleteCalls, equals([p]));
+    }, timeout: timeout);
+
+    test('D1-07 delete trả Err → Err(MediaCleanupIncomplete[p])', () async {
+      final f = _Fixture();
+      final p = await f.newFile('jpg');
+      f.media.failOn.add(p);
+
+      expect(await deleteUnreferencedMedia(f.media, [p], sample), _cleanupIncomplete([p]));
+      expect(f.media.deleteCalls, equals([p]));
+    }, timeout: timeout);
+
+    test('D1-07 một path Ok, một path lỗi → path Ok đã xóa, failedPaths chỉ có path lỗi', () async {
+      final f = _Fixture();
+      final ok = await f.newFile('jpg');
+      final bad = await f.newFile('m4a');
+      f.media.failOn.add(bad);
+
+      expect(await deleteUnreferencedMedia(f.media, [ok, bad], sample), _cleanupIncomplete([bad]));
+      expect(await f.media.exists(ok), isFalse);
+      expect(await f.media.exists(bad), isTrue);
+    }, timeout: timeout);
+
+    test('D1-07 hai path lỗi theo hai cách (Err, ném) và một path Ok → failedPaths đúng hai path lỗi theo thứ tự',
+        () async {
+      final f = _Fixture();
+      final failing = await f.newFile('jpg');
+      final throwing = await f.newFile('jpg');
+      final ok = await f.newFile('m4a');
+      f.media.failOn.add(failing);
+      f.media.throwOn.add(throwing);
+
+      final result = await deleteUnreferencedMedia(f.media, [failing, throwing, ok], sample);
+
+      expect(result, _cleanupIncomplete([failing, throwing]));
+      expect(
+        ((result as Err<void>).failure as Unknown).cause,
+        equals(MediaCleanupIncomplete([failing, throwing])),
+      );
+      expect(await f.media.exists(ok), isFalse);
+      expect(f.media.deleteCalls, equals([failing, throwing, ok]));
+    }, timeout: timeout);
+
+    test('D1-07 sau lỗi chuẩn bị, thao tác kế tiếp không treo và chạy đúng', () async {
+      final f = _Fixture();
+      final p = await f.newFile('jpg');
+      okValue(await f.persons.save(sample.personById(phongId)!.copyWith(photoPath: p)));
+
+      await deleteUnreferencedMedia(f.media, throwsBeforeFirst(), sample).then<Object?>((r) => r, onError: (Object e) => e);
+      final next = await f.persons.delete(phongId);
+
+      expect(next, isA<Ok<void>>());
+      expect(await f.media.exists(p), isFalse);
+      expect(await deleteUnreferencedMedia(f.media, [p], f.family.snapshot()), isA<Ok<void>>());
+    }, timeout: timeout);
+  });
 }

@@ -73,9 +73,10 @@ final class InMemoryRecordingRepository implements RecordingRepository {
       );
       if (result is Err<void>) return result;
       // Bản ghi đã xóa; chỉ xóa tệp khi không còn ai tham chiếu.
-      return await deleteUnreferencedMedia(_media, [
+      // Không await giữa commit và đặt chỗ xóa.
+      return await _store.cleanUpUnreferencedMedia(_media, [
         existing.filePath,
-      ], _store.snapshot);
+      ]);
     } catch (e) {
       return Err(Unknown(e));
     }

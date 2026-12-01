@@ -96,10 +96,11 @@ final class InMemoryPersonRepository implements PersonRepository {
       if (result is Err<void>) return result;
 
       // Dữ liệu đã nhất quán; chỉ xóa tệp không còn ai tham chiếu.
-      return await deleteUnreferencedMedia(_media, [
+      // Không await giữa commit và đặt chỗ xóa.
+      return await _store.cleanUpUnreferencedMedia(_media, [
         ?person.photoPath,
         for (final r in removedRecordings) r.filePath,
-      ], _store.snapshot);
+      ]);
     } catch (e) {
       return Err(Unknown(e));
     }

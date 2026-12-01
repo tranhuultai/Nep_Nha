@@ -79,18 +79,28 @@ final class MediaCleanupIncomplete {
 /// (mọi `Person.photoPath`, `Recording.filePath`); mỗi path gọi xóa tối đa một lần.
 ///
 /// Thử xóa hết, không dừng ở lỗi đầu; `Err` hoặc ngoại lệ của [media] được gom
-/// thành `Err(Unknown(MediaCleanupIncomplete(...)))`.
+/// thành `Err(Unknown(MediaCleanupIncomplete(...)))`. Lỗi khi chuẩn bị (duyệt
+/// [candidates]…) → `Err(Unknown(cause))`, không xóa gì.
+///
+/// Helper mức thấp theo snapshot cố định, không phối hợp với ghi đồng thời —
+/// repository dùng `InMemoryFamilyStore.cleanUpUnreferencedMedia`.
 Future<Result<void>> deleteUnreferencedMedia(
   MediaStorage media,
   Iterable<String> candidates,
   FamilySnapshot after,
 ) async {
-  final inUse = <String>{
-    for (final p in after.persons) ?p.photoPath,
-    for (final r in after.recordings) r.filePath,
-  };
+  final Set<String> toDelete;
+  try {
+    final inUse = <String>{
+      for (final p in after.persons) ?p.photoPath,
+      for (final r in after.recordings) r.filePath,
+    };
+    toDelete = candidates.toSet().difference(inUse);
+  } catch (e) {
+    return Err(Unknown(e));
+  }
   final failed = <String>[];
-  for (final path in candidates.toSet().difference(inUse)) {
+  for (final path in toDelete) {
     try {
       if (await media.delete(path) is Err<void>) failed.add(path);
     } catch (_) {
