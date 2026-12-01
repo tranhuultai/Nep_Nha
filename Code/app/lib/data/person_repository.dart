@@ -24,7 +24,11 @@ abstract interface class PersonRepository {
   Future<Result<void>> save(Person p);
 
   /// Xóa người: con mất liên kết cha/mẹ, xóa hôn nhân, ngày mất, nguồn,
-  /// ghi âm liên quan và tệp media kèm theo. Id không có → `Ok`.
+  /// ghi âm liên quan và tệp media chỉ thuộc các bản ghi đó (tệp còn bản ghi
+  /// khác dùng thì giữ). Id không có → `Ok`; tệp đã mất vẫn `Ok`.
+  ///
+  /// `Err` sau khi bản ghi đã xóa = dọn media chưa xong
+  /// (`Unknown(MediaCleanupIncomplete)`); tệp lỗi thành mồ côi, không rollback.
   Future<Result<void>> delete(String id);
 
   /// Phát danh sách hôn nhân ngay khi nghe, rồi mỗi lần đổi.
@@ -91,13 +95,11 @@ final class InMemoryPersonRepository implements PersonRepository {
       );
       if (result is Err<void>) return result;
 
-      // Dữ liệu đã nhất quán; tệp media xóa sau, tệp đã mất không tính là lỗi.
-      final photo = person.photoPath;
-      if (photo != null) await _media.delete(photo);
-      for (final r in removedRecordings) {
-        await _media.delete(r.filePath);
-      }
-      return const Ok(null);
+      // Dữ liệu đã nhất quán; chỉ xóa tệp không còn ai tham chiếu.
+      return await deleteUnreferencedMedia(_media, [
+        ?person.photoPath,
+        for (final r in removedRecordings) r.filePath,
+      ], _store.snapshot);
     } catch (e) {
       return Err(Unknown(e));
     }

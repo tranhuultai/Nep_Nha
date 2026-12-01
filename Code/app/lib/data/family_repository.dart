@@ -4,6 +4,7 @@ import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import 'media_storage.dart';
 import 'reminder_repository.dart';
 
 part 'family_repository.g.dart';
@@ -21,6 +22,7 @@ final class InMemoryFamilyStore {
 
   FamilySnapshot _snapshot;
   List<StoredReminder> _reminders;
+  bool _disposed = false;
   final _snapshotChanges = StreamController<FamilySnapshot>.broadcast();
   final _reminderChanges = StreamController<List<StoredReminder>>.broadcast();
 
@@ -32,7 +34,9 @@ final class InMemoryFamilyStore {
 
   /// Áp [change] lên snapshot hiện tại; bản mới vi phạm toàn vẹn → `Err`,
   /// dữ liệu cũ giữ nguyên và không phát gì. [change] trả `null` = không đổi.
+  /// Sau [dispose] → `Err`, không gọi [change].
   Result<void> update(FamilySnapshot? Function(FamilySnapshot current) change) {
+    if (_disposed) return const Err(Unknown(_disposedMessage));
     try {
       final next = change(_snapshot);
       if (next == null) return const Ok(null);
@@ -47,9 +51,11 @@ final class InMemoryFamilyStore {
   }
 
   /// Thay danh sách nhắc; id trùng → `Err`, dữ liệu cũ giữ nguyên.
+  /// Sau [dispose] → `Err`, không gọi [change].
   Result<void> updateReminders(
     List<StoredReminder> Function(List<StoredReminder> current) change,
   ) {
+    if (_disposed) return const Err(Unknown(_disposedMessage));
     try {
       final next = change(_reminders);
       final ids = <String>{};
@@ -78,21 +84,30 @@ final class InMemoryFamilyStore {
     T Function(S) read,
   ) => Stream.multi((controller) {
         controller.add(read(current()));
-        final sub = changes.listen((v) => controller.add(read(v)));
+        final sub = changes.listen(
+          (v) => controller.add(read(v)),
+          onDone: controller.close,
+        );
         controller.onCancel = sub.cancel;
       });
 
-  /// Đóng các stream (gọi khi provider bị hủy).
+  /// Đóng các stream (gọi khi provider bị hủy); người nghe nhận done.
+  /// Sau đó mọi ghi trả `Err`, đọc vẫn trả dữ liệu cuối. Gọi lại là no-op.
   Future<void> dispose() async {
+    if (_disposed) return;
+    _disposed = true;
     await _snapshotChanges.close();
     await _reminderChanges.close();
   }
 }
 
+const _disposedMessage = 'InMemoryFamilyStore đã đóng';
+
 /// Mô tả vi phạm toàn vẹn đầu tiên của [s], hoặc `null` nếu hợp lệ.
 ///
-/// Kiểm id trùng trong từng bảng và mọi tham chiếu tới person/household
-/// (household của snapshot là household duy nhất).
+/// Kiểm id trùng trong từng bảng, mọi tham chiếu tới person/household
+/// (household của snapshot là household duy nhất) và đường dẫn media
+/// (`Person.photoPath` khác null, `Recording.filePath`) theo [isValidMediaPath].
 String? integrityProblem(FamilySnapshot s) {
   String? duplicate(String table, Iterable<String> ids) {
     final seen = <String>{};
@@ -122,6 +137,10 @@ String? integrityProblem(FamilySnapshot s) {
         missingPerson('person', 'fatherId', p.fatherId) ??
         missingPerson('person', 'motherId', p.motherId);
     if (e != null) return e;
+    final photo = p.photoPath;
+    if (photo != null && !isValidMediaPath(photo)) {
+      return 'person.photoPath không hợp lệ: $photo';
+    }
   }
   for (final m in s.marriages) {
     final e =
@@ -142,6 +161,9 @@ String? integrityProblem(FamilySnapshot s) {
         missingPerson('recording', 'tellerId', r.tellerId) ??
         missingPerson('recording', 'subjectId', r.subjectId);
     if (e != null) return e;
+    if (!isValidMediaPath(r.filePath)) {
+      return 'recording.filePath không hợp lệ: ${r.filePath}';
+    }
   }
   final householdId = s.household.id;
   if (s.familyRules.householdId != householdId) {

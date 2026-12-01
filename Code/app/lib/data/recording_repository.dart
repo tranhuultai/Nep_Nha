@@ -20,7 +20,11 @@ abstract interface class RecordingRepository {
   /// Thêm hoặc cập nhật tại chỗ; người kể/được kể không tồn tại → `Err`.
   Future<Result<void>> save(Recording r);
 
-  /// Xóa bản ghi và tệp ghi âm; tệp đã mất vẫn `Ok`.
+  /// Xóa bản ghi và tệp ghi âm (nếu không còn bản ghi khác dùng); tệp đã mất
+  /// vẫn `Ok`.
+  ///
+  /// `Err` sau khi bản ghi đã xóa = dọn media chưa xong
+  /// (`Unknown(MediaCleanupIncomplete)`); tệp lỗi thành mồ côi, không rollback.
   Future<Result<void>> delete(String id);
 }
 
@@ -68,9 +72,10 @@ final class InMemoryRecordingRepository implements RecordingRepository {
         ),
       );
       if (result is Err<void>) return result;
-      // Bản ghi đã xóa; tệp đã mất không tính là lỗi.
-      await _media.delete(existing.filePath);
-      return const Ok(null);
+      // Bản ghi đã xóa; chỉ xóa tệp khi không còn ai tham chiếu.
+      return await deleteUnreferencedMedia(_media, [
+        existing.filePath,
+      ], _store.snapshot);
     } catch (e) {
       return Err(Unknown(e));
     }

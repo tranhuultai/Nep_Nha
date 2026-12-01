@@ -46,6 +46,61 @@ bool isValidMediaPath(String path) {
   return true;
 }
 
+/// Nguyên nhân (`Unknown.cause`) khi bản ghi đã xóa nhưng dọn tệp media chưa xong.
+///
+/// [failedPaths] là các tệp xóa lỗi (không trùng); chúng thành tệp mồ côi,
+/// dữ liệu không còn tham chiếu tới.
+final class MediaCleanupIncomplete {
+  const MediaCleanupIncomplete(this.failedPaths);
+
+  /// Đường dẫn tương đối các tệp chưa xóa được.
+  final List<String> failedPaths;
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) return true;
+    if (other is! MediaCleanupIncomplete) return false;
+    if (other.failedPaths.length != failedPaths.length) return false;
+    for (var i = 0; i < failedPaths.length; i++) {
+      if (other.failedPaths[i] != failedPaths[i]) return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode => Object.hashAll(failedPaths);
+
+  @override
+  String toString() =>
+      'MediaCleanupIncomplete(chưa xóa được: ${failedPaths.join(', ')})';
+}
+
+/// Xóa các tệp trong [candidates] mà snapshot [after] không còn tham chiếu
+/// (mọi `Person.photoPath`, `Recording.filePath`); mỗi path gọi xóa tối đa một lần.
+///
+/// Thử xóa hết, không dừng ở lỗi đầu; `Err` hoặc ngoại lệ của [media] được gom
+/// thành `Err(Unknown(MediaCleanupIncomplete(...)))`.
+Future<Result<void>> deleteUnreferencedMedia(
+  MediaStorage media,
+  Iterable<String> candidates,
+  FamilySnapshot after,
+) async {
+  final inUse = <String>{
+    for (final p in after.persons) ?p.photoPath,
+    for (final r in after.recordings) r.filePath,
+  };
+  final failed = <String>[];
+  for (final path in candidates.toSet().difference(inUse)) {
+    try {
+      if (await media.delete(path) is Err<void>) failed.add(path);
+    } catch (_) {
+      failed.add(path);
+    }
+  }
+  if (failed.isEmpty) return const Ok(null);
+  return Err(Unknown(MediaCleanupIncomplete(List.unmodifiable(failed))));
+}
+
 /// Bản trong bộ nhớ cho checkpoint 1 và test; bản trên đĩa làm ở bước sau.
 final class InMemoryMediaStorage implements MediaStorage {
   static const _uuid = Uuid();
