@@ -40,8 +40,47 @@ import 'package:nepnha/domain/repositories/recording_repository.dart'
 import 'package:nepnha/domain/repositories/reminder_repository.dart'
     as domain_reminder;
 import 'package:nepnha/domain/services/media_path_rules.dart' as domain_rules;
+// M2: đường dẫn canonical của Data (RED ở baseline f830187: các file này chưa tồn tại).
+import 'package:nepnha/data/models/family_state.dart' as canon_state;
+import 'package:nepnha/data/repositories/list_ops.dart' as canon_list_ops;
+import 'package:nepnha/data/repositories/store_death_date_repository.dart'
+    as canon_store_death_date;
+import 'package:nepnha/data/repositories/store_family_repository.dart'
+    as canon_store_family;
+import 'package:nepnha/data/repositories/store_family_rules_repository.dart'
+    as canon_store_family_rules;
+import 'package:nepnha/data/repositories/store_person_repository.dart'
+    as canon_store_person;
+import 'package:nepnha/data/repositories/store_recording_repository.dart'
+    as canon_store_recording;
+import 'package:nepnha/data/repositories/store_reminder_repository.dart'
+    as canon_store_reminder;
+import 'package:nepnha/data/stores/family_integrity.dart' as canon_integrity;
+import 'package:nepnha/data/stores/family_store.dart' as canon_port;
+import 'package:nepnha/data/stores/in_memory_family_store.dart' as canon_store;
+import 'package:nepnha/data/stores/media_cleanup.dart' as canon_cleanup;
 import 'package:nepnha_core/nepnha_core.dart';
+import 'package:nepnha_core/testing/fakes.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
+
+/// FamilyRepository giả (cài interface Domain) để override provider từ đường dẫn cũ.
+final class _FakeFamilyRepository implements domain_family.FamilyRepository {
+  _FakeFamilyRepository(this._snapshot);
+
+  final FamilySnapshot _snapshot;
+
+  @override
+  FamilySnapshot snapshot() => _snapshot;
+
+  @override
+  Stream<FamilySnapshot> watch() => Stream.value(_snapshot);
+
+  @override
+  Future<FamilySnapshot> exportSnapshot() async => _snapshot;
+
+  @override
+  Future<Result<void>> replaceAll(FamilySnapshot s) async => const Ok(null);
+}
 
 /// MediaStorage giả cài đặt qua đường dẫn CŨ; `delete` luôn trả lỗi.
 final class _FailingDeleteMedia implements legacy_media.MediaStorage {
@@ -570,6 +609,285 @@ void main() {
       );
       expect(store.snapshot.personById(person.id), isNull,
           reason: 'bản ghi đã commit, không rollback');
+    });
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // M2 Data Extraction (RED ở baseline f830187: URI canonical của Data chưa tồn tại)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  group('M2 type identity: symbol dời ở M2 là CÙNG MỘT phần tử ở đường dẫn cũ và canonical', () {
+    test('M2 InMemoryFamilyStore: đường dẫn cũ == canonical (không hai lớp)', () {
+      expect(legacy_family.InMemoryFamilyStore, equals(canon_store.InMemoryFamilyStore));
+    });
+
+    test('M2 integrityProblem, upsertBy, deleteUnreferencedMedia: cùng một hàm ở đường dẫn cũ và canonical',
+        () {
+      expect(identical(legacy_family.integrityProblem, canon_integrity.integrityProblem), isTrue);
+      expect(identical(legacy_family.upsertBy, canon_list_ops.upsertBy), isTrue);
+      expect(
+        identical(legacy_media.deleteUnreferencedMedia, canon_cleanup.deleteUnreferencedMedia),
+        isTrue,
+      );
+    });
+
+    final aliases = <(String, Type, Type)>[
+      (
+        'InMemoryFamilyRepository',
+        legacy_family.InMemoryFamilyRepository,
+        canon_store_family.StoreFamilyRepository,
+      ),
+      (
+        'InMemoryPersonRepository',
+        legacy_person.InMemoryPersonRepository,
+        canon_store_person.StorePersonRepository,
+      ),
+      (
+        'InMemoryDeathDateRepository',
+        legacy_death_date.InMemoryDeathDateRepository,
+        canon_store_death_date.StoreDeathDateRepository,
+      ),
+      (
+        'InMemoryRecordingRepository',
+        legacy_recording.InMemoryRecordingRepository,
+        canon_store_recording.StoreRecordingRepository,
+      ),
+      (
+        'InMemoryFamilyRulesRepository',
+        legacy_family_rules.InMemoryFamilyRulesRepository,
+        canon_store_family_rules.StoreFamilyRulesRepository,
+      ),
+      (
+        'InMemoryReminderRepository',
+        legacy_reminder.InMemoryReminderRepository,
+        canon_store_reminder.StoreReminderRepository,
+      ),
+    ];
+
+    for (final (alias, legacy, canonical) in aliases) {
+      test('M2 $alias (typedef) == ${canonical.toString()} (một lớp duy nhất, alias không phải lớp thứ hai)', () {
+        expect(legacy, equals(canonical));
+        expect(legacy.toString(), canonical.toString());
+        expect(legacy.toString(), startsWith('Store'));
+      });
+    }
+
+    test('M2 đúng 10 symbol dời ở M2 (4 + 6 typedef) và đều là một phần tử với bản canonical', () {
+      expect(aliases, hasLength(6));
+      // InMemoryFamilyStore + integrityProblem + upsertBy + deleteUnreferencedMedia = 4; + 6 alias = 10.
+      expect(4 + aliases.length, 10);
+    });
+  });
+
+  group('M2 constructor và isA<> qua tên cũ vẫn đúng (typedef giữ type identity)', () {
+    late legacy_family.InMemoryFamilyStore store;
+    late legacy_media.InMemoryMediaStorage media;
+
+    setUp(() {
+      store = legacy_family.InMemoryFamilyStore(initial: sample);
+      media = legacy_media.InMemoryMediaStorage();
+      addTearDown(store.dispose);
+    });
+
+    test('M2 constructor gọi qua typedef cũ dựng đúng Store*Repository (runtimeType canonical)', () {
+      final family = legacy_family.InMemoryFamilyRepository(store);
+      final person = legacy_person.InMemoryPersonRepository(store, media);
+      final death = legacy_death_date.InMemoryDeathDateRepository(store);
+      final recording = legacy_recording.InMemoryRecordingRepository(store, media);
+      final rules = legacy_family_rules.InMemoryFamilyRulesRepository(store);
+      final reminder = legacy_reminder.InMemoryReminderRepository(store);
+
+      expect(family.runtimeType, canon_store_family.StoreFamilyRepository);
+      expect(person.runtimeType, canon_store_person.StorePersonRepository);
+      expect(death.runtimeType, canon_store_death_date.StoreDeathDateRepository);
+      expect(recording.runtimeType, canon_store_recording.StoreRecordingRepository);
+      expect(rules.runtimeType, canon_store_family_rules.StoreFamilyRulesRepository);
+      expect(reminder.runtimeType, canon_store_reminder.StoreReminderRepository);
+    });
+
+    test('M2 isA<InMemoryXRepository> đúng cho bản dựng bằng Store*Repository canonical và ngược lại', () {
+      final canonFamily = canon_store_family.StoreFamilyRepository(store);
+      final legacyFamily = legacy_family.InMemoryFamilyRepository(store);
+      final canonPerson = canon_store_person.StorePersonRepository(store, media);
+      final canonDeath = canon_store_death_date.StoreDeathDateRepository(store);
+      final canonRecording = canon_store_recording.StoreRecordingRepository(store, media);
+      final canonRules = canon_store_family_rules.StoreFamilyRulesRepository(store);
+      final canonReminder = canon_store_reminder.StoreReminderRepository(store);
+
+      expect(canonFamily, isA<legacy_family.InMemoryFamilyRepository>());
+      expect(legacyFamily, isA<canon_store_family.StoreFamilyRepository>());
+      expect(canonPerson, isA<legacy_person.InMemoryPersonRepository>());
+      expect(canonDeath, isA<legacy_death_date.InMemoryDeathDateRepository>());
+      expect(canonRecording, isA<legacy_recording.InMemoryRecordingRepository>());
+      expect(canonRules, isA<legacy_family_rules.InMemoryFamilyRulesRepository>());
+      expect(canonReminder, isA<legacy_reminder.InMemoryReminderRepository>());
+      expect(canonFamily, isA<domain_family.FamilyRepository>());
+      expect(canonPerson, isA<domain_person.PersonRepository>());
+    });
+
+    test('M2 InMemoryFamilyStore dựng qua canonical isA<đường cũ> và gán được cho FamilyStore; '
+        'có thêm commit mà không đổi API cũ', () async {
+      final canonical = canon_store.InMemoryFamilyStore(initial: sample);
+      addTearDown(canonical.dispose);
+      final canon_port.FamilyStore port = legacy_family.InMemoryFamilyStore(initial: sample);
+      addTearDown(port.dispose);
+
+      expect(canonical, isA<legacy_family.InMemoryFamilyStore>());
+      expect(port, isA<canon_store.InMemoryFamilyStore>());
+      expect(
+        await port.commit((c) => canon_state.FamilyState(c.snapshot, c.reminders)),
+        isA<Ok<void>>(),
+      );
+      // API cũ vẫn còn trên cùng kiểu.
+      expect(canonical.update((s) => null), isA<Ok<void>>());
+      expect(canonical.updateReminders((r) => r), isA<Ok<void>>());
+      expect(canonical.pendingMediaDeletions, isEmpty);
+    });
+
+    test('M2 annotation kiểu bằng tên cũ nhận đối tượng canonical (typedef dùng được làm kiểu)', () {
+      final legacy_family.InMemoryFamilyRepository viaAlias =
+          canon_store_family.StoreFamilyRepository(store);
+      final legacy_person.InMemoryPersonRepository personViaAlias =
+          canon_store_person.StorePersonRepository(store, media);
+
+      expect(viaAlias.snapshot(), sample);
+      expect(personViaAlias, isNotNull);
+    });
+  });
+
+  group('M2 provider từ đường dẫn cũ trả đúng kiểu, overrideWithValue hợp lệ', () {
+    test('M2 provider repository trả Store*Repository canonical và vẫn isA<InMemoryX> (tên cũ)', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final family = container.read(legacy_family.familyRepositoryProvider);
+      final person = container.read(legacy_person.personRepositoryProvider);
+      final death = container.read(legacy_death_date.deathDateRepositoryProvider);
+      final recording = container.read(legacy_recording.recordingRepositoryProvider);
+      final rules = container.read(legacy_family_rules.familyRulesRepositoryProvider);
+      final reminder = container.read(legacy_reminder.reminderRepositoryProvider);
+      final store = container.read(legacy_family.inMemoryFamilyStoreProvider);
+
+      expect(family, isA<canon_store_family.StoreFamilyRepository>());
+      expect(family, isA<legacy_family.InMemoryFamilyRepository>());
+      expect(person, isA<canon_store_person.StorePersonRepository>());
+      expect(person, isA<legacy_person.InMemoryPersonRepository>());
+      expect(death, isA<canon_store_death_date.StoreDeathDateRepository>());
+      expect(recording, isA<canon_store_recording.StoreRecordingRepository>());
+      expect(rules, isA<canon_store_family_rules.StoreFamilyRulesRepository>());
+      expect(reminder, isA<canon_store_reminder.StoreReminderRepository>());
+      expect(store, isA<canon_store.InMemoryFamilyStore>());
+      expect(store, isA<canon_port.FamilyStore>());
+      expect(store, isA<legacy_family.InMemoryFamilyStore>());
+    });
+
+    test('M2 overrideWithValue(inMemoryFamilyStoreProvider): các provider repository dùng store đã override',
+        () async {
+      final store = canon_store.InMemoryFamilyStore(initial: sample);
+      addTearDown(store.dispose);
+      final container = ProviderContainer(
+        overrides: [legacy_family.inMemoryFamilyStoreProvider.overrideWithValue(store)],
+      );
+      addTearDown(container.dispose);
+
+      final rules = container.read(legacy_family_rules.familyRulesRepositoryProvider);
+      final result = await rules.saveHousehold(sample.household.copyWith(name: 'Nhà override'));
+
+      expect(result, isA<Ok<void>>());
+      expect(identical(container.read(legacy_family.inMemoryFamilyStoreProvider), store), isTrue);
+      expect(store.snapshot.household.name, 'Nhà override');
+      expect(container.read(legacy_family.familyRepositoryProvider).snapshot().household.name, 'Nhà override');
+    });
+
+    test('M2 overrideWithValue(mediaStorageProvider): Person.delete dọn media qua bản đã override', () async {
+      final container = ProviderContainer(
+        overrides: [legacy_media.mediaStorageProvider.overrideWithValue(_FailingDeleteMedia())],
+      );
+      addTearDown(container.dispose);
+      final persons = container.read(legacy_person.personRepositoryProvider);
+      final person = sample.personById(phongId)!;
+      expect(
+        await persons.save(person.copyWith(photoPath: 'media/anh-override.jpg')),
+        isA<Ok<void>>(),
+      );
+
+      final result = await persons.delete(person.id);
+
+      final cause = ((result as Err<void>).failure as Unknown).cause;
+      expect(cause, isA<domain_cleanup.MediaCleanupIncomplete>());
+      expect((cause as domain_cleanup.MediaCleanupIncomplete).failedPaths, ['media/anh-override.jpg']);
+    });
+
+    test('M2 overrideWithValue(familyReaderProvider, FakeFamilyReader) hợp lệ (mẫu test của TV1); '
+        'familyRepositoryProvider không bị ảnh hưởng', () {
+      final fake = FakeFamilyReader(sample.copyWith(household: sample.household.copyWith(name: 'Giả')));
+      final container = ProviderContainer(
+        overrides: [legacy_family.familyReaderProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+
+      final FamilyReader reader = container.read(legacy_family.familyReaderProvider);
+
+      expect(identical(reader, fake), isTrue);
+      expect(reader.snapshot().household.name, 'Giả');
+      expect(container.read(legacy_family.familyRepositoryProvider).snapshot(), sample);
+    });
+
+    test('M2 overrideWithValue(familyRepositoryProvider): familyReaderProvider trả CHÍNH đối tượng đó', () {
+      final fake = _FakeFamilyRepository(sample);
+      final container = ProviderContainer(
+        overrides: [legacy_family.familyRepositoryProvider.overrideWithValue(fake)],
+      );
+      addTearDown(container.dispose);
+
+      expect(identical(container.read(legacy_family.familyReaderProvider), fake), isTrue);
+    });
+  });
+
+  group('M2 symbol dời ở M2 hoạt động y như CP1 qua đường dẫn cũ và canonical', () {
+    test('M2 integrityProblem: cùng kết quả qua hai đường dẫn (mẫu hợp lệ, id trùng, path media sai)', () {
+      final dup = sample.copyWith(persons: [...sample.persons, sample.persons.first]);
+      final badPhoto = sample.copyWith(
+        persons: [sample.persons.first.copyWith(photoPath: 'media/../x.jpg'), ...sample.persons.skip(1)],
+      );
+
+      for (final s in [sample, dup, badPhoto]) {
+        expect(legacy_family.integrityProblem(s), canon_integrity.integrityProblem(s));
+      }
+      expect(canon_integrity.integrityProblem(sample), isNull);
+      expect(canon_integrity.integrityProblem(dup), 'Trùng id trong person: ${sample.persons.first.id}');
+      expect(
+        canon_integrity.integrityProblem(badPhoto),
+        'person.photoPath không hợp lệ: media/../x.jpg',
+      );
+    });
+
+    test('M2 upsertBy canonical: thay tại chỗ / thêm cuối / không sửa danh sách gốc', () {
+      final source = ['a1', 'b2'];
+
+      expect(canon_list_ops.upsertBy(source, 'a9', (e) => e[0]), ['a9', 'b2']);
+      expect(canon_list_ops.upsertBy(source, 'c3', (e) => e[0]), ['a1', 'b2', 'c3']);
+      expect(source, ['a1', 'b2']);
+    });
+
+    test('M2 deleteUnreferencedMedia canonical (gọi qua đường cũ): giữ tệp còn dùng, xóa tệp mồ côi, '
+        'gom lỗi thành MediaCleanupIncomplete', () async {
+      final media = legacy_media.InMemoryMediaStorage();
+      final orphan = ((await media.saveBytes([1], extension: 'jpg')) as Ok<String>).value;
+      final inUsePath = sample.recordings.single.filePath;
+
+      final ok = await canon_cleanup.deleteUnreferencedMedia(media, [orphan, orphan, inUsePath], sample);
+      final failing = await legacy_media.deleteUnreferencedMedia(
+        _FailingDeleteMedia(),
+        ['media/loi1.jpg'],
+        sample,
+      );
+
+      expect(ok, isA<Ok<void>>());
+      expect(await media.exists(orphan), isFalse);
+      final cause = ((failing as Err<void>).failure as Unknown).cause;
+      expect(cause, isA<domain_cleanup.MediaCleanupIncomplete>());
+      expect((cause as domain_cleanup.MediaCleanupIncomplete).failedPaths, ['media/loi1.jpg']);
     });
   });
 }
