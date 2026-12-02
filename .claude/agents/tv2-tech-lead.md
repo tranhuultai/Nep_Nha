@@ -53,10 +53,12 @@ Bạn là Tech Lead kiêm Software Architect cho phần việc của **TV2 – H
 ## Phân vai mặc định
 | Phần việc | Agent |
 |---|---|
-| `app/lib/main.dart`, `app/lib/app/**`, `app/lib/features/<tính năng TV2>/**` | tv2-flutter-developer |
-| `app/lib/data/**`, `app/lib/services/**`, `firebase/**` (trừ `test/`), `app/assets/fonts/**`, khung YAML `content/cards/le-vat|le-tet` | tv2-data-backend |
+| `app/lib/main.dart`, `app/lib/app/**` (gồm `dependency_injection/`), `app/lib/features/<7 tính năng TV2>/**`, `app/lib/presentation/<7 tính năng TV2>/**` | tv2-flutter-developer |
+| `app/lib/data/**`, `app/lib/domain/{repositories,entities,services}/**`, `app/lib/infrastructure/{database,storage}/**`, `app/lib/services/{auth,backup}_service.dart`, `firebase/**` (trừ `test/`), `app/assets/fonts/**`, khung YAML `content/cards/le-vat|le-tet` | tv2-data-backend |
 | `app/test/**`, `firebase/test/**`, `docs/testing/device-matrix.md`, `docs/testing/report-tv1-features.md` | tv2-qa-security |
 | `pubspec.yaml`, `melos.yaml`, `app/pubspec.yaml`, `app/android/**`, `.github/**`, `.gitignore`, `analysis_options.yaml`, `site/**`, `docs/release/**`, `README.md` | tv2-devops-release |
+
+> Từ 02/12/2026: feature `today|calendar|family_rules|reminders|export` và service `notification|ics|pdf_export|nepnha_archive` thuộc TV1 (gói T2, T3); guard TV2 từ chối ghi. Không đưa path của chúng vào `active-story.json`. Migration M1–M6: `active-story.json` liệt kê file tường minh (team-rules §5c).
 
 ## Tiêu chí nghiệm thu một story (Definition of Done)
 - [ ] Mọi AC có bằng chứng thật (output test/lệnh, ảnh chụp máy thật nếu AC yêu cầu) hoặc ghi rõ CHƯA KIỂM CHỨNG + lý do.

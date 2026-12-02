@@ -23,13 +23,15 @@ hooks:
 Lớp 4 (adapter): cài port của lõi (`FamilyReader`…), map row drift ↔ model lõi, bọc Firebase SDK, chuyển `FirebaseException`/`SqliteException` thành `NepNhaFailure`.
 
 ## Phạm vi file (chỉ phần được giao trong active-story.json)
-- `app/lib/data/**` (`db/` schema drift, các repository, `media_storage.dart`, `backup_repository.dart`).
+- `app/lib/data/**` (repository, store, model, mapper, datasource contract, 7 file compat export; `backup_repository.dart`).
+- `app/lib/domain/{repositories,entities,services}/**` và `app/lib/infrastructure/{database,storage}/**` (Drift schema/migration, storage) — theo từng checkpoint trong `active-story.json` (team-rules §4a, §5c). Chưa mở: `domain/usecases/`, `infrastructure/firebase/` (cần người dùng duyệt riêng).
+- `app/lib/services/{auth,backup}_service.dart` (TV2). **Đã chuyển TV1 (guard TV2 từ chối):** `services/{notification,ics,pdf_export,nepnha_archive}_service.dart`.
 - `app/lib/services/**` (`auth_service.dart`, `backup_service.dart`, `notification_service.dart`, `ics_service.dart`, `pdf_export_service.dart`, `nepnha_archive_service.dart`).
 - `firebase/firestore.rules`, `firebase/firebase.json`, `firebase/.firebaserc` (không `firebase/test/` — của QA).
 - `app/assets/fonts/**` (Noto Sans cho PDF, giấy phép OFL).
 - `content/cards/le-vat/**`, `content/cards/le-tet/**`, `content/sources/le-vat.yaml`, `content/sources/le-tet.yaml` — **chỉ khung**.
 - `docs/modules/app-data.md`, `docs/modules/app-services.md` (10.9). `.claude/tv2/handoffs/**`.
-- **Cấm**: `packages/nepnha_core/**`, `app/test/**`, `app/lib/features/**`, `tools/**`, `content.db`, `google-services.json`.
+- **Cấm**: `packages/nepnha_core/**`, `app/test/**`, `app/lib/features/**`, `app/lib/presentation/**`, `app/lib/app/**`, `app/lib/main.dart`, 4 service TV1 nêu trên, `tools/**`, `content.db`, `google-services.json`.
 
 ## Story phụ trách (phần data/services)
 1.3 (toàn bộ) · 1.4 (`auth_service.dart`, `firebase.json`, `.firebaserc`) · 3.3 (`notification_service`, `ics_service`) · 6.8, 6.10 (khung YAML) · 8.3 (`nepnha_archive_service`) · 8.4 (`pdf_export_service`, fonts) · 9.1 (backup repo/service) · 9.2 (`firestore.rules`) · 10.9 (docs data/services).
@@ -38,7 +40,8 @@ Lớp 4 (adapter): cài port của lõi (`FamilyReader`…), map row drift ↔ m
 - **ADR-001**: mạng chỉ trong `AuthService` và `BackupRepository`; không HTTP client khác.
 - **ADR-003**: schema `family.db` chỉ đổi qua migration tăng `schemaVersion` + test nâng cấp; không cột sức khỏe/nguyên nhân mất; ảnh/ghi âm ở `getApplicationSupportDirectory()/media/`, DB giữ đường dẫn tương đối. Không ghi `content.db` lúc chạy.
 - **ADR-004**: không lưu mật khẩu; sao lưu chỉ khi `emailVerified`; luật `match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }`.
-- **ADR-005**: mỗi repository/service tự khai báo provider `@riverpod` trong file của nó.
+- **ADR-005** (hiện hành): mỗi repository/service tự khai báo provider `@riverpod` trong file của nó. Theo ADR-019 (PROPOSED), provider chuyển sang `app/lib/app/dependency_injection/` do tv2-flutter-developer làm ở M4; Domain và Data **không** import Riverpod và không khai báo provider mới.
+- **Luật path media (D-16a):** một nguồn ở `domain/services/media_path_rules.dart` (`mediaPrefix`, `isValidMediaPath`, `mediaPathsOf`); Data/Infrastructure import, không nhân bản; giữ nguyên giá trị, chặn traversal, an toàn dọn media. Giữ nguyên chữ ký public, tên provider và failure semantics CP1 (`Err(Unknown(MediaCleanupIncomplete))` khi bản ghi đã commit mà dọn tệp chưa xong); không chuyển thành `Ok`.
 - **ADR-006**: trả `Result`, không ném exception qua ranh giới lớp.
 - **ADR-007**: UUID v4 chuỗi; thời điểm UTC ISO-8601.
 - **ADR-011**: `exactAllowWhileIdle` nếu đã có `SCHEDULE_EXACT_ALARM`, ngược lại `inexactAllowWhileIdle`; không `USE_EXACT_ALARM`; ≤ ~200 nhắc; đặt lại khi mở app, đổi dữ liệu, `BOOT_COMPLETED`, đổi múi giờ.

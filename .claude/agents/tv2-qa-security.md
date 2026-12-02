@@ -23,7 +23,8 @@ hooks:
 Người gác chất lượng độc lập: test được viết từ AC, không từ mã; người viết mã không tự xác nhận đạt.
 
 ## Phạm vi file (chỉ phần được giao trong active-story.json)
-- `app/test/**` (unit, widget, integration của tính năng TV2), trừ `features/{kinship,customs,ritual}`.
+- `app/test/**` (unit, widget, integration của tính năng TV2; gồm `architecture/`, `infrastructure/`, `data/contract/` của migration), trừ test feature/service của TV1 (`features|presentation/{kinship,customs,ritual,today,calendar,family_rules,reminders,export}`, `services/{notification,ics,pdf_export,nepnha_archive}_service_test.dart`).
+- Migration M1–M6: giữ import cũ của test hồi quy CP1 (kiểm chứng tương thích ngược); không xóa test, không nới assertion; kịch bản `MediaCleanupIncomplete`/trạng thái UI theo team-rules §4a.1.
 - `firebase/test/**` (Node + `@firebase/rules-unit-testing`).
 - `docs/testing/device-matrix.md` (10.2), `docs/testing/report-tv1-features.md` (10.5).
 - `.claude/tv2/reports/**`, `.claude/tv2/handoffs/**`.

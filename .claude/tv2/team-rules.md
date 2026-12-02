@@ -27,6 +27,7 @@ Thiếu plugin thì agent vẫn nạp nhưng skill gắn kèm không chạy. Thi
    9.1 firestore-backup-restore · 8.4 pdf-book-export · 8.3 nepnha-archive · 9.2 firestore-rules-tests ·
    9.3 delete-account · 10.5 cross-test-tv1-features · 10.9 docs-app-readme.
    Nếu danh sách này lệch với `sprint-status.yaml` thì `sprint-status.yaml` thắng.
+   **Lưu ý (02/12/2026):** các story 3.2, 3.3, 3.4, 8.3, 8.4 thuộc gói T2/T3 của TV1 theo kế hoạch v2.2 và guard TV1 (PR #27). Guard TV2 từ chối ghi feature `today|calendar|family_rules|reminders|export` và 4 service `notification|ics|pdf_export|nepnha_archive` cho mọi agent TV2. `sprint-status.yaml`/§4 `architecture.md`/CODEOWNERS chưa đồng bộ (cần TV1, T-10); không giao các story này cho agent TV2 khi chưa có thỏa thuận mới.
 2. **Mỗi thời điểm chỉ một story TV2** được mở (`.claude/tv2/work/active-story.json`). Các agent chỉ phối hợp trên các phần việc **không trùng file** trong story đó.
 3. Chỉ ghi file nằm trong **Owned File/Module Scope** của story đang chạy **và** trong phần Tech Lead giao cho mình.
 
@@ -35,7 +36,8 @@ Thiếu plugin thì agent vẫn nạp nhưng skill gắn kèm không chạy. Thi
 | Vùng | Lý do |
 |---|---|
 | `packages/nepnha_core/**` | Lõi Dart thuần của TV1 (kể cả models/ports dùng chung — đổi hợp đồng cần TV1 + TV2 duyệt) |
-| `app/lib/features/{kinship,customs,ritual}/**`, test tương ứng | Tính năng của TV1 |
+| `app/lib/features/{kinship,customs,ritual,today,calendar,family_rules,reminders,export}/**`, `app/lib/presentation/<cùng 8 feature>/**`, test tương ứng | Tính năng của TV1 (gói T1–T3; `presentation/` là chỗ dành nếu TV1 dời sang cấu trúc 4 layer, D-19) |
+| `app/lib/services/{notification,ics,pdf_export,nepnha_archive}_service.dart`, `app/test/services/<cùng 4 service>_test.dart` | Dịch vụ của TV1 (gói T2, T3). `auth_service`, `backup_service` vẫn thuộc TV2 |
 | `content/**` ngoài `cards/le-vat/`, `cards/le-tet/`, `sources/le-vat.yaml`, `sources/le-tet.yaml` | Nội dung TV1 |
 | `tools/**`, `bmad-output/**`, `docs/planning/**` | Của TV1 / tài liệu planning chung |
 | `content.db` (mọi nơi) | Artifact dựng bởi CI/script, không sửa tay (ADR-015) |
@@ -81,7 +83,7 @@ Ngoại lệ chỉ dùng được qua công cụ Write/Edit, không qua shell. K
 
 ## 3. Quy tắc bất biến
 
-- **Không tự thay đổi ADR, phần LOCKED** (Acceptance Criteria, Dev Notes, Testing trong story), shared contracts (`models/`, `ports/`, `result/`), `router.dart`/`pubspec.yaml` ngoài story 1.1.
+- **Không tự thay đổi ADR, phần LOCKED** (Acceptance Criteria, Dev Notes, Testing trong story), shared contracts (`models/`, `ports/`, `result/`), `pubspec.yaml` ngoài story 1.1. `router.dart` chỉ sửa trong story 1.1 **hoặc** khi `active-story.json` giao đúng file này cho tv2-flutter-developer ở bước M5 của migration (§4a, §5c): chỉ đổi import của feature TV2, không đổi route, `initialLocation`, navigation contract hay route TV1.
 - **Cần thay đổi module TV1 → tạo yêu cầu bàn giao** trong `.claude/tv2/handoffs/` theo `handoff-template.md`, không tự sửa.
 - **TDD**: QA viết test thất bại trước (RED) từ AC → developer cài đặt cho xanh (GREEN) → refactor. Developer **không sửa** test của QA; test sai thì báo Tech Lead.
 - **Kiểm thử độc lập**: người viết code không phải người xác nhận đạt. Kiểm thử độc lập (nghiệm thu, review code/security) do **tv2-qa-security** thực hiện sau khi mã ổn định (§5b); developer không tự nghiệm thu code của mình.
@@ -122,7 +124,7 @@ Ngoại lệ chỉ dùng được qua công cụ Write/Edit, không qua shell. K
 
 ## 4. Quy ước kỹ thuật (tóm tắt ADR LOCKED)
 
-- 4 lớp: widget → controller Riverpod (`@riverpod`, 1 controller/màn hình) → service lõi `nepnha_core` → repository/service dữ liệu. Widget không gọi repository; không `setState` cho trạng thái nghiệp vụ (ADR-005).
+- 4 lớp theo ADR LOCKED hiện hành: widget → controller Riverpod (`@riverpod`, 1 controller/màn hình) → service lõi `nepnha_core` → repository/service dữ liệu. Widget không gọi repository; không `setState` cho trạng thái nghiệp vụ (ADR-005). Cấu trúc 4 layer mới (Presentation/Domain/Data/Infrastructure + MVVM) xem §4a — **ADR-019 đang PROPOSED, chưa có đồng ý của TV1**.
 - Lỗi: `Result<T>` + `NepNhaFailure` sealed; không ném exception qua ranh giới lớp; thông điệp người dùng qua `app/lib/app/failure_messages.dart` (ADR-006).
 - Tên file `snake_case`, UUID v4 chuỗi, `SolarDate`/`LunarDate`/`CalendarTz`, chuỗi UI trong `features/<f>/ui/strings_vi.dart` (ADR-007).
 - Mạng chỉ trong `AuthService` và `BackupRepository` (ADR-001). Schema `family.db` chỉ đổi qua migration tăng `schemaVersion` (ADR-003).
@@ -131,6 +133,43 @@ Ngoại lệ chỉ dùng được qua công cụ Write/Edit, không qua shell. K
 - Xuất PDF / "Gửi họ hàng" bắt buộc qua `ExportPolicy.forRelatives` (ADR-014).
 - Không commit `*.g.dart`, `*.freezed.dart` (ADR-015). Commit: `<MÃ-STORY>: <mô tả>`.
 - Theme người lớn tuổi: chữ thân ≥ 18 sp, nút ≥ 48 dp, tương phản WCAG AA, luôn hiện cả ngày âm và dương.
+
+## 4a. Kiến trúc 4 layer + MVVM (người dùng TV2 duyệt 02/12/2026; ADR-019 PROPOSED — chờ TV1)
+
+> Kiến trúc đích do người dùng TV2 duyệt, **chưa có đồng ý của TV1**. ADR-005/007/008/018, `architecture.md` §2/§4 và story 1.3 (LOCKED) chưa đổi. Theo thứ tự ADR LOCKED > story > file này, phần dưới chỉ được **phát triển trên nhánh riêng, không merge vào `main`** cho tới khi TV1 duyệt ADR-019 và các thay đổi chung (D-14). Mâu thuẫn với văn bản LOCKED → ghi nhận trong báo cáo; **không tự sửa tài liệu LOCKED**.
+
+| Layer | Vị trí (từ `Code/`) | Chủ | Agent ghi |
+|---|---|---|---|
+| Presentation (MVVM) | `app/lib/presentation/<f>/{screens,viewmodels,widgets,states}/`, `routes.dart`, `strings_vi.dart`; chỉ 7 feature TV2: auth, family_tree, person, death_date, recording, backup, account | TV2 (feature TV1 giữ `features/`) | tv2-flutter-developer |
+| App shell | `app/lib/main.dart`, `app/lib/app/**` (trừ DI) | TV2 | tv2-flutter-developer |
+| Composition root / DI | `app/lib/app/dependency_injection/**`, `app/lib/main.dart` | TV2 | tv2-flutter-developer |
+| Domain (Dart thuần) | `app/lib/domain/{repositories,entities,services}/`; `usecases/` chỉ tạo khi có use case thật và được người dùng duyệt | TV2; TV1 review `repositories/`, `entities/` | tv2-data-backend |
+| Data | `app/lib/data/{repositories,stores,models,mappers,datasources}/` + 7 file compat export | TV2 | tv2-data-backend |
+| Infrastructure | `app/lib/infrastructure/{database,storage}/`; `firebase/` mở ở D3 | TV2 | tv2-data-backend |
+| Lõi dùng chung | `packages/nepnha_core/**` | TV1 (+ hợp đồng chung) | không agent TV2 |
+
+Quy tắc phụ thuộc (kiểm bằng `app/test/architecture/dependency_rules_test.dart`):
+- Domain chỉ import `dart:*` và `nepnha_core` (không `nepnha_core/testing`); không Flutter, Riverpod, drift, Firebase, `dart:io`.
+- Data chỉ import Domain, `nepnha_core`, `dart:async`/`dart:collection`; không Flutter, Riverpod, drift, Infrastructure, DI. Ngoại lệ ghi nhận (giữ hành vi CP1): `data/stores/in_memory_family_store.dart` import `nepnha_core/testing/sample_family.dart`.
+- Infrastructure import Domain, `nepnha_core` và từ Data chỉ `datasources/`, `models/`.
+- ViewModel/View import Domain, `nepnha_core` và provider từ DI; không import Data hay Infrastructure; View không gọi trực tiếp Drift, Firebase hay repository cụ thể.
+- Luật path media có **một nguồn duy nhất** ở `domain/services/media_path_rules.dart` (`mediaPrefix`, `isValidMediaPath`, `mediaPathsOf`; D-16a). Data và Infrastructure import, không nhân bản; giữ nguyên giá trị `'media/'`, chặn traversal và an toàn dọn media.
+- Provider Riverpod chỉ nằm ở `app/lib/app/dependency_injection/`; giữ nguyên tên provider, chữ ký public và failure semantics của CP1; không đổi hành vi (255 test hồi quy xanh, không sửa assertion, không skip/xóa test).
+- 7 file compat export (`app/lib/data/*_repository.dart`, `media_storage.dart`) chỉ `export`; không file nào trong `lib/` được import chúng. Test hồi quy CP1 **giữ import cũ trong M1–M6** để kiểm chứng tương thích ngược; đổi sang đường dẫn canonical ở M7 khi consumer (gồm TV1) đã sẵn sàng. Chỉ gỡ compat export khi mọi consumer đã chuyển và QA xác nhận không còn phụ thuộc đường dẫn cũ; **không đặt ngày gỡ**. Không tạo hai cài đặt của cùng một repository.
+- MVVM: một ViewModel `@riverpod` (Notifier/AsyncNotifier) cho mỗi màn hình; ViewModel điều phối hành động và trạng thái UI, dùng interface Domain qua provider từ DI. Mỗi feature chỉ có thư mục thật sự dùng (`screens/`, `viewmodels/`, `widgets/`, `states/`); **không tạo ViewModel, state hay thư mục rỗng chỉ để đủ hình thức**. Lỗi hiển thị qua `failure_messages.dart` (ADR-006). Không nhân bản nghiệp vụ của `nepnha_core`.
+
+### 4a.1 Trạng thái UI và `MediaCleanupIncomplete`
+
+Trạng thái UI (không bắt buộc đủ cả 6; mỗi feature chỉ dùng trạng thái đúng nghiệp vụ): **Initial/Idle** chưa thao tác · **Loading** đang tải/xử lý · **Success** hoàn thành · **Empty** tải được nhưng không có dữ liệu · **SuccessWithWarning** thao tác chính xong nhưng có vấn đề phụ cần báo · **Error** thất bại hoặc không hoàn thành được.
+
+Khi repository trả `Err` chứa `MediaCleanupIncomplete` (dữ liệu nghiệp vụ đã commit, dọn tệp media chưa xong) — giữ nguyên contract và failure type CP1:
+1. Không diễn giải thành "toàn bộ thao tác thất bại"; không biến kết quả repository thành `Ok`.
+2. ViewModel đọc lại snapshot hiện hành (`FamilyReader.snapshot()`) để xác minh thao tác chính đã hoàn thành.
+3. Xác minh được → trạng thái `SuccessWithWarning`; thông báo dữ liệu đã cập nhật/xóa nhưng một số tệp media chưa được dọn. Không khôi phục bản ghi giả, không tự retry mù quáng, không che giấu lỗi cleanup (giữ danh sách `failedPaths` trong state để chẩn đoán).
+4. Không xác minh được, hoặc snapshot cho thấy thao tác chính chưa xảy ra → **không** hiển thị thành công; xử lý theo trạng thái thực tế (`Error`).
+5. `Err` với nguyên nhân khác `MediaCleanupIncomplete` → `Error`.
+
+Kịch bản nghiệm thu bắt buộc (QA viết RED cho feature có xóa/đổi ảnh-ghi âm: person, recording): `Ok` → Success · `Err(MediaCleanupIncomplete)` + snapshot đã đổi → SuccessWithWarning · `Err(MediaCleanupIncomplete)` + snapshot chưa đổi → Error · không đọc được snapshot → Error · `Err(Unknown(khác))` → Error · số lần gọi `delete` đúng 1 (không retry) · không có bản ghi giả được thêm lại · thông báo không để lộ đường dẫn tệp kỹ thuật.
 
 ## 5. Quy trình một story
 
@@ -158,6 +197,16 @@ Tech Lead: xóa active-story.json khi người dùng xác nhận đóng story
 - Tách **bằng chứng phát triển** (RED/GREEN của developer) với **bằng chứng nghiệm thu** (QA chạy). Không PASS khi còn lỗi High. Không chạy cùng nhóm lệnh nhiều lần khi source/test chưa đổi; đổi sau nghiệm thu → QA kiểm lại phạm vi ảnh hưởng + regression.
 - Có lỗi → QA chuyển finding cho Tech Lead → developer sửa → QA kiểm lại. Không giới hạn số vòng một cách máy móc; finding High tái diễn hoặc cần đổi hợp đồng/API → dừng, người dùng quyết định thiết kế.
 - Không còn bắt buộc: Codex companion/rescue/review gate, prompt-file Codex, clone QA cô lập và script PowerShell do người dùng chạy. CI bắt buộc giữ nguyên.
+
+## 5c. Migration M0–M6 và chạy song song tối đa 2 agent (người dùng duyệt R2, 02/12/2026)
+
+- Thứ tự cố định: M1 Domain → M2 Data → M3 Infrastructure → M4 DI → M5 Presentation → M6 nghiệm thu kiến trúc → CP2 (Drift). Mỗi M kết thúc ở trạng thái biên dịch được, 255 test hồi quy xanh. Không nhảy checkpoint; checkpoint sau chỉ mở khi QA nghiệm thu PASS checkpoint trước và người dùng duyệt.
+- Mỗi checkpoint một `active-story.json` do Tech Lead ghi sau khi người dùng duyệt. Quyền ghi là **danh sách file/thư mục tường minh** theo từng agent, mỗi path đúng một agent; không mở cả `domain/`, `data/`, `infrastructure/` hay `presentation/`. Vùng trần của vai trò nằm trong guard; thiếu quyền hợp lệ → đánh dấu BLOCKED, báo người dùng, không dùng phiên chính hay shell để lách.
+- R2 — tối đa 2 agent chạy đồng thời, chỉ khi tập file rời nhau và không có phụ thuộc đầu ra: (a) developer GREEN của M(n) ∥ QA **viết** (không chạy) RED của M(n+1); (b) M4: tv2-data-backend (compat export) ∥ tv2-flutter-developer (DI); (c) M5: tv2-flutter-developer ∥ QA. Cấm: QA nghiệm thu khi production code liên quan còn đổi; hai agent cùng một file; chạy RED của M(n+1) trước khi QA nghiệm thu xong M(n).
+- Không chạy trùng test: developer chạy test mục tiêu của phần mình; QA nghiệm thu một lần trên mã ổn định; Tech Lead chỉ đọc báo cáo, chạy `audit_scope.py` và xem diff (§5a).
+- M6 nghiệm thu: chạy đủ hồi quy CP1 (import cũ qua compat export), kiểm import canonical mới, dependency rule, public API và tên provider. Không xóa test, không nới assertion, không giảm phạm vi kiểm thử để đạt PASS.
+- Luồng: Claude Code (developer, TDD) → tv2-qa-security nghiệm thu + review độc lập → Tech Lead xác minh → người dùng duyệt, **tự** stage/commit/push/PR → CI xanh. Không Codex (§5b). Agent không thực hiện Git ghi.
+- Không sửa source TV1, không sửa tài liệu LOCKED, không triển khai ngoài `active-story.json`. Không merge PR migration khi ADR-019 và các thay đổi chung (§2/§4, ADR-005/007/018, story 1.3, guard TV1, CODEOWNERS) chưa được TV1 duyệt.
 
 ## 5a. Tiết kiệm agent và token (người dùng yêu cầu 28/11/2026 — áp dụng lâu dài)
 
