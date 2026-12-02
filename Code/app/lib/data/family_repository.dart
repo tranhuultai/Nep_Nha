@@ -1,11 +1,16 @@
 import 'dart:async';
 
+import 'package:nepnha/domain/entities/media_cleanup_incomplete.dart';
+import 'package:nepnha/domain/entities/stored_reminder.dart';
+import 'package:nepnha/domain/repositories/family_repository.dart';
+import 'package:nepnha/domain/repositories/media_storage.dart';
+import 'package:nepnha/domain/services/media_path_rules.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import 'media_storage.dart';
-import 'reminder_repository.dart';
+export 'package:nepnha/domain/repositories/family_repository.dart'
+    show FamilyRepository;
 
 part 'family_repository.g.dart';
 
@@ -58,7 +63,7 @@ final class InMemoryFamilyStore {
       final problem = integrityProblem(next);
       if (problem != null) return Err(Unknown(problem));
       if (_pendingDeletions.isNotEmpty) {
-        for (final path in _mediaPathsOf(next)) {
+        for (final path in mediaPathsOf(next)) {
           if (_pendingDeletions.contains(path)) {
             return Err(Unknown('Tệp media đang được xóa: $path'));
           }
@@ -128,7 +133,7 @@ final class InMemoryFamilyStore {
         wanted.add(c);
       }
       if (_disposed) return const Err(Unknown(_disposedMessage));
-      final inUse = _mediaPathsOf(_snapshot).toSet();
+      final inUse = mediaPathsOf(_snapshot).toSet();
       for (final path in wanted) {
         if (!inUse.contains(path) && !_pendingDeletions.contains(path)) {
           toDelete.add(path);
@@ -166,13 +171,13 @@ final class InMemoryFamilyStore {
     S Function() current,
     T Function(S) read,
   ) => Stream.multi((controller) {
-        controller.add(read(current()));
-        final sub = changes.listen(
-          (v) => controller.add(read(v)),
-          onDone: controller.close,
-        );
-        controller.onCancel = sub.cancel;
-      });
+    controller.add(read(current()));
+    final sub = changes.listen(
+      (v) => controller.add(read(v)),
+      onDone: controller.close,
+    );
+    controller.onCancel = sub.cancel;
+  });
 
   /// Đóng các stream (gọi khi provider bị hủy); người nghe nhận done.
   /// Sau đó mọi ghi trả `Err`, đọc vẫn trả dữ liệu cuối. Gọi lại là no-op.
@@ -187,13 +192,6 @@ final class InMemoryFamilyStore {
 const _disposedMessage = 'InMemoryFamilyStore đã đóng';
 const _nestedWriteMessage =
     'InMemoryFamilyStore: không ghi lồng trong callback';
-
-/// Mọi đường dẫn media mà [s] tham chiếu (`Person.photoPath` khác null,
-/// `Recording.filePath`).
-Iterable<String> _mediaPathsOf(FamilySnapshot s) => [
-  for (final p in s.persons) ?p.photoPath,
-  for (final r in s.recordings) r.filePath,
-];
 
 /// Mô tả vi phạm toàn vẹn đầu tiên của [s], hoặc `null` nếu hợp lệ.
 ///
@@ -276,23 +274,6 @@ List<T> upsertBy<T>(List<T> items, T item, Object Function(T) key) {
   final index = items.indexWhere((e) => key(e) == k);
   if (index < 0) return [...items, item];
   return [...items]..[index] = item;
-}
-
-/// Kho dữ liệu gia đình: cài port [FamilyReader] của lõi và thao tác toàn bộ.
-abstract interface class FamilyRepository implements FamilyReader {
-  /// Snapshot hiện tại.
-  @override
-  FamilySnapshot snapshot();
-
-  /// Phát snapshot hiện tại ngay khi nghe, rồi mỗi lần đổi.
-  @override
-  Stream<FamilySnapshot> watch();
-
-  /// Snapshot để sao lưu/xuất tệp.
-  Future<FamilySnapshot> exportSnapshot();
-
-  /// Thay toàn bộ dữ liệu; vi phạm toàn vẹn → `Err`, dữ liệu cũ giữ nguyên.
-  Future<Result<void>> replaceAll(FamilySnapshot s);
 }
 
 /// [FamilyRepository] trên [InMemoryFamilyStore].

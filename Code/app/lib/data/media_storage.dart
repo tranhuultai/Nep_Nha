@@ -1,79 +1,20 @@
+import 'package:nepnha/domain/entities/media_cleanup_incomplete.dart';
+import 'package:nepnha/domain/repositories/media_storage.dart';
+import 'package:nepnha/domain/services/media_path_rules.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:uuid/uuid.dart';
 
+export 'package:nepnha/domain/entities/media_cleanup_incomplete.dart'
+    show MediaCleanupIncomplete;
+export 'package:nepnha/domain/repositories/media_storage.dart'
+    show MediaStorage;
+export 'package:nepnha/domain/services/media_path_rules.dart'
+    show isValidMediaPath;
+
 part 'media_storage.g.dart';
 
-/// Kho tệp ảnh/ghi âm của gia đình (ADR-003).
-///
-/// Chỉ nhận và trả đường dẫn tương đối dạng `media/...`; đường dẫn chứa `..`,
-/// đường dẫn tuyệt đối, ký tự ổ đĩa hoặc `\` bị từ chối (chặn path traversal).
-abstract interface class MediaStorage {
-  /// Lưu [bytes] thành tệp mới, trả `media/<uuid>.<extension>`.
-  ///
-  /// [extension] không có dấu chấm, ví dụ `m4a`, `jpg`.
-  Future<Result<String>> saveBytes(
-    List<int> bytes, {
-    required String extension,
-  });
-
-  /// Chép tệp ở [sourcePath] vào kho, trả đường dẫn tương đối mới.
-  Future<Result<String>> importFile(String sourcePath);
-
-  /// Đường dẫn tuyệt đối của [relativePath] để mở/phát tệp.
-  Future<Result<String>> absolutePath(String relativePath);
-
-  /// Tệp có tồn tại không; đường dẫn không hợp lệ trả `false`.
-  Future<bool> exists(String relativePath);
-
-  /// Xóa tệp; không có tệp vẫn trả `Ok`.
-  Future<Result<void>> delete(String relativePath);
-}
-
-const _mediaPrefix = 'media/';
 final _extensionPattern = RegExp(r'^[A-Za-z0-9]{1,10}$');
-
-/// Đường dẫn tương đối hợp lệ: bắt đầu `media/`, không `..`, không `\`,
-/// không `:` (ổ đĩa), không đoạn rỗng.
-bool isValidMediaPath(String path) {
-  if (!path.startsWith(_mediaPrefix)) return false;
-  if (path.contains(r'\') || path.contains(':')) return false;
-  final segments = path.split('/');
-  if (segments.length < 2) return false;
-  for (final s in segments) {
-    if (s.isEmpty || s == '.' || s == '..') return false;
-  }
-  return true;
-}
-
-/// Nguyên nhân (`Unknown.cause`) khi bản ghi đã xóa nhưng dọn tệp media chưa xong.
-///
-/// [failedPaths] là các tệp xóa lỗi (không trùng); chúng thành tệp mồ côi,
-/// dữ liệu không còn tham chiếu tới.
-final class MediaCleanupIncomplete {
-  const MediaCleanupIncomplete(this.failedPaths);
-
-  /// Đường dẫn tương đối các tệp chưa xóa được.
-  final List<String> failedPaths;
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) return true;
-    if (other is! MediaCleanupIncomplete) return false;
-    if (other.failedPaths.length != failedPaths.length) return false;
-    for (var i = 0; i < failedPaths.length; i++) {
-      if (other.failedPaths[i] != failedPaths[i]) return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode => Object.hashAll(failedPaths);
-
-  @override
-  String toString() =>
-      'MediaCleanupIncomplete(chưa xóa được: ${failedPaths.join(', ')})';
-}
 
 /// Xóa các tệp trong [candidates] mà snapshot [after] không còn tham chiếu
 /// (mọi `Person.photoPath`, `Recording.filePath`); mỗi path gọi xóa tối đa một lần.
@@ -134,7 +75,7 @@ final class InMemoryMediaStorage implements MediaStorage {
       if (!_extensionPattern.hasMatch(extension)) {
         return Err(Unknown('Phần mở rộng không hợp lệ: $extension'));
       }
-      final path = '$_mediaPrefix${_uuid.v4()}.$extension';
+      final path = '$mediaPrefix${_uuid.v4()}.$extension';
       _files[path] = List.unmodifiable(bytes);
       return Ok(path);
     } catch (e) {
