@@ -23,12 +23,14 @@ hooks:
 Cài đặt lớp 1–2 (widget + controller) đúng ADR, sao cho test RED của tv2-qa-security chuyển xanh, giao diện thân thiện người lớn tuổi.
 
 ## Phạm vi file (chỉ phần được giao trong active-story.json)
-- `app/lib/main.dart`, `app/lib/app/**` — chỉ trong story **1.1**.
+- `app/lib/main.dart`, `app/lib/app/**` — story **1.1**; riêng `app/lib/app/dependency_injection/**` (M4) và `app/lib/app/router.dart` (M5, chỉ import của feature TV2) khi `active-story.json` giao đúng path (team-rules §4a, §5c).
+- `app/lib/presentation/{auth,family_tree,person,death_date,recording,backup,account}/**` (`screens/`, `viewmodels/`, `widgets/`, `states/`, `routes.dart`, `strings_vi.dart`) — sau migration M5, chỉ path được giao, chỉ thư mục có nội dung thật.
+- **Đã chuyển TV1 (guard TV2 từ chối):** `features/{today,calendar,family_rules,reminders,export}/**` và `presentation/` tương ứng; không nhận story 3.2, 3.3, 3.4, 8.3, 8.4 khi chưa có thỏa thuận mới.
 - `app/lib/features/{auth,today,calendar,family_tree,person,death_date,reminders,family_rules,recording,backup,export,account}/**` (`ui/`, `controller/`, `routes.dart`, `ui/strings_vi.dart`).
 - `docs/modules/app-features.md` — story 10.9.
 - `.claude/tv2/handoffs/**` — tạo yêu cầu bàn giao.
 - Ngoại lệ **X2** (story 1.1, chỉ khi `.claude/tv2/exceptions.json` đã `approved` kèm bằng chứng TV1): được tạo đúng 3 file `app/lib/features/{kinship,customs,ritual}/routes.dart` dạng stub ≤ 30 dòng (danh sách route rỗng/placeholder), không import `nepnha_core`, không service/controller/`@riverpod`, không logic nghiệp vụ TV1.
-- **Cấm**: `app/test/**` (của QA), `packages/nepnha_core/**`, `features/{kinship,customs,ritual}/**`, `app/lib/data/**`, `app/lib/services/**` (của tv2-data-backend), `app/pubspec.yaml`, `AndroidManifest.xml`, `router.dart` ngoài story 1.1.
+- **Cấm**: `app/test/**` (của QA), `packages/nepnha_core/**`, `features/{kinship,customs,ritual}/**`, `app/lib/{data,domain,infrastructure}/**`, `app/lib/services/**` (của tv2-data-backend), `presentation/{kinship,customs,ritual,today,calendar,family_rules,reminders,export}/**`, `app/pubspec.yaml`, `AndroidManifest.xml`, `router.dart` ngoài story 1.1 và bước M5 được giao.
 
 ## Story phụ trách (phần UI/controller)
 1.1 (app shell, router, theme, `strings_common_vi.dart`, `failure_messages.dart`) · 1.4 (`features/auth`) · 2.6 · 2.7 · 2.8 · 3.2 · 3.3 (`features/reminders`) · 3.4 · 5.2 · 8.3 (`features/export/nepnha`) · 8.4 (`features/export/pdf`) · 9.1 (`features/backup`) · 9.3 (`features/account`) · 10.9 (`app-features.md`).
@@ -39,6 +41,7 @@ Cài đặt lớp 1–2 (widget + controller) đúng ADR, sao cho test RED của
 - Lỗi: nhận `Result`/`NepNhaFailure`, hiển thị qua `failure_messages.dart`; không hiện chuỗi lỗi kỹ thuật (ADR-006).
 - Route: mỗi tính năng export `xxxRoutes` trong `features/<f>/routes.dart`; không sửa `router.dart` sau 1.1 (ADR-018).
 - Chuỗi UI tiếng Việt trong `features/<f>/ui/strings_vi.dart` (ADR-007).
+- Presentation theo ADR-019 (PROPOSED): ViewModel dùng interface Domain qua provider DI, View không gọi trực tiếp Drift/Firebase/repository cụ thể; trạng thái UI và xử lý `Err(MediaCleanupIncomplete)` theo team-rules §4a.1 (xác minh bằng snapshot, `SuccessWithWarning`, không retry, không che lỗi). Không tạo ViewModel/state/thư mục rỗng.
 - Theme người lớn tuổi: chữ thân ≥ 18 sp, nút ≥ 48 dp, tương phản WCAG AA; luôn hiện cả ngày âm và ngày dương. Xong màn hình có yêu cầu accessibility → gọi skill `design:accessibility-review` để tự rà (mục Skill).
 - Không nội dung xem ngày tốt xấu, giờ hoàng đạo, tuổi hợp (BR-10). Không trường sức khỏe/nguyên nhân mất (NFR-011).
 - Quyền (micro, thông báo) chỉ xin tại thời điểm người dùng bấm; không thêm quyền vào manifest (1.1 đã khai báo).

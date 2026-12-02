@@ -24,6 +24,9 @@ Bash/PowerShell:
     dart format/fix --apply không chỉ rõ đích trong phần giao; bash -c, sh -c, cmd /c, powershell, source, eval.
 PowerShell: chặn (agent TV2 dùng Bash).
 Agent/Task: chỉ tv2-tech-lead được gọi 4 agent tv2-* còn lại (hook matcher phải gồm Agent|Task).
+Kiến trúc 4 layer (ADR-019 PROPOSED, M0 02/12/2026): ROLE_ALLOW chỉ là TRẦN thô của vai trò; phạm vi thật của từng
+checkpoint M1–M6 là danh sách path tường minh trong active-story.json. Mọi feature (features/ và presentation/) và
+4 service của TV1 (gói T2, T3) bị cấm với mọi agent TV2; chỉ 7 feature TV2 được cấp trong ROLE_ALLOW.
 Giới hạn còn lại: chạy một file script (python x.py) tự ghi file thì không phân tích được;
 dùng audit_scope.py (git status) để phát hiện sau.
 """
@@ -38,7 +41,10 @@ AGENTS = {"tv2-tech-lead", "tv2-flutter-developer", "tv2-data-backend", "tv2-qa-
 
 GLOBAL_DENY = [
     (r"^packages/nepnha_core/", "packages/nepnha_core/ là vùng của TV1 (lõi, gồm shared contracts models/ports/result). Tạo yêu cầu bàn giao."),
-    (r"^app/(lib|test)/features/(kinship|customs|ritual)/", "features kinship/customs/ritual thuộc TV1."),
+    (r"^app/(lib|test)/(features|presentation)/(kinship|customs|ritual|today|calendar|family_rules|reminders|export)/",
+     "Feature của TV1 (kinship/customs/ritual và today/calendar/family_rules/reminders/export theo gói T2, T3 + guard TV1), cả features/ lẫn presentation/."),
+    (r"^app/(lib|test)/services/(notification|ics|pdf_export|nepnha_archive)_service(_test)?\.dart$",
+     "4 service của TV1 (gói T2, T3): notification, ics, pdf_export, nepnha_archive."),
     (r"^tools/", "tools/ thuộc TV1 (content pipeline)."),
     (r"(^|/)bmad-output/", "bmad-output/ là tài liệu planning chung; chỉ người dùng cập nhật."),
     (r"(^|/)docs?/planning/", "Tài liệu planning thuộc TV1."),
@@ -60,12 +66,15 @@ ROLE_ALLOW = {
     "tv2-flutter-developer": [
         r"^app/lib/main\.dart$",
         r"^app/lib/app/",
-        r"^app/lib/features/(auth|today|calendar|family_tree|person|death_date|reminders|family_rules|recording|backup|export|account)/",
+        r"^app/lib/features/(auth|family_tree|person|death_date|recording|backup|account)/",
+        r"^app/lib/presentation/(auth|family_tree|person|death_date|recording|backup|account)/",
         r"^docs/modules/app-features\.md$",
         HANDOFF,
     ],
     "tv2-data-backend": [
         r"^app/lib/data/",
+        r"^app/lib/domain/(repositories|entities|services)/",
+        r"^app/lib/infrastructure/(database|storage)/",
         r"^app/lib/services/",
         r"^firebase/(?!test/)",
         r"^app/assets/fonts/",
@@ -123,7 +132,7 @@ BASH_DENY = [
 ]
 INLINE_INTERP = r"\b(python3?|py|node|deno|ruby|perl|php|powershell(\.exe)?|pwsh|cmd(\.exe)?|bash|sh)\b[^|;&]*?\s(-c|-e|--eval|-Command|-EncodedCommand|/c)\b"
 INLINE_WRITE = r"(open\s*\(|\.write|write_text|write_bytes|writeFile|appendFile|createWriteStream|Set-Content|Add-Content|Out-File|New-Item|Copy-Item|Move-Item|Remove-Item|Rename-Item|shutil|os\.(remove|unlink|rename|replace|makedirs|mkdir|symlink|link)|unlink|rmtree|>\s*\S)"
-PROTECTED_TOKENS = r"(nepnha_core|features/(kinship|customs|ritual)|(^|[\s\"'=/])tools/|bmad-output|claude\.md|content\.db|\.claude/(agents|settings|tv2/(guard_scope|audit_scope|team-rules|exceptions|tests))|google-services|\.jks|key\.properties|\.env\b)"
+PROTECTED_TOKENS = r"(nepnha_core|(features|presentation)/(kinship|customs|ritual|today|calendar|family_rules|reminders|export)|(notification|ics|pdf_export|nepnha_archive)_service|(^|[\s\"'=/])tools/|bmad-output|claude\.md|content\.db|\.claude/(agents|settings|tv2/(guard_scope|audit_scope|team-rules|exceptions|tests))|google-services|\.jks|key\.properties|\.env\b)"
 SAFE_RUN = r"^(?:\w+=\S+\s+)*(python3?|py)(\.exe)?(?:\s+-3)?\s+(\"?\$CLAUDE_PROJECT_DIR/|\./)?\.claude/tv2/(tests/test_guard\.py|audit_scope\.py)\"?\s*$"
 READ_ONLY_CMDS = {"cat", "head", "tail", "less", "more", "grep", "rg", "ls", "find", "wc", "diff", "stat", "file",
                   "sha256sum", "md5sum", "echo", "printf", "pwd", "test", "[", "true", "type", "which", "where",
