@@ -1,0 +1,25 @@
+/// Chuỗi giao diện tiếng Việt của tính năng Xưng hô (ADR-007).
+abstract final class KinshipStrings {
+  static const title = 'Cách xưng hô';
+  static const loading = 'Đang tải gia phả…';
+  static const empty =
+      'Gia phả chưa có ai. Hãy thêm người vào gia phả trước khi xem cách xưng hô.';
+  static const fromLabel = 'Người gọi';
+  static const toLabel = 'Người được gọi';
+  static const pick = 'Chọn người';
+  static const swap = 'Đổi chiều';
+  static const regionLabel = 'Theo miền';
+  static const north = 'Miền Bắc';
+  static const south = 'Miền Nam';
+  static const pickBoth = 'Chọn đủ hai người để xem cách gọi.';
+  static const samePerson =
+      'Hai ô đang chọn cùng một người. Hãy chọn hai người khác nhau.';
+  static const unsupported =
+      'Ứng dụng chưa hỗ trợ cách xưng hô cho mối quan hệ này.';
+  static const note =
+      'Cách gọi chưa được đối chiếu với sách. Mỗi nhà, mỗi vùng có thể gọi khác; nên hỏi người lớn trong họ.';
+  static const unknownName = '(chưa rõ tên)';
+  static String calls(String a, String b, String term) => '$a gọi $b là: $term';
+  static String relation(String b, String a, String text) =>
+      '$b là $text của $a.';
+}
