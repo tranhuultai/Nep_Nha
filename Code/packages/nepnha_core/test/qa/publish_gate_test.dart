@@ -237,4 +237,174 @@ void main() {
       expect(report.rejected, isEmpty);
     });
   });
+
+  // Phản biện gói T1: TODO ở người soạn, người duyệt, nguồn; tự duyệt khác hoa thường, khoảng trắng.
+  group('PublishGate TODO ở người và nguồn, tự duyệt', () {
+    Card card({
+      String author = 'Người soạn',
+      String? reviewedBy = 'Người duyệt',
+      String title = 'Sách thử',
+    }) => Card(
+      id: 'c',
+      topic: 'thu-nghiem',
+      title: 'Thẻ thử',
+      answer: 'Nội dung thử.',
+      author: author,
+      reviewedBy: reviewedBy,
+      citations: [
+        Citation(
+          source: Source(
+            id: 's',
+            tier: SourceTier.a,
+            title: title,
+            publisher: 'NXB thử',
+          ),
+          locator: 'tr. 1',
+        ),
+      ],
+      sampleQuestions: const ['câu 1', 'câu 2', 'câu 3'],
+      revisions: const [],
+    );
+
+    test('đối chứng: thẻ sạch phát hành', () {
+      expect(PublishGate.isPublishable(card()), isTrue);
+    });
+
+    for (final (what, c) in [
+      ('author', card(author: 'TODO(người soạn)')),
+      ('reviewed_by', card(reviewedBy: 'TODO(người duyệt)')),
+      ('tên nguồn', card(title: 'TODO(người soạn): tên sách')),
+    ]) {
+      test('TODO ở $what: bị loại (unresolvedTodo)', () {
+        expect(PublishGate.rejections(c), [PublishRejection.unresolvedTodo]);
+      });
+    }
+
+    test('người duyệt trùng người soạn khi khác hoa thường, khoảng trắng', () {
+      expect(
+        PublishGate.rejections(
+          card(author: 'Trần Hữu Tài', reviewedBy: '  trần  hữu TÀI '),
+        ),
+        [PublishRejection.selfReviewed],
+      );
+    });
+  });
+
+  // PKG-K QA độc lập (6.1 AC#3, BR-08): người duyệt chỉ khoảng trắng, tự duyệt khác dấu, TODO ở nhà xuất bản.
+  // Tên người là nhân vật hư cấu của sample_family.
+  group('PKG-K cổng phát hành ca biên', () {
+    Card card({
+      String author = 'Đỗ Thị Lan',
+      String? reviewedBy = 'Võ Văn Tùng',
+      String publisher = 'NXB thử',
+    }) => Card(
+      id: 'c',
+      topic: 'thu-nghiem',
+      title: 'Thẻ thử',
+      answer: 'Nội dung thử.',
+      author: author,
+      reviewedBy: reviewedBy,
+      citations: [
+        Citation(
+          source: Source(
+            id: 's',
+            tier: SourceTier.b,
+            title: 'Sách thử',
+            publisher: publisher,
+          ),
+          locator: 'tr. 1',
+        ),
+      ],
+      sampleQuestions: const ['câu 1', 'câu 2', 'câu 3'],
+      revisions: const [],
+    );
+
+    test('AC#3 đối chứng: hai người khác nhau thì phát hành', () {
+      expect(PublishGate.rejections(card()), isEmpty);
+      expect(
+        PublishGate.rejections(card(reviewedBy: 'Đỗ Thị Lành')),
+        isEmpty,
+        reason: 'tên dài hơn là người khác',
+      );
+    });
+
+    for (final r in ['', '   ', '\t\n', '\u{A0}']) {
+      test(
+        'AC#3 người duyệt chỉ khoảng trắng ${r.codeUnits}: chỉ noReviewer',
+        () {
+          expect(PublishGate.rejections(card(reviewedBy: r)), [
+            PublishRejection.noReviewer,
+          ]);
+        },
+      );
+    }
+
+    test('AC#3 người soạn và người duyệt cùng rỗng: noReviewer, không selfReviewed', () {
+      expect(PublishGate.rejections(card(author: '  ', reviewedBy: '  ')), [
+        PublishRejection.noReviewer,
+      ]);
+    });
+
+    for (final r in [
+      'Do Thi Lan',
+      'ĐỖ THỊ LAN',
+      'đỗ thị lan',
+      'Đo\u{302}\u{303} Thi\u{323} Lan', // NFD
+    ]) {
+      test(
+        'AC#3 tự duyệt khác dấu, hoa thường, NFC/NFD: "$r" là selfReviewed',
+        () {
+          expect(PublishGate.rejections(card(reviewedBy: r)), [
+            PublishRejection.selfReviewed,
+          ]);
+          expect(PublishGate.samePerson(r, 'Đỗ Thị Lan'), isTrue);
+        },
+      );
+    }
+
+    test('AC#3 TODO ở nhà xuất bản của nguồn: unresolvedTodo', () {
+      expect(
+        PublishGate.rejections(card(publisher: 'TODO(người soạn): tên NXB')),
+        [PublishRejection.unresolvedTodo],
+      );
+    });
+
+    test('AC#3 TODO ở người soạn và người duyệt trùng nhau: đủ hai lý do', () {
+      expect(
+        PublishGate.rejections(
+          card(author: 'TODO(người soạn)', reviewedBy: 'TODO(người soạn)'),
+        ),
+        [PublishRejection.selfReviewed, PublishRejection.unresolvedTodo],
+      );
+    });
+  });
+
+  // PKG-K QA cuối (6.1 AC#3): cổng bắt TODO đứng thành từ, không chỉ dạng 'TODO('.
+  group('PKG-K TODO đứng thành từ', () {
+    Card withAnswer(String answer) => Card(
+      id: 'c',
+      topic: 'thu-nghiem',
+      title: 'Thẻ thử',
+      answer: answer,
+      author: 'Đỗ Thị Lan',
+      reviewedBy: 'Võ Văn Tùng',
+      citations: [Citation(source: _src('s', SourceTier.a), locator: 'tr. 1')],
+      sampleQuestions: const ['câu 1', 'câu 2', 'câu 3'],
+      revisions: const [],
+    );
+
+    for (final t in ['TODO: viết sau', 'TODO (người soạn)']) {
+      test('AC#3 "$t": bị loại (unresolvedTodo)', () {
+        expect(PublishGate.rejections(withAnswer(t)), [
+          PublishRejection.unresolvedTodo,
+        ]);
+      });
+    }
+
+    for (final t in ['TODOS', 'xTODO']) {
+      test('AC#3 đối chứng "$t" không phải TODO đứng riêng: phát hành', () {
+        expect(PublishGate.rejections(withAnswer(t)), isEmpty);
+      });
+    }
+  });
 }

@@ -27,6 +27,8 @@ import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 import 'package:test/test.dart';
 
+import 'support.dart' show kSchemaDir, writeTree;
+
 final _fixtures = p.join(Directory.current.path, 'test', 'fixtures');
 const _published = {'ok-a', 'ok-mixed-cb', 'ranh-gioi-thu'};
 const _rejected = {'only-c', 'self-review', 'no-reviewer'};
@@ -297,5 +299,55 @@ void main() {
         }
       },
     );
+  });
+
+  // PKG-K QA độc lập: mẫu văn khấn dùng PublishGate.samePerson (khác dấu, hoa thường, NFD).
+  // Dữ liệu giả, tên là nhân vật hư cấu của sample_family, không phải nội dung phong tục.
+  group('PKG-K AC#3 mẫu văn khấn tự duyệt so sau chuẩn hóa', () {
+    String ritual(String id, String reviewedBy) =>
+        '''
+id: $id
+title: Mẫu thử $id
+occasion: thu-nghiem
+body: "Nội dung thử, gọi {{danh_xung}}."
+author: Đỗ Thị Lan
+reviewed_by: "$reviewedBy"
+sources:
+  - tier: B
+    title: Sách thử bậc B
+    publisher: NXB thử
+    year: 2019
+    locator: tr. 7
+''';
+
+    BuildReport run(Map<String, String> rituals) {
+      final dir = writeTree(_tmp, {
+        for (final e in rituals.entries)
+          'content/rituals/${e.key}.yaml': ritual(e.key, e.value),
+      });
+      final r = buildContentDb(
+        contentDir: p.join(dir, 'content'),
+        outPath: p.join(dir, 'out', 'content.db'),
+        schemaDir: kSchemaDir,
+      );
+      expect(r, isA<Ok<BuildReport>>());
+      return (r as Ok<BuildReport>).value;
+    }
+
+    test('AC#3 người duyệt chỉ khác dấu, hoa thường, NFD với người soạn: không nạp', () {
+      final report = run({
+        'khong-dau': 'Do Thi Lan',
+        'hoa': '  ĐỖ  THỊ LAN ',
+        'nfd': 'Đo\u{302}\u{303} Thi\u{323} Lan',
+      });
+      expect(report.ritualsLoaded, 0);
+      expect(report.ritualsSkipped, 3);
+    });
+
+    test('AC#3 đối chứng: người duyệt khác người soạn thì nạp', () {
+      final report = run({'khac': 'Võ Văn Tùng'});
+      expect(report.ritualsLoaded, 1);
+      expect(report.ritualsSkipped, 0);
+    });
   });
 }

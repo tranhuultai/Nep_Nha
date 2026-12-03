@@ -137,27 +137,40 @@ final class KinshipService {
 
     // US, USP: anh chị em của cha (bên nội) hoặc của mẹ (bên ngoại), kèm vợ/chồng.
     final paternal = route.first.$1 == KinshipStep.father;
-    final older = route[1].$1 == KinshipStep.olderSibling;
+    // Thiếu thứ sinh hay giới tính thì nêu đủ khả năng ("bác/chú"), không đoán.
+    final older = switch (route[1].$1) {
+      KinshipStep.olderSibling => true,
+      KinshipStep.youngerSibling => false,
+      _ => null,
+    };
+    String byOrder(String o, String y) => switch (older) {
+      true => o,
+      false => y,
+      null => '$o/$y',
+    };
     final thu = _thuOf(_snapshot.personById(route[1].$2)!);
     String name(String base) =>
         north ? northName(base, thu) : southName(base, thu);
     if (shape == 'US') {
       return (
-        name(switch (to.gender) {
-          Gender.male when !paternal => 'cậu',
-          Gender.male => older ? 'bác' : 'chú',
-          Gender.female => paternal ? 'cô' : 'dì',
-          Gender.unknown => 'bác',
-        }),
+        name(
+          _by(
+            to.gender,
+            paternal ? byOrder('bác', 'chú') : 'cậu',
+            paternal ? 'cô' : 'dì',
+          ),
+        ),
         'cháu',
       );
     }
     // USP: vợ của chú = thím, vợ của cậu = mợ; chồng của cô/dì = chú (Bắc) / dượng (Nam).
     return (
       name(
-        to.gender == Gender.female
-            ? (paternal ? (older ? 'bác' : 'thím') : 'mợ')
-            : (north ? northHusbandOfAunt : southHusbandOfAunt),
+        _by(
+          to.gender,
+          north ? northHusbandOfAunt : southHusbandOfAunt,
+          paternal ? byOrder('bác', 'thím') : 'mợ',
+        ),
       ),
       'cháu',
     );

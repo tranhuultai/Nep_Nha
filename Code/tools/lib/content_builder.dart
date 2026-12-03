@@ -495,7 +495,10 @@ List<_Ritual> _loadRituals(String contentDir, _Ctx ctx, List<String> skipped) {
       (c) => c.source.tier == SourceTier.a || c.source.tier == SourceTier.b,
     )) {
       skipped.add('mẫu ${m['id']}: thiếu nguồn bậc A/B');
-    } else if (m['reviewed_by'] == m['author']) {
+    } else if (PublishGate.samePerson(
+      '${m['reviewed_by']}',
+      '${m['author']}',
+    )) {
       skipped.add('mẫu ${m['id']}: người duyệt trùng người soạn');
     } else {
       out.add((m: m, citations: citations));

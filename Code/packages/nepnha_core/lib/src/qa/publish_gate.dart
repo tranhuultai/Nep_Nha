@@ -1,4 +1,5 @@
 import '../models/content.dart';
+import 'text_normalizer.dart';
 
 /// Lý do thẻ không được phát hành (BR-08).
 enum PublishRejection {
@@ -26,6 +27,9 @@ final class PublishReport {
 abstract final class PublishGate {
   static bool isPublishable(Card card) => rejections(card).isEmpty;
 
+  // Giống cách bắt TODO của mẫu văn khấn (tools/lib/content_builder.dart).
+  static final _todo = RegExp(r'\bTODO\b');
+
   /// Rỗng khi thẻ đạt cổng.
   static List<PublishRejection> rejections(Card card) {
     final reviewer = card.reviewedBy;
@@ -34,7 +38,13 @@ abstract final class PublishGate {
       card.answer,
       ...card.sampleQuestions,
       ?card.regionalNotes,
-      for (final c in card.citations) c.locator,
+      card.author,
+      ?reviewer,
+      for (final c in card.citations) ...[
+        c.locator,
+        c.source.title,
+        c.source.publisher,
+      ],
     ];
     return [
       if (!card.citations.any(
@@ -43,12 +53,15 @@ abstract final class PublishGate {
         PublishRejection.noQualifiedSource,
       if (reviewer == null || reviewer.trim().isEmpty)
         PublishRejection.noReviewer
-      else if (reviewer == card.author)
+      else if (samePerson(reviewer, card.author))
         PublishRejection.selfReviewed,
-      if (texts.any((t) => t.contains('TODO(')))
-        PublishRejection.unresolvedTodo,
+      if (texts.any(_todo.hasMatch)) PublishRejection.unresolvedTodo,
     ];
   }
+
+  /// Cùng một người dù khác hoa thường, dấu, khoảng trắng hay NFC/NFD.
+  static bool samePerson(String a, String b) =>
+      TextNormalizer.plain(a) == TextNormalizer.plain(b);
 
   /// Tách thẻ đạt và thẻ bị loại, giữ thứ tự đầu vào.
   static PublishReport partition(Iterable<Card> cards) {
