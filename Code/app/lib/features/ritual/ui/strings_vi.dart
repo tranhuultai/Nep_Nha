@@ -14,7 +14,8 @@ abstract final class RitualStrings {
   static const noDeceased = 'Gia phả chưa có người đã khuất.';
   static const blank = '……';
   static const fieldsHeading = 'Sửa các ô (ô tô màu do ứng dụng tự điền)';
-  static const fillMissing = 'Chưa có, xin điền tay';
+  static const fillMissing =
+      'Chưa có, xin điền tay · cần người am hiểu xác nhận';
   static const autoFilled = 'Ứng dụng tự điền, sửa được';
   static const sourceHeading = 'Nguồn của mẫu';
   static const copy = 'Sao chép';

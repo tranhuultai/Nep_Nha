@@ -2,9 +2,11 @@
 // "chưa hỗ trợ"; AC3 TC11 trên giao diện; AC4 lối vào /kinship?from=&to=.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/theme.dart';
 import 'package:nepnha/data/family_repository.dart';
+import 'package:nepnha/features/kinship/routes.dart';
 import 'package:nepnha/features/kinship/ui/kinship_screen.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/fakes.dart';
@@ -102,9 +104,57 @@ String _text(WidgetTester tester, String key) => tester
 Future<void> _choose(WidgetTester tester, String picker, String id) async {
   await tester.tap(find.byKey(Key(picker)));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key('kinship-person-$id')).last);
+  await tester.tap(_personText(id));
   await tester.pumpAndSettle();
 }
+
+// Bấm vào chữ tên trong menu: tâm của DropdownMenuItem rơi vào khoảng trống bên
+// phải chữ (Align không nhận hit) nên tap() cảnh báo trượt dù InkWell vẫn nhận.
+Finder _personText(String id) => find.descendant(
+  of: find.byKey(Key('kinship-person-$id')).last,
+  matching: find.byType(Text),
+);
+
+/// Dựng màn qua GoRouter thật với [kinshipRoutes], vào '/' rồi go([location]).
+Future<void> _pumpRoute(
+  WidgetTester tester,
+  FamilySnapshot snap,
+  String location,
+) async {
+  tester.view.physicalSize = const Size(480, 2000);
+  tester.view.devicePixelRatio = 1.0;
+  addTearDown(tester.view.reset);
+  final router = GoRouter(
+    routes: [
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const Scaffold(body: Text('home', key: Key('home'))),
+      ),
+      ...kinshipRoutes,
+    ],
+  );
+  addTearDown(router.dispose);
+  await tester.pumpWidget(
+    ProviderScope(
+      overrides: [
+        familyReaderProvider.overrideWithValue(FakeFamilyReader(snap)),
+      ],
+      child: MaterialApp.router(
+        theme: buildNepNhaTheme(),
+        locale: const Locale('vi'),
+        supportedLocales: const [Locale('vi')],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        routerConfig: router,
+      ),
+    ),
+  );
+  await tester.pumpAndSettle();
+  router.go(location);
+  await tester.pumpAndSettle();
+}
+
+String? _picked(WidgetTester tester, String picker) =>
+    tester.widget<DropdownButton<String>>(find.byKey(Key(picker))).value;
 
 void main() {
   group('AC#3 TC11 trên giao diện', () {
@@ -223,6 +273,53 @@ void main() {
       expect(find.byKey(const Key('kinship-pick-both')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
+
+    testWidgets(
+      'AC#4 qua GoRouter: go("/kinship?from=c&to=w") chọn sẵn đúng hai người, đúng chiều',
+      (tester) async {
+        await _pumpRoute(tester, _tc11(), '/kinship?from=c&to=w');
+        expect(find.byKey(const Key('home')), findsNothing);
+        expect(_picked(tester, 'kinship-from'), 'c');
+        expect(_picked(tester, 'kinship-to'), 'w');
+        expect(
+          _text(tester, 'kinship-from-calls-to'),
+          startsWith('Cháu Thử gọi Mợ Thử'),
+        );
+      },
+    );
+
+    testWidgets(
+      'AC#4 qua GoRouter: đảo thứ tự query (to trước from) vẫn đúng người',
+      (tester) async {
+        await _pumpRoute(tester, _tc11(), '/kinship?to=c&from=w');
+        expect(_picked(tester, 'kinship-from'), 'w');
+        expect(_picked(tester, 'kinship-to'), 'c');
+      },
+    );
+
+    testWidgets('AC#4 qua GoRouter: id gia phả thật (UUID) trong query', (
+      tester,
+    ) async {
+      await _pumpRoute(
+        tester,
+        sampleFamily(),
+        '/kinship?from=$anId&to=$khangId',
+      );
+      expect(_picked(tester, 'kinship-from'), anId);
+      expect(_picked(tester, 'kinship-to'), khangId);
+      expect(_text(tester, 'kinship-from-calls-to'), contains('ông'));
+    });
+
+    testWidgets(
+      'AC#4 qua GoRouter: không có query thì chưa chọn ai, không lỗi',
+      (tester) async {
+        await _pumpRoute(tester, _tc11(), '/kinship');
+        expect(_picked(tester, 'kinship-from'), isNull);
+        expect(_picked(tester, 'kinship-to'), isNull);
+        expect(find.byKey(const Key('kinship-pick-both')), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
   });
 
   group('biên', () {
