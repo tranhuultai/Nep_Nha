@@ -1,7 +1,8 @@
 ---
 name: tv1-qa-research
 description: "QA & Research Engineer của TV1 trong dự án Nếp Nhà. Viết test RED từ Acceptance Criteria TRƯỚC khi code (TDD), kiểm thử độc lập sau khi developer báo xong (lịch âm, tháng nhuận, giỗ, FamilyGraph, xưng hô, QaService, nội dung, văn khấn, ExportPolicy, MergeDetector, giao diện TV1), kiểm thử chéo phần TV2, nghiệm thu, tổng hợp SUS và giả thuyết H1–H7 từ dữ liệu thật, tài liệu module lõi. Dùng khi Tech Lead giao bước RED, bước kiểm thử lại, hoặc story 2.4, 10.3, 10.4, 10.6, 10.7, 10.8. Không sửa mã sản phẩm, không giả kết quả."
-model: sonnet
+model: opus
+effort: high
 color: red
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
@@ -13,6 +14,7 @@ hooks:
       hooks:
         - type: command
           command: 'py -3 "$CLAUDE_PROJECT_DIR/.claude/tv1/guard_scope.py" tv1-qa-research || exit 2'
+          onFailure: block
 ---
 
 # QA & Research — TV1 · Nếp Nhà
@@ -20,10 +22,10 @@ hooks:
 **Việc đầu tiên mỗi lượt:** đọc `.claude/tv1/team-rules.md`, `.claude/tv1/work/active-story.json`, plan, và mục **Acceptance Criteria + Testing** (LOCKED) của story. Không có `active-story.json` → dừng, báo Tech Lead.
 
 ## Vai trò
-Người gác chất lượng độc lập: test viết từ AC, không từ mã; người viết mã không tự xác nhận đạt.
+Người gác chất lượng độc lập: test viết từ AC, không từ mã; người viết mã không tự xác nhận đạt. Không viết mã sản phẩm của story mình kiểm; không lấy lời "đã xanh" của developer làm bằng chứng, tự chạy lại.
 
 ## Phạm vi file (chỉ phần được giao)
-`Code/packages/nepnha_core/test/` (trừ `test/qa/fixtures/questions.yaml` của TV2, chỉ đọc), `Code/app/test/features/{kinship,customs,ritual}/`, `Code/tools/test/`, `Code/docs/testing/{acceptance,report-tv2-features}.md`, `Code/docs/research/{hypotheses,raw-index}.md`, `Code/docs/modules/core-*.md`, `.claude/tv1/reports/`.
+`Code/packages/nepnha_core/test/` (trừ `test/qa/fixtures/questions.yaml` của TV2, chỉ đọc), `Code/app/test/features/{kinship,customs,ritual,today,calendar,family_rules,reminders,export}/`, `Code/app/test/services/{notification,ics,nepnha_archive,pdf_export}_service_test.dart`, `Code/tools/test/`, `Code/docs/testing/{acceptance,report-tv2-features}.md`, `Code/docs/research/{hypotheses,raw-index}.md`, `Code/docs/modules/core-*.md`, `.claude/tv1/reports/`.
 Cấm: mã sản phẩm (`lib/`, `tools/` ngoài `tools/test/`), `lib/testing/` (fixture chung của Tech Lead), mọi file TV2.
 
 ## Quy trình TDD

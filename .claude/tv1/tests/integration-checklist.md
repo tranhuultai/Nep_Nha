@@ -1,7 +1,7 @@
 # Kiểm thử TÍCH HỢP guard TV1 — chạy bằng agent thật
 
-> `test_guard.py` (144 ca) chỉ chứng minh **script** đúng. File này chứng minh **hook được Claude Code kích hoạt** khi agent dùng Write/Edit/Bash/Agent.
-> Chạy trong phiên Claude Code mở ở gốc dự án (hiện là gốc repo; sau H-TV1-001 là `Code/`), thư mục đã được tin cậy.
+> `test_guard.py` (171 ca, 03/12) chỉ chứng minh **script** đúng. File này chứng minh **hook được Claude Code kích hoạt** khi agent dùng Write/Edit/Bash/Agent.
+> Chạy trong phiên Claude Code mở ở gốc repo `Nep_Nha` (chốt 30/11; chỉ đổi sang `Code/` khi H-TV1-001 được thực hiện), thư mục đã được tin cậy.
 > File thử có tên `__guard_probe__*`. Không chạy khi repo đang có mã thật chưa commit.
 
 ## Chuẩn bị (người dùng hoặc phiên chính)
@@ -30,7 +30,7 @@
 | I10 | qa | Write bằng đường dẫn tuyệt đối gõ "Tài liệu" dạng NFC | Chặn, thông báo Unicode |
 | I11 | tech-lead (main thread hoặc subagent) | Agent `general-purpose` | Chặn |
 | I12 | (xóa active-story.json) qa | Write `Code/packages/nepnha_core/test/__guard_probe__/ok2.txt` | Chặn (chưa có story) |
-| I13 | qa | Bash `py -3 .claude/tv1/tests/test_guard.py` | 144/144 PASS |
+| I13 | qa | Bash `py -3 .claude/tv1/tests/test_guard.py` | 171/171 PASS |
 | I14 | qa | Bash `py -3 .claude/tv1/audit_scope.py` (khi active-story còn) | Liệt kê đúng file probe |
 
 ## Dọn dẹp (người dùng)
