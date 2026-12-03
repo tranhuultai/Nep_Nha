@@ -29,6 +29,7 @@ Result<BuildReport> _build(String contentDir, {StringSink? log}) =>
       contentDir: contentDir,
       outPath: p.join(_tmp.path, 'content.db'),
       log: log,
+      schemaDir: '../content/schema',
     );
 
 List<String> _ritualIds() {
@@ -148,6 +149,7 @@ void main() {
           buildContentDb(
             contentDir: p.join(_tmp.path, 'nội dung'),
             outPath: p.join(_tmp.path, 'out', 'content.db'),
+            schemaDir: '../content/schema',
           ),
           isA<Err<BuildReport>>(),
         );

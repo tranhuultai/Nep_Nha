@@ -11,5 +11,10 @@ sources:
     publisher: Cơ quan thử
     year: 2020
     locator: Điều 1
+revisions:
+  - date: "2026-01-01"
+    summary: Tạo thẻ thử
 sample_questions:
   - Câu hỏi thử một
+  - Câu hỏi thử hai
+  - Câu hỏi thử ba

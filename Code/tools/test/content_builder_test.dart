@@ -18,7 +18,7 @@
 //   File tools/build_content_db.dart: main() gọi buildContentDb, đường ra mặc định
 //   app/assets/content.db (tính từ thư mục Code), in danh sách thẻ bị loại ra stdout.
 //   Cột cố định bởi test: card.id; card_fts(q_accented, q_plain, card_id);
-//   content_meta(content_version, built_at). Mỗi sample_question một dòng card_fts.
+//   content_meta(content_version, built_at). Mỗi sample_question một dòng card_fts, cộng một dòng tiêu đề thẻ.
 import 'dart:io';
 
 import 'package:nepnha_core/nepnha_core.dart';
@@ -38,7 +38,12 @@ void main() {
   tearDown(() => _tmp.deleteSync(recursive: true));
 
   BuildReport build(String outPath, {StringSink? log}) {
-    final r = buildContentDb(contentDir: _fixtures, outPath: outPath, log: log);
+    final r = buildContentDb(
+      contentDir: _fixtures,
+      outPath: outPath,
+      log: log,
+      schemaDir: '../content/schema',
+    );
     expect(
       r,
       isA<Ok<BuildReport>>(),
@@ -97,6 +102,7 @@ void main() {
         outPath: out,
         builtAt: DateTime.utc(2026, 5, 1, 8, 30),
         contentVersion: '2026.05.01-test',
+        schemaDir: '../content/schema',
       );
       expect(r, isA<Ok<BuildReport>>());
       final db = sqlite3.open(out, mode: OpenMode.readOnly);
