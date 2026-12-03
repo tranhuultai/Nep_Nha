@@ -1,15 +1,20 @@
 # Bộ ca có đáp án (story 2.4, AC #3, #4). Độ đúng của ngày âm đánh giá ở đây, KHÔNG ở bài quét.
 # Nguồn đáp án (không dùng nguồn nào khác; không chắc thì KHÔNG đưa vào):
-#   [TASK]  Ngày Tết đã công bố do nhóm TV1 cung cấp (phiên workflow 29/11/2026): Tết 2007 (UTC+7 = 17/02/2007,
-#           UTC+8 = 18/02/2007), 1985 (UTC+7 = 21/01/1985, UTC+8 = 20/02/1985), 2020 = 25/01/2020,
-#           2023 = 22/01/2023, 2024 = 10/02/2024, 2025 = 29/01/2025; năm nhuận 2020 (nhuận tháng 4),
-#           2023 (nhuận tháng 2). Cùng nguồn với test/calendar/fixtures/reference_dates.yaml.
+#   [WP-TET]  Wikipedia tiếng Việt, "Tết Nguyên Đán", bảng ngày Tết theo năm con giáp (ngày dương của
+#             mùng 1 Tết tại Việt Nam) và mục lịch sử (Tết Mậu Thân 1968: miền Bắc 29/1, miền Nam 30/1).
+#             https://vi.wikipedia.org/wiki/T%E1%BA%BFt_Nguy%C3%AAn_%C4%90%C3%A1n, truy cập 04/12/2026.
+#   [WP-VNCAL] Wikipedia tiếng Anh, "Vietnamese calendar": Tết 1985 ở Việt Nam 21/01/1985, ở Trung Quốc
+#             20/02/1985. https://en.wikipedia.org/wiki/Vietnamese_calendar, truy cập 04/12/2026.
+#   [HKO]     Đài Thiên văn Hồng Kông (Hong Kong Observatory), "公曆與農曆日期對照表" (bảng đối chiếu dương - âm
+#             lịch, tính theo UTC+8) năm tương ứng: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T<năm>c.txt,
+#             truy cập 04/12/2026. Chỉ dùng cho ca tz: utc8.
 #   [B5.3]  ThuyetMinhChiTiet_2 mục 5.2, Bảng 5.3 (các hàng ghi rõ ở từng ca). Thuyết minh tự ghi các hàng này
-#           "cần được đối chiếu với lịch tham chiếu có nguồn"; chưa đối chiếu độc lập.
+#           "cần được đối chiếu với lịch tham chiếu có nguồn"; phần đã đối chiếu được ghi kèm ở từng ca.
 #   [TC15]  ThuyetMinhChiTiet_2 Bảng 5.5, TC15: Thanh minh 2027 = 05/04/2027.
 #   [TC09]  ThuyetMinhChiTiet_2 Bảng 5.5, TC09: mùng 1 tháng Giêng nhuận năm 2021 không tồn tại.
 # Ca không có nguồn truy được: rule_only: true (chỉ kiểm quy tắc Bảng 2.3, không tính vào kết luận độ đúng).
-# TODO(người soạn): đối chiếu [B5.3] với lịch tham chiếu độc lập (lịch Hồ Ngọc Đức...) và ghi số hiệu vào source.
+# Đối chiếu 04/12/2026: mọi cột UTC+8 khớp [HKO]; cột UTC+7 khớp [WP-TET] trừ MAY75-SOUTH (25/3 Ất Mão) và
+# DAY30-1965-U7: chưa tìm được bảng công bố theo UTC+7 cho 1965, 1975, chỉ có [B5.3].
 #
 # Cột: id, group, kind, source, rule_only (mặc định false) + đầu vào/đáp án theo kind:
 #   lunar_of : tz, solar -> expect_lunar {year, month, day, leap}
@@ -22,38 +27,38 @@
 # group: tet | era_1968 | may_1975 | thanh_minh | leap_real | leap_fake | day30
 
 cases:
-  # --- Tết các năm [TASK] ---
-  - {id: TET-2007-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2007-02-17", expect_lunar: {year: 2007, month: 1, day: 1, leap: false}, source: "[TASK]; [B5.3] hàng 17/2/2007"}
-  - {id: TET-2007-U8, group: tet, kind: lunar_of, tz: utc8, solar: "2007-02-18", expect_lunar: {year: 2007, month: 1, day: 1, leap: false}, source: "[TASK]"}
-  - {id: TET-1985-U7, group: tet, kind: lunar_of, tz: utc7, solar: "1985-01-21", expect_lunar: {year: 1985, month: 1, day: 1, leap: false}, source: "[TASK]"}
-  - {id: TET-1985-U8, group: tet, kind: lunar_of, tz: utc8, solar: "1985-02-20", expect_lunar: {year: 1985, month: 1, day: 1, leap: false}, source: "[TASK]"}
-  - {id: TET-2020-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2020-01-25", expect_lunar: {year: 2020, month: 1, day: 1, leap: false}, source: "[TASK]"}
-  - {id: TET-2023-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2023-01-22", expect_lunar: {year: 2023, month: 1, day: 1, leap: false}, source: "[TASK]"}
-  - {id: TET-2024-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2024-02-10", expect_lunar: {year: 2024, month: 1, day: 1, leap: false}, source: "[TASK]"}
-  - {id: TET-2025-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2025-01-29", expect_lunar: {year: 2025, month: 1, day: 1, leap: false}, source: "[TASK]"}
+  # --- Tết các năm [WP-TET], [HKO] ---
+  - {id: TET-2007-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2007-02-17", expect_lunar: {year: 2007, month: 1, day: 1, leap: false}, source: "[WP-TET] 17/02/2007; [B5.3] hàng 17/2/2007"}
+  - {id: TET-2007-U8, group: tet, kind: lunar_of, tz: utc8, solar: "2007-02-18", expect_lunar: {year: 2007, month: 1, day: 1, leap: false}, source: "[HKO] 2007: 18/02/2007 là mùng 1 tháng Giêng"}
+  - {id: TET-1985-U7, group: tet, kind: lunar_of, tz: utc7, solar: "1985-01-21", expect_lunar: {year: 1985, month: 1, day: 1, leap: false}, source: "[WP-TET] 21/01/1985; [WP-VNCAL]"}
+  - {id: TET-1985-U8, group: tet, kind: lunar_of, tz: utc8, solar: "1985-02-20", expect_lunar: {year: 1985, month: 1, day: 1, leap: false}, source: "[HKO] 1985: 20/02/1985 là mùng 1 tháng Giêng; [WP-VNCAL]"}
+  - {id: TET-2020-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2020-01-25", expect_lunar: {year: 2020, month: 1, day: 1, leap: false}, source: "[WP-TET] 25/01/2020"}
+  - {id: TET-2023-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2023-01-22", expect_lunar: {year: 2023, month: 1, day: 1, leap: false}, source: "[WP-TET] 22/01/2023"}
+  - {id: TET-2024-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2024-02-10", expect_lunar: {year: 2024, month: 1, day: 1, leap: false}, source: "[WP-TET] 10/02/2024"}
+  - {id: TET-2025-U7, group: tet, kind: lunar_of, tz: utc7, solar: "2025-01-29", expect_lunar: {year: 2025, month: 1, day: 1, leap: false}, source: "[WP-TET] 29/01/2025"}
 
   # --- Ngày mất trước/sau 1/1/1968, hai miền và chưa rõ miền [B5.3] ---
-  - {id: ERA-1965-0302, group: era_1968, kind: death, solar: "1965-03-02", region: unknown, needs_choice: false, expect_options: [{tz: utc8, year: 1965, month: 1, day: 29}], source: "[B5.3] hàng 'Mất 2/3/1965': 29 tháng Giêng Ất Tỵ"}
-  - {id: ERA-1968-NORTH, group: era_1968, kind: death, solar: "1968-01-29", region: north, needs_choice: false, expect_options: [{tz: utc7, year: 1968, month: 1, day: 1}], source: "[B5.3] hàng 'Mất 29/1/1968 ở miền Bắc': mùng 1 tháng Giêng Mậu Thân"}
-  - {id: ERA-1968-SOUTH, group: era_1968, kind: death, solar: "1968-01-29", region: south, needs_choice: false, expect_options: [{tz: utc8, year: 1967, month: 12, day: 30}], source: "[B5.3] hàng 'Mất 29/1/1968 ở miền Nam': 30 tháng Chạp Đinh Mùi"}
+  - {id: ERA-1965-0302, group: era_1968, kind: death, solar: "1965-03-02", region: unknown, needs_choice: false, expect_options: [{tz: utc8, year: 1965, month: 1, day: 29}], source: "[B5.3] hàng 'Mất 2/3/1965': 29 tháng Giêng Ất Tỵ; [HKO] 1965: 02/03/1965 là ngày 29 tháng Giêng"}
+  - {id: ERA-1968-NORTH, group: era_1968, kind: death, solar: "1968-01-29", region: north, needs_choice: false, expect_options: [{tz: utc7, year: 1968, month: 1, day: 1}], source: "[B5.3] hàng 'Mất 29/1/1968 ở miền Bắc': mùng 1 tháng Giêng Mậu Thân; [WP-TET] Tết Mậu Thân miền Bắc 29/01/1968"}
+  - {id: ERA-1968-SOUTH, group: era_1968, kind: death, solar: "1968-01-29", region: south, needs_choice: false, expect_options: [{tz: utc8, year: 1967, month: 12, day: 30}], source: "[B5.3] hàng 'Mất 29/1/1968 ở miền Nam': 30 tháng Chạp Đinh Mùi; [HKO] 1968: 29/01/1968 là ngày 30 tháng Chạp; [WP-TET] Tết Mậu Thân miền Nam 30/01/1968"}
   - {id: ERA-1968-UNKNOWN, group: era_1968, kind: death, solar: "1968-01-29", region: unknown, needs_choice: true, expect_options: [{tz: utc7, year: 1968, month: 1, day: 1}, {tz: utc8, year: 1967, month: 12, day: 30}], rule_only: true, source: "Bảng 2.3 (chưa rõ miền thì hỏi gia đình); Bảng 5.3 không có hàng riêng cho trường hợp này"}
-  - {id: ERA-1985-0210, group: era_1968, kind: death, solar: "1985-02-10", region: unknown, needs_choice: false, expect_options: [{tz: utc7, year: 1985, month: 1, day: 21}], source: "[B5.3] hàng 'Mất 10/2/1985': 21 tháng Giêng Ất Sửu"}
-  - {id: ERA-2007-0217, group: era_1968, kind: death, solar: "2007-02-17", region: unknown, needs_choice: false, expect_options: [{tz: utc7, year: 2007, month: 1, day: 1}], source: "[B5.3] hàng 'Mất 17/2/2007': mùng 1 tháng Giêng Đinh Hợi"}
+  - {id: ERA-1985-0210, group: era_1968, kind: death, solar: "1985-02-10", region: unknown, needs_choice: false, expect_options: [{tz: utc7, year: 1985, month: 1, day: 21}], source: "[B5.3] hàng 'Mất 10/2/1985': 21 tháng Giêng Ất Sửu; suy từ [WP-TET] (Tết 21/01/1985, cộng 20 ngày)"}
+  - {id: ERA-2007-0217, group: era_1968, kind: death, solar: "2007-02-17", region: unknown, needs_choice: false, expect_options: [{tz: utc7, year: 2007, month: 1, day: 1}], source: "[B5.3] hàng 'Mất 17/2/2007': mùng 1 tháng Giêng Đinh Hợi; [WP-TET] 17/02/2007"}
 
   # --- Miền Nam đầu tháng 5/1975 [B5.3] ---
-  - {id: MAY75-SOUTH, group: may_1975, kind: death, solar: "1975-05-05", region: south, needs_choice: true, expect_options: [{tz: utc7, year: 1975, month: 3, day: 25}, {tz: utc8, year: 1975, month: 3, day: 24}], source: "[B5.3] hàng 'Mất 5/5/1975 ở miền Nam': hỏi gia đình 25 hoặc 24 tháng 3 Ất Mão"}
+  - {id: MAY75-SOUTH, group: may_1975, kind: death, solar: "1975-05-05", region: south, needs_choice: true, expect_options: [{tz: utc7, year: 1975, month: 3, day: 25}, {tz: utc8, year: 1975, month: 3, day: 24}], source: "[B5.3] hàng 'Mất 5/5/1975 ở miền Nam': hỏi gia đình 25 hoặc 24 tháng 3 Ất Mão; cột UTC+8 khớp [HKO] 1975: 05/05/1975 là ngày 24 tháng 3"}
 
   # --- Thanh minh [TC15] ---
   - {id: TERM-2027, group: thanh_minh, kind: term, year: 2027, longitude: 15, expect_solar: "2027-04-05", source: "[TC15]"}
 
-  # --- Tháng nhuận có thật [TASK] (không có ngày dương cụ thể có nguồn: chỉ kiểm tháng nhuận tồn tại và khứ hồi) ---
-  - {id: LEAP-2020-M4, group: leap_real, kind: leap_exists, tz: utc7, lunar: {year: 2020, month: 4, day: 1, leap: true}, source: "[TASK] năm nhuận 2020, nhuận tháng 4"}
-  - {id: LEAP-2023-M2, group: leap_real, kind: leap_exists, tz: utc7, lunar: {year: 2023, month: 2, day: 1, leap: true}, source: "[TASK] năm nhuận 2023, nhuận tháng 2"}
+  # --- Tháng nhuận có thật [HKO], UTC+8 (kiểm tháng nhuận tồn tại và khứ hồi) ---
+  - {id: LEAP-2020-M4, group: leap_real, kind: leap_exists, tz: utc8, lunar: {year: 2020, month: 4, day: 1, leap: true}, source: "[HKO] 2020: 閏四月 bắt đầu 23/05/2020"}
+  - {id: LEAP-2023-M2, group: leap_real, kind: leap_exists, tz: utc8, lunar: {year: 2023, month: 2, day: 1, leap: true}, source: "[HKO] 2023: 閏二月 bắt đầu 22/03/2023"}
 
   # --- Tháng nhuận không có thật ---
   - {id: LEAPFAKE-2021-M1, group: leap_fake, kind: invalid, tz: utc7, lunar: {year: 2021, month: 1, day: 1, leap: true}, expect_reason: leapMonthNotInYear, source: "[TC09]"}
-  - {id: LEAPFAKE-2020-M5, group: leap_fake, kind: invalid, tz: utc7, lunar: {year: 2020, month: 5, day: 1, leap: true}, expect_reason: leapMonthNotInYear, source: "[TASK] 2020 chỉ nhuận tháng 4"}
-  - {id: LEAPFAKE-2023-M3, group: leap_fake, kind: invalid, tz: utc7, lunar: {year: 2023, month: 3, day: 1, leap: true}, expect_reason: leapMonthNotInYear, source: "[TASK] 2023 chỉ nhuận tháng 2"}
+  - {id: LEAPFAKE-2020-M5, group: leap_fake, kind: invalid, tz: utc8, lunar: {year: 2020, month: 5, day: 1, leap: true}, expect_reason: leapMonthNotInYear, source: "[HKO] 2020 chỉ có 閏四月"}
+  - {id: LEAPFAKE-2023-M3, group: leap_fake, kind: invalid, tz: utc8, lunar: {year: 2023, month: 3, day: 1, leap: true}, expect_reason: leapMonthNotInYear, source: "[HKO] 2023 chỉ có 閏二月"}
 
   # --- Ngày 30 của tháng thiếu ---
   # 2/3/1965 là 30 tháng Giêng khi tính UTC+7 (tháng đủ) [B5.3, hàng 'Mất 2/3/1965', cột UTC+7].
