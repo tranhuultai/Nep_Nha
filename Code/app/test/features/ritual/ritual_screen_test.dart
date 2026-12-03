@@ -69,9 +69,16 @@ Future<void> _choose(WidgetTester tester, String picker, String id) async {
   await tester.ensureVisible(find.byKey(Key(picker)));
   await tester.tap(find.byKey(Key(picker)));
   await tester.pumpAndSettle();
-  await tester.tap(find.byKey(Key('ritual-person-$id')).last);
+  await tester.tap(_personText(id));
   await tester.pumpAndSettle();
 }
+
+// Bấm vào chữ tên trong menu: tâm của DropdownMenuItem rơi vào khoảng trống bên
+// phải chữ (Align không nhận hit) nên tap() cảnh báo trượt dù InkWell vẫn nhận.
+Finder _personText(String id) => find.descendant(
+  of: find.byKey(Key('ritual-person-$id')).last,
+  matching: find.byType(Text),
+);
 
 Future<void> _select(
   WidgetTester tester,
@@ -226,7 +233,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byKey(Key('ritual-person-$anId')), findsWidgets);
         expect(find.byKey(Key('ritual-person-$khangId')), findsNothing);
-        await tester.tap(find.byKey(Key('ritual-person-$anId')).last);
+        await tester.tap(_personText(anId));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('ritual-deceased')));
         await tester.pumpAndSettle();
