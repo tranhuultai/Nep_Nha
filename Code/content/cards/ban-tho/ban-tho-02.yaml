@@ -1,0 +1,39 @@
+id: ban-tho-02
+topic: ban-tho
+title: Bàn thờ gia tiên đặt ở đâu trong nhà?
+answer: >-
+  Bàn thờ gia tiên đặt cố định ở vị trí trang trọng nhất trong nhà. Theo Việt Nam phong tục, nhà có
+  gia từ thờ tổ tiên ở chính ban giữa; nhà thường dân không có nhà thờ riêng thì thờ ngay tại nhà
+  mình ở, dẫu nghèo cũng có một bàn thờ. Ngày nay bàn thờ thường đặt trong một phòng riêng hoặc ở
+  khu vực trang trọng nhất của ngôi nhà.
+
+  Ứng dụng không hướng dẫn xem hướng, xem tuổi.
+author: Trần Hữu Tài
+reviewed_by: Huỳnh Văn Tại
+sources:
+  - tier: B
+    title: Việt Nam phong tục (Phan Kế Bính)
+    publisher: Nhà xuất bản Khai Trí, Sài Gòn
+    year: 1973
+    locator: tr. 20 (Nhà thờ)
+  - tier: B
+    title: Thờ cúng tổ tiên của người Việt hiện nay (Lưu Thị Thu Thủy, Bùi Thị Minh Phượng)
+    publisher: Tạp chí Thông tin Khoa học xã hội, số 5-2021
+    year: 2021
+    locator: tr. 38, 40
+  - tier: B
+    title: Một số nét về tín ngưỡng thờ cúng tổ tiên của người Việt trong xã hội hiện đại ở Thành phố Hồ Chí Minh (Mai Trọng An Vinh)
+    publisher: Tạp chí Khoa học Trường Đại học Sư phạm Hà Nội, tập 62, số 7
+    year: 2017
+    locator: tr. 206
+regional_notes: >-
+  Nam (TP. Hồ Chí Minh): nhà khá giả thường dành phòng khang trang nhất, rộng nhất làm phòng thờ
+  (Mai Trọng An Vinh, tr. 206). Bắc: chưa có nguồn ghi riêng.
+revisions:
+  - date: "2026-11-30"
+    summary: Soạn lần đầu
+sample_questions:
+  - Bàn thờ gia tiên đặt ở đâu?
+  - Đặt bàn thờ chỗ nào trong nhà?
+  - Phòng thờ đặt ở đâu?
+  - Không có nhà thờ riêng thì thờ ở đâu?

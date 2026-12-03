@@ -1,0 +1,23 @@
+id: le-tru-tich-tat-nien
+title: Văn khấn lễ Trừ tịch (Tất niên)
+occasion: Chiều cuối năm âm lịch (lễ Tất niên)
+author: Trần Hữu Tài
+reviewed_by: Huỳnh Văn Tại
+sources:
+  - tier: B
+    title: Nếp cũ (Toan Ánh)
+    publisher: Nhà xuất bản Trẻ
+    locator: "Bài khấn lễ Trừ tịch (chiều 29 Tết); dẫn theo Tri Thức - Znews 16/2/2026, https://znews.vn/van-khan-le-tru-tich-va-cung-cha-me-da-khuat-chieu-29-tet-post1624690.html"
+body: |-
+  Hôm nay!
+  {{ngay_am}} năm {{can_chi}}
+  Tại {{noi_o}}
+  Tín chủ là: {{tin_chu}} vâng lệnh mẹ và các chú, cùng với chị một anh rể và các em trai gái dâu rể, con cháu nội ngoại toàn gia kính bái.
+  Nay nhân ngày lễ Tất niên, kính cẩn sắm một lễ gồm... gọi là lễ mọn lòng thành,
+  Kính dâng lên: Đông trù tư mệnh Táo phủ thần quân, bản gia tiên sư, bản viên thổ công, liệt vị tôn thần. Trước linh tọa các vị gia thần.
+  Trước linh vị của:
+  {{danh_xung}} {{ho_ten_nguoi_duoc_cung}}
+  và các vị tổ bá, tổ thúc, tổ cô, cùng các vong linh phụ thờ theo tiên tổ.
+  Kính cẩn thưa rằng,
+  Vật đổi sao dời - Năm cùng tháng kiệt - Xuân tiết gần sang - Đông tàn sắp hết - Chiều ba mươi Tết - Sửa lễ tất niên - Tuy niệm tổ tiên - Theo như thường lệ - Tuế trừ cáo tế lễ bạc kính dâng - Phù tửu hương đăng - Lễ nghi cụ soạn. Lạy xin tiên linh chứng giám - Phù hộ toàn gia - Lớn bé trẻ già - Bình yên khang thái.
+  Cẩn cáo.

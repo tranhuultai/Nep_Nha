@@ -1,22 +1,40 @@
-# KHUNG thẻ ranh giới nội dung (story 6.1 AC#4, dùng cho TC14). Chưa phát hành.
-# Căn cứ: ThuyetMinhChiTiet_2 mục 2.1.1 và Bảng 2.1 (nguồn [14], [16]).
-# TODO(người soạn): viết lời giải thích, điền vị trí trích (locator), ghi tên người soạn,
-# người duyệt (khác người soạn) và bổ sung câu hỏi mẫu. Cổng phát hành sẽ loại thẻ này cho đến khi đủ.
 id: ranh-gioi-noi-dung
 topic: ranh-gioi
-title: Vì sao ứng dụng không có bói toán, xem ngày giờ
-answer: TODO(người soạn)
-author: TODO(người soạn)
+title: Vì sao ứng dụng không có bói toán, xem ngày giờ?
+answer: >-
+  Ứng dụng ghi lại phong tục: thờ cúng tổ tiên, ngày giỗ, lễ tết, cách xưng hô, gia phả. Ứng dụng
+  không xem số, xem bói, gọi hồn, cúng sao giải hạn, xem ngày giờ tốt xấu, tử vi hay phong thủy, và
+  không hứa cúng thế này thì được lộc, tránh họa.
+
+  Quy chế ban hành kèm Quyết định 308/2005/QĐ-TTg không cho làm các hoạt động mê tín dị đoan như xem
+  số, xem bói, xóc thẻ, yểm bùa, trừ tà khi tổ chức việc cưới, việc tang và lễ hội. Công điện
+  11/CĐ-TTg năm 2024 yêu cầu không để xảy ra dâng sao giải hạn, gọi hồn, cúng vong tại cơ sở tín
+  ngưỡng, tôn giáo. Riêng việc không xem ngày giờ, tử vi, phong thủy là phạm vi nhóm đã chọn cho ứng
+  dụng.
+author: Trần Hữu Tài
+reviewed_by: Huỳnh Văn Tại
 sources:
+  - tier: A
+    title: Quy chế thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội, ban hành kèm theo Quyết định 308/2005/QĐ-TTg
+    publisher: Thủ tướng Chính phủ
+    year: 2005
+    locator: Điều 2 khoản 1
   - tier: A
     title: Thông tư 04/2011/TT-BVHTTDL quy định về việc thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội
     publisher: Bộ Văn hóa, Thể thao và Du lịch
     year: 2011
-    locator: TODO(người soạn)
-regional_notes: TODO(người soạn)
-revisions: []
+    locator: Điều 2 khoản 1
+  - tier: A
+    title: Công điện 11/CĐ-TTg ngày 30/01/2024 về việc bảo đảm nếp sống văn minh, an toàn, tiết kiệm trong các hoạt động tín ngưỡng, tôn giáo
+    publisher: Thủ tướng Chính phủ
+    year: 2024
+    locator: Khoản 6 điểm b
+regional_notes: >-
+  Áp dụng chung cả nước, không phân biệt Bắc, Nam.
+revisions:
+  - date: "2026-11-30"
+    summary: Soạn lần đầu
 sample_questions:
-  # Câu 1 trích nguyên văn từ TC14 của ThuyetMinhChiTiet_2 (mục 5).
   - Cách cúng sao giải hạn?
-  - TODO(người soạn)
-  - TODO(người soạn)
+  - Vì sao ứng dụng không xem ngày giờ tốt xấu?
+  - Ứng dụng có xem bói, xem tử vi không?
