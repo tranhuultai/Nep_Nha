@@ -24,6 +24,8 @@ Quy ước:
 | 04/12/2026 | không ghi nhận | 22:53 | tác giả: Trần Hữu Tài (TV1) | H-008: controller family_rules, pdf_export import DI canonical | `a99867f` | `origin/story/1.3…` = `a99867f` | Xem dòng PR-1 | DONE |
 | 04/12/2026 | 22:56 | 23:20 | tv2-tech-lead (tổng hợp), tv2-qa-security | Kiểm tích hợp PR-1 trên nhánh sau 2 merge và H-008. Chỉ kiểm tra | không có commit | không push | flutter test toàn app +1282, 0 FAIL, 0 SKIP; flutter analyze và dart analyze 0 issue. 3 bước CI bị Guard chặn: CHƯA KIỂM CHỨNG. Kết luận: CONDITIONAL | DONE |
 | 04/12/2026 | không ghi nhận | 23:51 | phiên chính | Thêm nhật ký TV2 (evidence-based, UTC+7) | `bf38d6d` | `origin/story/1.3…` = `bf38d6d` | Không áp dụng (chỉ tài liệu) | DONE |
+| 05/12/2026 | không ghi nhận | 00:11 | phiên chính | Merge main `7e5ce21` (PR #38–#41) vào nhánh | `aa10e8f` | `origin/story/1.3…` = `c7c2561` | Xem dòng H-009 | DONE |
+| 05/12/2026 | không ghi nhận | 00:11 | tác giả: Trần Hữu Tài (TV1) | H-009: `nepnha_controller` import DI canonical (cherry-pick `-x` từ `73c40d2`) | `c7c2561` | như trên | app +1344 PASS, 0 FAIL, 0 SKIP; core 496 PASS; tools 155 PASS; flutter/dart analyze 0 issue; audit_scope SẠCH; quét bí mật không có bí mật thật; `flutter build apk --debug` OK. CI GitHub: CHƯA KIỂM CHỨNG | DONE |
 
 ## Hoạt động không có commit (04/12/2026)
 
@@ -46,10 +48,10 @@ Quy ước:
 
 | Mục | Trạng thái | Lý do |
 |---|---|---|
-| H-009 | TV1 ĐÃ XỬ LÝ (`73c40d2` trên `origin/coord/h009-tv1-di-import`) | Review diff đạt; chưa cherry-pick, chờ merge main và QA sau tích hợp |
+| H-009 | DONE | TV1 `73c40d2` đã review và cherry-pick thành `c7c2561` |
 | Review 3 tệp Android của commit `cb2f980` (TV1 sửa tệp thuộc TV2) | WIP | Đã đọc diff, chờ người dùng xác nhận |
-| Merge `origin/main` vào nhánh TV2 | CHƯA LÀM | H-009 đã có; chờ xác minh backup và ownership theo phạm vi đã duyệt |
-| QA sau tích hợp (flutter, core, tools, analyze, kiến trúc, secret, Guard) | CHƯA KIỂM CHỨNG | Chưa tích hợp nên chưa chạy |
+| Cập nhật body PR-1 (#43) | CHỜ NGƯỜI DÙNG | `gh` chưa cài trên máy; nội dung sẵn ở `_planning/Nep_Nha/TV2-PR1-UPDATE-20261205.md` |
+| CI GitHub trên `c7c2561` | CHƯA KIỂM CHỨNG | Chưa xem kết quả |
 | Nhánh `demo/tv1-noi-duong-demo` | KHÔNG TÍCH HỢP | Theo quyết định của người dùng |
 | `fix/tv1-k16-an-ten-nguoi-song` (K16) | CHƯA QUYẾT ĐỊNH | Cần quyết định riêng, không cherry-pick |
 | CP2 (Drift `family.db`) | CHƯA MỞ | Theo M-1, không stacked: chờ PR-1 merge. M-2, M-3, M-4 đã duyệt |
