@@ -5,6 +5,7 @@ import 'package:nepnha/app/failure_messages.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 
 import '../../../app/paths.dart';
+import '../../reminders/controller/reminders_controller.dart';
 import '../controller/today_controller.dart';
 import 'strings_vi.dart';
 
@@ -15,6 +16,8 @@ class TodayScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Mở app vào Hôm nay: đặt lại toàn bộ nhắc (story 3.3 AC2).
+    ref.listen(reminderSyncProvider, (_, _) {});
     final data = ref.watch(todayControllerProvider);
     return Scaffold(
       key: const Key('stub-today'),
@@ -148,6 +151,7 @@ class _TodayList extends StatelessWidget {
             ReviewKind.notificationsOff => ListTile(
               key: const Key('today-review-notifications'),
               title: const Text(TodayStrings.notificationsOff),
+              subtitle: const Text(TodayStrings.notificationsOffHint),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push(AppPaths.reminders),
             ),
