@@ -23,6 +23,7 @@ Quy ước:
 | 04/12/2026 | không ghi nhận | 22:53 | tác giả: hvt426 | Merge main `5cce8d0` (PR #33–#37) vào nhánh | `b340547` | như trên | Xem dòng PR-1 | DONE |
 | 04/12/2026 | không ghi nhận | 22:53 | tác giả: Trần Hữu Tài (TV1) | H-008: controller family_rules, pdf_export import DI canonical | `a99867f` | `origin/story/1.3…` = `a99867f` | Xem dòng PR-1 | DONE |
 | 04/12/2026 | 22:56 | 23:20 | tv2-tech-lead (tổng hợp), tv2-qa-security | Kiểm tích hợp PR-1 trên nhánh sau 2 merge và H-008. Chỉ kiểm tra | không có commit | không push | flutter test toàn app +1282, 0 FAIL, 0 SKIP; flutter analyze và dart analyze 0 issue. 3 bước CI bị Guard chặn: CHƯA KIỂM CHỨNG. Kết luận: CONDITIONAL | DONE |
+| 04/12/2026 | không ghi nhận | 23:51 | phiên chính | Thêm nhật ký TV2 (evidence-based, UTC+7) | `bf38d6d` | `origin/story/1.3…` = `bf38d6d` | Không áp dụng (chỉ tài liệu) | DONE |
 
 ## Hoạt động không có commit (04/12/2026)
 
@@ -34,13 +35,21 @@ Quy ước:
 | 23:49 | 23:50 | phiên chính | Fast-forward local `main` từ `0138369` lên `7e5ce21`, không checkout | `main` = `origin/main` = `7e5ce21`; HEAD nhánh TV2 vẫn `a99867f` | DONE |
 | 23:50 | 23:51 | phiên chính | Tạo bàn giao H-009 (TV1 đổi 2 import shim trong `nepnha_controller.dart`) | Không chạy test | DONE (tạo tệp), chờ TV1 nhận |
 
+## Hoạt động không có commit (05/12/2026)
+
+| Bắt đầu | Kết thúc | Agent | Nhiệm vụ | QA | Trạng thái |
+|---|---|---|---|---|---|
+| 00:00 | 00:05 | tv2-tech-lead | Chuẩn bị CP2 Drift (CP2-B…E) và runbook tích hợp sau H-009. Chỉ đọc; không sửa source/test, không mở CP2/M7 | Không chạy test. `git fetch` bị Guard chặn với tv2-tech-lead | DONE (tài liệu local, không lên GitHub) |
+| 00:06 | 00:11 | phiên chính | `git fetch origin`; có nhánh TV1 `origin/coord/h009-tv1-di-import` (`73c40d2`, commit 23:59:49 ngày 04/12). Review commit: 1 tệp, 2 dòng import, khớp bàn giao H-009. Người dùng duyệt 4 quyết định CP2: M-1 không stacked, M-2, M-3, M-4 | Chỉ đọc diff. Chưa tích hợp, chưa chạy test | DONE |
+
 ## Đang chờ và bị chặn
 
 | Mục | Trạng thái | Lý do |
 |---|---|---|
-| H-009 | BLOCKED | Chờ TV1 xử lý và TV2 review commit |
+| H-009 | TV1 ĐÃ XỬ LÝ (`73c40d2` trên `origin/coord/h009-tv1-di-import`) | Review diff đạt; chưa cherry-pick, chờ merge main và QA sau tích hợp |
 | Review 3 tệp Android của commit `cb2f980` (TV1 sửa tệp thuộc TV2) | WIP | Đã đọc diff, chờ người dùng xác nhận |
-| Merge `origin/main` vào nhánh TV2 | BLOCKED | Chờ H-009, review Android và xác minh ownership |
+| Merge `origin/main` vào nhánh TV2 | CHƯA LÀM | H-009 đã có; chờ xác minh backup và ownership theo phạm vi đã duyệt |
 | QA sau tích hợp (flutter, core, tools, analyze, kiến trúc, secret, Guard) | CHƯA KIỂM CHỨNG | Chưa tích hợp nên chưa chạy |
 | Nhánh `demo/tv1-noi-duong-demo` | KHÔNG TÍCH HỢP | Theo quyết định của người dùng |
 | `fix/tv1-k16-an-ten-nguoi-song` (K16) | CHƯA QUYẾT ĐỊNH | Cần quyết định riêng, không cherry-pick |
+| CP2 (Drift `family.db`) | CHƯA MỞ | Theo M-1, không stacked: chờ PR-1 merge. M-2, M-3, M-4 đã duyệt |
