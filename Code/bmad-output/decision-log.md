@@ -85,6 +85,6 @@ or delete past entries — supersede them with a new entry that references the o
 
 ### 2026-12-04 — Công cụ soạn nội dung theo chỉ đạo giảng viên
 - **Decision:** Bỏ ràng buộc về công cụ soạn ở AC5 của 6.5–6.10 và ở NFR-013. Giữ nguyên các yêu cầu còn lại: lời của nhóm, trích ngắn trong ngoặc kép, nguồn bậc A/B kèm vị trí, ghi khác biệt vùng miền, không xem ngày tốt xấu, `reviewed_by` là người đã đọc thật và khác `author`.
-- **Rationale:** Chỉ đạo của giảng viên ngày 04/12/2026; deadline nộp 23h59 05/12/2026.
-- **Made by:** TV1 và TV2 thống nhất (theo TV1 ngày 04/12). TV2 xác nhận qua review PR.
+- **Rationale:** Chỉ đạo của giảng viên ngày 04/12/2026 do TV1 chuyển lại; deadline nộp 23h59 05/12/2026. Căn cứ (tin nhắn của giảng viên) bổ sung khi TV2 xác nhận.
+- **Made by:** TV1 đề xuất. **Chờ TV2 xác nhận**, gồm cả 6.8 và 6.10 thuộc TV2. Chưa có hiệu lực cho tới khi TV2 xác nhận.
 - **Supersedes:** câu cuối AC5 của 6.5–6.10 và một vế của NFR-013 (2026-11-28).
