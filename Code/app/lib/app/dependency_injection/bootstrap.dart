@@ -1,4 +1,4 @@
-import 'dart:io' show Directory, stderr;
+import 'dart:io' show Directory;
 
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
@@ -48,18 +48,8 @@ Future<Result<List<Override>>> bootstrap({
     // Nếu scan/xóa lỗi, giữ app hoạt động và thử lại ở lần khởi động sau.
     final mediaFiles = await media.listStoredMediaPaths();
     if (mediaFiles is Ok<List<String>>) {
-      final cleanup = await store.cleanUpUnreferencedMedia(media, mediaFiles.value);
-      if (cleanup is Err<void>) {
-        stderr.writeln(
-          'Nếp Nhà: dọn media chưa hoàn tất; sẽ thử lại khi khởi động sau '
-          '(${cleanup.failure.runtimeType}).',
-        );
-      }
-    } else if (mediaFiles is Err<List<String>>) {
-      stderr.writeln(
-        'Nếp Nhà: không quét được media; sẽ thử lại khi khởi động sau '
-        '(${mediaFiles.failure.runtimeType}).',
-      );
+      // Lỗi scan/xóa không ngăn app khởi động; lần bootstrap sau sẽ quét lại.
+      await store.cleanUpUnreferencedMedia(media, mediaFiles.value);
     }
 
     return Ok(<Override>[
