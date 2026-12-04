@@ -9,7 +9,7 @@ import '../features/customs/routes.dart';
 import '../features/death_date/routes.dart';
 import '../features/export/routes.dart';
 import '../features/family_rules/routes.dart';
-import '../features/family_tree/routes.dart';
+import '../presentation/family_tree/routes.dart';
 import '../features/kinship/routes.dart';
 import '../features/person/routes.dart';
 import '../features/recording/routes.dart';

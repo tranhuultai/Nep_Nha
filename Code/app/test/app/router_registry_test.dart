@@ -16,7 +16,7 @@ import 'package:nepnha/features/customs/routes.dart';
 import 'package:nepnha/features/death_date/routes.dart';
 import 'package:nepnha/features/export/routes.dart';
 import 'package:nepnha/features/family_rules/routes.dart';
-import 'package:nepnha/features/family_tree/routes.dart';
+import 'package:nepnha/presentation/family_tree/routes.dart';
 import 'package:nepnha/features/kinship/routes.dart';
 import 'package:nepnha/features/person/routes.dart';
 import 'package:nepnha/features/recording/routes.dart';
