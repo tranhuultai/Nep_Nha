@@ -76,6 +76,73 @@ void main() {
       }
     });
 
+    // CP2-FIX (M-1): toSql phải từ chối giá trị mà fromSql không đọc lại được, để giao dịch rollback
+    // thay vì ghi hàng "độc" làm hỏng lần nạp sau. Phạm vi đối xứng với fromSql: năm 0..9999
+    // (`\d{4}`, 0000 hợp lệ), tháng 1..12, ngày 1..31.
+    test('AC#1 toSql biên hợp lệ round-trip: năm 0 và 9999, tháng 1/12, ngày 1/31', () {
+      const edges = [
+        SolarDate(0, 1, 1),
+        SolarDate(9999, 12, 31),
+        SolarDate(0, 12, 31),
+        SolarDate(9999, 1, 1),
+        SolarDate(2026, 1, 31),
+        SolarDate(2026, 12, 1),
+      ];
+      for (final d in edges) {
+        expect(converter.fromSql(converter.toSql(d)), d, reason: '$d');
+      }
+      expect(converter.toSql(const SolarDate(0, 1, 1)), '0000-01-01');
+      expect(converter.toSql(const SolarDate(9999, 12, 31)), '9999-12-31');
+    });
+
+    test('AC#1 toSql năm ngoài 0..9999 -> FormatException (không ghi chuỗi không đọc lại được)', () {
+      const badYears = [-1, -2026, 10000, 12345, 99999];
+      for (final y in badYears) {
+        expect(() => converter.toSql(SolarDate(y, 1, 1)), throwsFormatException, reason: 'năm $y');
+      }
+    });
+
+    test('AC#1 toSql tháng ngoài 1..12 -> FormatException', () {
+      const badMonths = [-1, 0, 13, 99, 100];
+      for (final m in badMonths) {
+        expect(() => converter.toSql(SolarDate(2026, m, 1)), throwsFormatException, reason: 'tháng $m');
+      }
+    });
+
+    test('AC#1 toSql ngày ngoài 1..31 -> FormatException', () {
+      const badDays = [-1, 0, 32, 99, 100];
+      for (final d in badDays) {
+        expect(() => converter.toSql(SolarDate(2026, 1, d)), throwsFormatException, reason: 'ngày $d');
+      }
+    });
+
+    test('AC#1 đối xứng: mọi SolarDate toSql chấp nhận đều đọc lại được bằng fromSql (và ngược lại)', () {
+      const years = [-1, 0, 1, 999, 1000, 2026, 9999, 10000, 100000];
+      const months = [-1, 0, 1, 6, 12, 13, 100];
+      const days = [-1, 0, 1, 15, 31, 32, 100];
+      var accepted = 0;
+      for (final y in years) {
+        for (final m in months) {
+          for (final d in days) {
+            final value = SolarDate(y, m, d);
+            String? sql;
+            try {
+              sql = converter.toSql(value);
+            } on FormatException {
+              sql = null; // bị từ chối ở toSql: hợp lệ
+            }
+            final inRange = y >= 0 && y <= 9999 && m >= 1 && m <= 12 && d >= 1 && d <= 31;
+            expect(sql != null, inRange, reason: '$value: toSql chấp nhận <=> trong phạm vi fromSql');
+            if (sql != null) {
+              accepted++;
+              expect(converter.fromSql(sql), value, reason: '$value -> $sql');
+            }
+          }
+        }
+      }
+      expect(accepted, greaterThan(0));
+    });
+
     test('AC#1 giá trị lưu hỏng -> FormatException (không crash không kiểm soát)', () {
       const corrupt = [
         '',
@@ -157,6 +224,67 @@ void main() {
 
       expect(v.isUtc, isTrue);
       expect(v, DateTime.utc(2026, 12, 5, 1, 2, 3));
+    });
+
+    // CP2-FIX (M-1): toSql chỉ ghi chuỗi mà fromSql đọc lại được (`\d{4}` năm): năm UTC 0..9999.
+    // Năm >= 10000 -> '+010000-...', năm âm -> '-000001-...' : fromSql từ chối => hàng độc; toSql phải ném.
+    test('AC#1 toSql biên hợp lệ round-trip: năm 0 và 9999 (UTC)', () {
+      final edges = [
+        DateTime.utc(0, 1, 1),
+        DateTime.utc(0, 1, 1, 0, 0, 0, 0, 1),
+        DateTime.utc(9999, 12, 31, 23, 59, 59, 999, 999),
+        DateTime.utc(9999, 1, 1),
+      ];
+      for (final v in edges) {
+        final sql = converter.toSql(v);
+
+        expect(RegExp(r'^\d{4}-').hasMatch(sql), isTrue, reason: sql);
+        expect(converter.fromSql(sql), v, reason: sql);
+      }
+    });
+
+    test('AC#1 toSql năm UTC ngoài 0..9999 -> FormatException (không ghi chuỗi không đọc lại được)', () {
+      final bad = [
+        DateTime.utc(10000, 1, 1),
+        DateTime.utc(12345, 6, 7, 8, 9, 10),
+        DateTime.utc(-1, 12, 31),
+        DateTime.utc(-2026, 1, 1),
+        DateTime.utc(275760, 9, 13), // gần cực đại của DateTime
+      ];
+      for (final v in bad) {
+        expect(() => converter.toSql(v), throwsFormatException, reason: '$v');
+      }
+    });
+
+    test('AC#1 toSql DateTime local: năm đánh giá sau khi quy về UTC', () {
+      // Local ngay trước biên: kết quả UTC vẫn phải đọc lại được hoặc bị từ chối, không bao giờ ghi chuỗi hỏng.
+      final inRange = DateTime(2026, 6, 15, 12);
+      expect(converter.fromSql(converter.toSql(inRange)), inRange.toUtc());
+      expect(() => converter.toSql(DateTime(10000, 6, 15, 12)), throwsFormatException);
+      expect(() => converter.toSql(DateTime(-1, 6, 15, 12)), throwsFormatException);
+    });
+
+    test('AC#1 đối xứng: mọi DateTime toSql chấp nhận đều đọc lại được bằng fromSql', () {
+      final samples = <DateTime>[
+        for (final y in const [-1, 0, 1, 999, 1970, 2026, 9999, 10000, 20000])
+          for (final md in const [(1, 1), (2, 28), (12, 31)])
+            DateTime.utc(y, md.$1, md.$2, 23, 59, 59, 999, 999),
+      ];
+      var accepted = 0;
+      for (final v in samples) {
+        String? sql;
+        try {
+          sql = converter.toSql(v);
+        } on FormatException {
+          sql = null;
+        }
+        expect(sql != null, v.year >= 0 && v.year <= 9999, reason: '$v: toSql chấp nhận <=> năm UTC 0..9999');
+        if (sql != null) {
+          accepted++;
+          expect(converter.fromSql(sql), v, reason: '$v -> $sql');
+        }
+      }
+      expect(accepted, greaterThan(0));
     });
 
     test('AC#1 giá trị lưu hỏng hoặc không có múi giờ -> FormatException', () {

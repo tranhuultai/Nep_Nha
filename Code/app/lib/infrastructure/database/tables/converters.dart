@@ -28,10 +28,21 @@ class SolarDateConverter extends TypeConverter<SolarDate, String> {
   }
 
   @override
-  String toSql(SolarDate value) =>
-      '${value.year.toString().padLeft(4, '0')}-'
-      '${value.month.toString().padLeft(2, '0')}-'
-      '${value.day.toString().padLeft(2, '0')}';
+  String toSql(SolarDate value) {
+    // Đối xứng với fromSql: không ghi chuỗi mà fromSql sẽ từ chối (apply rollback -> Err).
+    if (value.year < 0 || value.year > 9999) {
+      throw FormatException('Năm dương ngoài phạm vi 0..9999, không lưu được', '${value.year}');
+    }
+    if (value.month < 1 || value.month > 12 || value.day < 1 || value.day > 31) {
+      throw FormatException(
+        'Ngày dương ngoài phạm vi (tháng 1..12, ngày 1..31), không lưu được',
+        '${value.year}-${value.month}-${value.day}',
+      );
+    }
+    return '${value.year.toString().padLeft(4, '0')}-'
+        '${value.month.toString().padLeft(2, '0')}-'
+        '${value.day.toString().padLeft(2, '0')}';
+  }
 }
 
 /// `DateTime` <-> TEXT ISO-8601 UTC (ADR-007).
@@ -76,7 +87,14 @@ class UtcDateTimeConverter extends TypeConverter<DateTime, String> {
   }
 
   @override
-  String toSql(DateTime value) => value.toUtc().toIso8601String();
+  String toSql(DateTime value) {
+    final utc = value.toUtc();
+    // Năm ngoài 0..9999 sinh chuỗi có dấu (+/-) mà fromSql từ chối: chặn ngay lúc ghi.
+    if (utc.year < 0 || utc.year > 9999) {
+      throw FormatException('Năm UTC ngoài phạm vi 0..9999, không lưu được', '${utc.year}');
+    }
+    return utc.toIso8601String();
+  }
 }
 
 /// `List<String>` <-> TEXT JSON array gọn. `fromSql` từ chối không phải JSON, không phải
