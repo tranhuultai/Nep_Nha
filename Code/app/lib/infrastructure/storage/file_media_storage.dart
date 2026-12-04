@@ -78,6 +78,37 @@ final class FileMediaStorage implements MediaStorage {
     }
   }
 
+  /// Liệt kê mọi tệp thường dưới `<root>/media`, kể cả tệp tạm còn lại sau khi
+  /// tiến trình bị dừng giữa lúc ghi. Không theo symlink; chỉ trả path tương đối
+  /// hợp lệ. Bootstrap gọi trước runApp rồi đối chiếu với snapshot để dọn mồ côi.
+  Future<Result<List<String>>> listStoredMediaPaths() async {
+    try {
+      final directory = Directory(_mediaDirPath);
+      if (!await directory.exists()) return const Ok(<String>[]);
+
+      final rootPath = root.absolute.path;
+      final prefix = rootPath.endsWith(Platform.pathSeparator)
+          ? rootPath
+          : '$rootPath${Platform.pathSeparator}';
+      final paths = <String>[];
+      await for (final entity in directory.list(recursive: true, followLinks: false)) {
+        if (await FileSystemEntity.type(entity.path, followLinks: false) !=
+            FileSystemEntityType.file) {
+          continue;
+        }
+        if (!entity.path.startsWith(prefix)) continue;
+        final relative = entity.path
+            .substring(prefix.length)
+            .replaceAll(Platform.pathSeparator, '/');
+        if (_isSafe(relative)) paths.add(relative);
+      }
+      paths.sort();
+      return Ok(List<String>.unmodifiable(paths));
+    } catch (e) {
+      return Err(Unknown(e));
+    }
+  }
+
   @override
   Future<Result<String>> absolutePath(String relativePath) async {
     if (!_isSafe(relativePath)) {

@@ -1,4 +1,4 @@
-import 'dart:io' show Directory;
+import 'dart:io' show Directory, stderr;
 
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
@@ -42,6 +42,26 @@ Future<Result<List<Override>>> bootstrap({
     }
     final store = (opened as Ok<PersistentFamilyStore>).value;
     final media = FileMediaStorage(dataDirectory);
+
+    // Q3 (P1): bootstrap chạy trước runApp nên không có thao tác UI nào đang lưu
+    // dở. Quét tệp thường dưới media/, rồi dùng snapshot đã nạp để xóa mồ côi.
+    // Nếu scan/xóa lỗi, giữ app hoạt động và thử lại ở lần khởi động sau.
+    final mediaFiles = await media.listStoredMediaPaths();
+    if (mediaFiles is Ok<List<String>>) {
+      final cleanup = await store.cleanUpUnreferencedMedia(media, mediaFiles.value);
+      if (cleanup is Err<void>) {
+        stderr.writeln(
+          'Nếp Nhà: dọn media chưa hoàn tất; sẽ thử lại khi khởi động sau '
+          '(${cleanup.failure.runtimeType}).',
+        );
+      }
+    } else if (mediaFiles is Err<List<String>>) {
+      stderr.writeln(
+        'Nếp Nhà: không quét được media; sẽ thử lại khi khởi động sau '
+        '(${mediaFiles.failure.runtimeType}).',
+      );
+    }
+
     return Ok(<Override>[
       familyStoreProvider.overrideWith((ref) {
         ref.onDispose(store.dispose);

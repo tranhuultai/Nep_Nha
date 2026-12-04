@@ -42,7 +42,26 @@ class FamilyDao extends DatabaseAccessor<FamilyDatabase>
   Future<FamilyState> loadAll() => transaction(() async {
     final householdRows = await (select(households)..orderBy([(_) => _byRowid])).get();
     if (householdRows.isEmpty) {
-      throw const FamilyDataEmpty('family.db chưa có household');
+      // Drift onCreate luôn tạo một hàng meta; chỉ coi DB là trống khi mọi bảng
+      // dữ liệu gia đình đều rỗng. Person/reminder có thể tồn tại mà không có
+      // household (ví dụ file bị ghi dở hoặc được phục hồi không đầy đủ).
+      final remainingRows = await customSelect('''
+        SELECT
+          EXISTS(SELECT 1 FROM family_rules) OR
+          EXISTS(SELECT 1 FROM person) OR
+          EXISTS(SELECT 1 FROM marriage) OR
+          EXISTS(SELECT 1 FROM death_date) OR
+          EXISTS(SELECT 1 FROM date_source) OR
+          EXISTS(SELECT 1 FROM recording) OR
+          EXISTS(SELECT 1 FROM custom_rule) OR
+          EXISTS(SELECT 1 FROM reminder) AS has_rows
+      ''').getSingle();
+      if (remainingRows.read<int>('has_rows') != 0) {
+        throw StateError(
+          'family.db không có household nhưng vẫn còn dữ liệu gia đình; từ chối seed để tránh ghi đè',
+        );
+      }
+      throw const FamilyDataEmpty('family.db trống: không có household hoặc dữ liệu gia đình');
     }
     if (householdRows.length != 1) {
       throw StateError('family.db có ${householdRows.length} household (chỉ được 1)');
@@ -80,6 +99,7 @@ class FamilyDao extends DatabaseAccessor<FamilyDatabase>
 
   @override
   Future<void> apply(FamilyChangeSet changes) async {
+    if (_closed) throw StateError('FamilyDao đã đóng');
     if (changes.isEmpty) return;
     await transaction(() async {
       await customStatement('PRAGMA defer_foreign_keys = ON');

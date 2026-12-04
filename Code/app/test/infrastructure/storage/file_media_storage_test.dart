@@ -445,6 +445,38 @@ void main() {
       expect(isValidMediaPath(photo), isTrue);
     });
   });
+
+  group('Q3 liệt kê tệp để bootstrap dọn mồ côi', () {
+    test('liệt kê tệp thường trực tiếp/lồng nhau và tệp tạm; không quét ra ngoài media/', () async {
+      final direct = _okPath(await storage.saveBytes([1], extension: 'jpg'));
+      final nested = File('${mediaDir().path}${_sep}nested${_sep}orphan.bin');
+      await nested.parent.create(recursive: true);
+      await nested.writeAsBytes([2]);
+      final interrupted = File('${mediaDir().path}${_sep}.interrupted.tmp');
+      await interrupted.writeAsBytes([3]);
+      final outside = File('${tmp.path}${_sep}outside.bin');
+      await outside.writeAsBytes([4]);
+
+      final result = await storage.listStoredMediaPaths();
+
+      expect(result, isA<Ok<List<String>>>());
+      final paths = (result as Ok<List<String>>).value;
+      expect(paths, containsAll([direct, 'media/nested/orphan.bin', 'media/.interrupted.tmp']));
+      expect(paths, hasLength(3));
+      expect(paths, isNot(contains('outside.bin')));
+    });
+
+    test('thư mục media chưa tồn tại → danh sách rỗng, không tự tạo thư mục', () async {
+      final freshRoot = Directory('${tmp.path}${_sep}chua-co-media');
+      final freshStorage = FileMediaStorage(freshRoot);
+
+      final result = await freshStorage.listStoredMediaPaths();
+
+      expect(result, isA<Ok<List<String>>>());
+      expect((result as Ok<List<String>>).value, isEmpty);
+      expect(Directory('${freshRoot.path}${_sep}media').existsSync(), isFalse);
+    });
+  });
 }
 
 /// Đường dẫn xấu chung (traversal, tuyệt đối, ổ đĩa, UNC, `\`, tiền tố sai hoa/thường, đoạn rỗng/chấm).

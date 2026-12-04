@@ -118,6 +118,16 @@ void main() {
       await expectLater(dao.loadAll(), throwsA(isA<FamilyDataEmpty>()));
     });
 
+    test('CP2-D DB không có household nhưng còn person: báo DB hỏng, không báo trống và không xóa dữ liệu', () async {
+      await db.customStatement(
+        "INSERT INTO person (id, full_name, is_unknown_name, gender, is_living, is_self, needs_info) "
+        "VALUES ('orphan-person', 'Dữ liệu còn lại', 0, 'male', 1, 0, 0)",
+      );
+
+      await expectLater(dao.loadAll(), throwsA(isA<StateError>()));
+      expect(await scalar('SELECT COUNT(*) FROM person'), 1);
+    });
+
     test('CP2-D AC#5 DB có household nhưng thiếu family_rules (hỏng): loadAll ném và KHÔNG phải FamilyDataEmpty',
         () async {
       await db.customStatement(
@@ -585,6 +595,7 @@ void main() {
 
       await expectLater(dao.loadAll(), throwsA(anything));
       await expectLater(dao.apply(const FamilyChangeSet(persons: RowChanges(inserted: [_newPerson]))), throwsA(anything));
+      await expectLater(dao.apply(const FamilyChangeSet()), throwsA(anything));
     });
   });
 }

@@ -559,6 +559,25 @@ void main() {
   });
 
   // ═══════════════════════════════════════════════════════════════════════════
+  // Q3 · quét media mồ côi trước runApp
+  // ═══════════════════════════════════════════════════════════════════════════
+  group('Q3 bootstrap dọn tệp media mồ côi', () {
+    test('xóa tệp không được snapshot tham chiếu và giữ tệp ảnh đang được tham chiếu', () async {
+      final media = FileMediaStorage(dir);
+      final orphan = ((await media.saveBytes([1], extension: 'jpg')) as Ok<String>).value;
+      final referenced = ((await media.saveBytes([2], extension: 'jpg')) as Ok<String>).value;
+      final people = sample.persons.toList()
+        ..[0] = sample.persons.first.copyWith(photoPath: referenced);
+      final demo = FamilyState(sample.copyWith(persons: people), const []);
+
+      await boot(demo: demo);
+
+      expect(await media.exists(orphan), isFalse, reason: 'tệp không có trong snapshot phải được dọn');
+      expect(await media.exists(referenced), isTrue, reason: 'tệp được snapshot tham chiếu phải còn');
+    });
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════════
   // Q8' · release dùng persistent, không in-memory
   // ═══════════════════════════════════════════════════════════════════════════
   group("Q8' release + bootstrap", () {
