@@ -9,7 +9,7 @@ import 'package:nepnha/app/app.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
 import 'package:nepnha/features/account/routes.dart';
-import 'package:nepnha/features/auth/routes.dart';
+import 'package:nepnha/presentation/auth/routes.dart';
 import 'package:nepnha/features/backup/routes.dart';
 import 'package:nepnha/features/calendar/routes.dart';
 import 'package:nepnha/features/customs/routes.dart';

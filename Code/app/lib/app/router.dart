@@ -2,7 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../features/account/routes.dart';
-import '../features/auth/routes.dart';
+import '../presentation/auth/routes.dart';
 import '../features/backup/routes.dart';
 import '../features/calendar/routes.dart';
 import '../features/customs/routes.dart';
