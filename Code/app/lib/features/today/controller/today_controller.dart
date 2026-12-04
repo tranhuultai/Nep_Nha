@@ -2,13 +2,15 @@ import 'package:nepnha_core/nepnha_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../family_rules/controller/family_rules_controller.dart';
+import '../../reminders/controller/reminders_controller.dart';
 import '../ui/strings_vi.dart';
 
 part 'today_controller.g.dart';
 
-// shortcut: seam quyền thông báo luôn true cho tới khi 3.3 có NotificationService; 3.3 thay thân hàm này.
+/// Quyền thông báo cho mục Cần xem (story 3.3 AC3); test override seam này.
 @riverpod
-Future<bool> notificationsAllowed(Ref ref) async => true;
+Future<bool> notificationsAllowed(Ref ref) =>
+    ref.watch(notificationsEnabledProvider.future);
 
 typedef UpcomingGio = ({GioOccurrence gio, String name, SolarDate? tienThuong});
 
