@@ -1,15 +1,81 @@
-# Danh mục nguồn (ADR-017). Khung do kỹ sư nội dung tạo; người soạn bổ sung và xác nhận bậc.
-# Mục dưới đây trích từ danh mục tài liệu tham khảo của ThuyetMinhChiTiet_2 (mục [14], [15], [16]),
-# dùng cho thẻ ranh giới nội dung (Bảng 2.1). TODO(người soạn): xác nhận bậc A-D theo phiếu đăng ký
-# và bổ sung các nguồn còn lại (sách bậc B cho văn khấn, xưng hô, bàn thờ...).
+# Danh mục nguồn (ADR-017). Thẻ ghi nguồn trùng (title, publisher) với mục dưới đây thì dùng chung id.
+# Bậc theo Bảng 2.2: A văn bản nhà nước; B sách của nhà xuất bản, bài tạp chí khoa học.
 sources:
+  - id: blds-2015
+    tier: A
+    title: Bộ luật Dân sự số 91/2015/QH13
+    publisher: Quốc hội
+    year: 2015
+  - id: cd-11-2024
+    tier: A
+    title: Công điện 11/CĐ-TTg ngày 30/01/2024 về việc bảo đảm nếp sống văn minh, an toàn, tiết kiệm trong các hoạt động tín ngưỡng, tôn giáo
+    publisher: Thủ tướng Chính phủ
+    year: 2024
+  - id: qd-308-2005
+    tier: A
+    title: Quy chế thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội, ban hành kèm theo Quyết định 308/2005/QĐ-TTg
+    publisher: Thủ tướng Chính phủ
+    year: 2005
   - id: tt-04-2011-bvhttdl
     tier: A
     title: Thông tư 04/2011/TT-BVHTTDL quy định về việc thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội
     publisher: Bộ Văn hóa, Thể thao và Du lịch
     year: 2011
+  - id: dhsphn-62-7-2017
+    tier: B
+    title: Một số nét về tín ngưỡng thờ cúng tổ tiên của người Việt trong xã hội hiện đại ở Thành phố Hồ Chí Minh (Mai Trọng An Vinh)
+    publisher: Tạp chí Khoa học Trường Đại học Sư phạm Hà Nội, tập 62, số 7
+    year: 2017
+  - id: nctg-12-2013
+    tier: B
+    title: Bàn thêm về thờ cúng Tổ tiên (Nguyễn Đức Lữ)
+    publisher: Tạp chí Nghiên cứu Tôn giáo, số 12-2013
+    year: 2013
+  - id: ngonngu-12-2025
+    tier: B
+    title: Sự phân bố các biến thể của từ chỉ “mẹ” trong phương ngữ Bắc (Nguyễn Tài Thái)
+    publisher: Tạp chí Ngôn ngữ, số 12
+    year: 2025
+  - id: nnds-183-184-2011
+    tier: B
+    title: Từ xưng gọi trong phương ngữ Bắc (Phạm Văn Hảo)
+    publisher: "Tạp chí Ngôn ngữ & Đời sống, số 1+2 (183+184)"
+    year: 2011
+  - id: nnds-204-2012
+    tier: B
+    title: Các cặp từ “bây-mầy”, “chị-chế”, “anh-hia” trong xưng hô của người miền Tây Nam Bộ (Hồ Xuân Mai)
+    publisher: "Tạp chí Ngôn ngữ & Đời sống, số 10 (204)"
+    year: 2012
+  - id: tcgd-24-8-2024
+    tier: B
+    title: Triết lí nhân sinh trong tín ngưỡng thờ cúng tổ tiên của cộng đồng người Việt ở Nam Bộ (Lê Thị Son)
+    publisher: Tạp chí Giáo dục, tập 24, số 8
+    year: 2024
+  - id: triethoc-10-2025
+    tier: B
+    title: Sự truyền bá Gia lễ ở Joseon và Việt Nam qua “Sách hành lễ”, tiếp theo (Hứa Di Linh, Hoàng Minh Quân dịch)
+    publisher: Tạp chí Triết học, số 10 (406)
+    year: 2025
+  - id: ttkhxh-5-2021
+    tier: B
+    title: Thờ cúng tổ tiên của người Việt hiện nay (Lưu Thị Thu Thủy, Bùi Thị Minh Phượng)
+    publisher: Tạp chí Thông tin Khoa học xã hội, số 5-2021
+    year: 2021
+  - id: vnpt-1973
+    tier: B
+    title: Việt Nam phong tục (Phan Kế Bính)
+    publisher: Nhà xuất bản Khai Trí, Sài Gòn
+    year: 1973
   - id: nd-110-2018
     tier: A
     title: Nghị định 110/2018/NĐ-CP quy định về quản lý và tổ chức lễ hội
     publisher: Chính phủ
     year: 2018
+  - id: van-khan-co-truyen-vn
+    tier: B
+    title: Văn khấn cổ truyền Việt Nam
+    publisher: Nhà xuất bản Văn hóa Thông tin
+  - id: toan-anh-nep-cu
+    tier: B
+    title: Nếp cũ (Toan Ánh)
+    publisher: Nhà xuất bản Trẻ

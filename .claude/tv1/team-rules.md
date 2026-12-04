@@ -13,6 +13,9 @@
 | Git for Windows (Git Bash) | Claude Code chạy lệnh hook bằng Git Bash; thiếu Git Bash thì hook chạy bằng PowerShell, `|| exit 2` lỗi cú pháp và hook **không chặn** | Git 2.56.1 |
 | Flutter 3.50.1 (Dart 3.14.0) tại `C:\dev\flutter` | `dart test`, `flutter test` (cùng bản với TV2) | đã cài, PATH user |
 | Plugin `superpowers` 7.0.2 (phạm vi user) | skill `superpowers:*` gắn trong agent | đã cài |
+| Claude Code ≥ 2.1.335 | trường `effort` trong frontmatter agent, `onFailure: block` của hook, biến `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS`, `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH` | 2.1.335 (03/12) |
+
+**Thư mục mở Claude Code:** gốc repo `Nep_Nha` (nơi có `.claude/`), giống TV2 (chốt 30/11). Mở tại `Code/` thì không nạp agent, hook, `settings.local.json`. Câu "mở từ `Code/`" chỉ áp dụng sau khi H-TV1-001 được hai người duyệt và thực hiện.
 
 Android SDK chưa cần cho phần TV1 (không build APK). BMAD (`bmad-planning-orchestrator`) chưa cài: hỏi TV2 nguồn cài; trong lúc chờ, Tech Lead đọc thẳng file trong `Code/bmad-output/`.
 
@@ -48,9 +51,9 @@ Mọi đường dẫn trên tính từ `Code/`. Mọi agent được ghi `.claud
 
 Lệnh shell bị chặn: `git add|commit|push|merge|rebase|stash|apply|checkout|switch|reset|clean|tag…`, `firebase`, phát hành, symlink/junction, `$( )` và dấu `` ` ``, `bash -c`, `powershell`, `cmd /c`, `eval`, `source`, interpreter inline có ghi file, giải nén không ghi rõ đích, `dart format .`, `dart pub add`. Công cụ PowerShell bị chặn với agent TV1 (dùng Bash). Chỉ `tv1-tech-lead` được gọi 4 agent TV1 còn lại; không agent nào được gọi `general-purpose` hay agent khác.
 
-**Guard không phải sandbox.** Script tự ghi file (`python x.py`, `dart run x.dart`) không phân tích được; `py -3 .claude/tv1/audit_scope.py` và review PR là lớp kiểm cuối. Phiên chính của Claude Code không đi qua guard; trên máy TV1 phiên chính bị chặn bằng `permissions.deny` trong `.claude/settings.local.json` (file cục bộ, không có trên GitHub).
+**Guard không phải sandbox.** Script tự ghi file (`python x.py`, `dart run x.dart`) không phân tích được; `py -3 .claude/tv1/audit_scope.py` và review PR là lớp kiểm cuối. Phiên chính của Claude Code không đi qua guard. Phiên chính chỉ bị chặn bằng `permissions.deny` trong `.claude/settings.local.json` (file cục bộ, không có trên GitHub); từ 03/12 danh sách này rỗng, nên phiên chính không bị chặn gì: người dùng chịu trách nhiệm, audit và review PR là lớp kiểm.
 
-**Lệnh hook (chốt 29/11/2026, giống TV2):** `py -3 "$CLAUDE_PROJECT_DIR/.claude/tv1/guard_scope.py" tv1-<vai trò> || exit 2`. Claude Code chỉ chặn khi hook trả **đúng mã 2**; `|| exit 2` biến lỗi thiếu Python hoặc thiếu script thành chặn. Hook trong frontmatter chỉ chạy khi thư mục đã được tin cậy (workspace trust).
+**Lệnh hook (chốt 29/11/2026, giống TV2; thêm `onFailure: block` 03/12):** `py -3 "$CLAUDE_PROJECT_DIR/.claude/tv1/guard_scope.py" tv1-<vai trò> || exit 2`, kèm `onFailure: block`. Claude Code chỉ chặn khi hook trả **đúng mã 2**; `|| exit 2` biến lỗi thiếu Python hoặc thiếu script thành chặn; `onFailure: block` chặn cả khi hook không khởi động được, quá thời gian, hoặc trả mã khác 0 và 2 (ví dụ hook bị chạy bằng PowerShell vì thiếu Git Bash). Hook trong frontmatter chỉ chạy khi thư mục đã được tin cậy (workspace trust).
 
 ### 2a. Đường dẫn trên máy TV1
 Repo nằm trong OneDrive, thư mục `Tài liệu` lưu trên đĩa **không ở dạng NFC**. Gõ lại đường dẫn tuyệt đối có chữ `Tài liệu` sẽ trỏ tới một thư mục khác (bản sao ma). Quy tắc: dùng **đường dẫn tương đối** trong Bash, và với Write/Edit dùng đường dẫn ngắn 8.3 của repo (`C:\Users\TUF\OneDrive\TAILIU~1\UTH(WS~1\DOANTH~1\Nep_Nha\...`). Guard chặn đường dẫn chỉ khác gốc ở dạng Unicode.
@@ -93,17 +96,45 @@ NGƯỜI DÙNG DUYỆT (cổng 2) → người dùng commit, push, mở PR cho T
 ```
 Story `estimate_hours ≤ 3`: Tech Lead gộp review và kiểm DoD, vẫn bắt buộc RED→GREEN, audit, bằng chứng.
 
-## 5a. Tiết kiệm hạn mức
-- Tất cả agent dùng Sonnet; chỉ chuyển Tech Lead sang Opus khi người dùng yêu cầu.
-- Không gọi cả 5 agent cùng lúc; tối đa 2 agent song song khi file rời nhau; ưu tiên tiếp tục agent đã chạy.
-- Prompt giao việc chỉ gồm: story id, AC liên quan, danh sách file, lệnh kiểm chứng, đường dẫn tới plan.
+- **Tech Lead là đầu mối duy nhất.** Chỉ Tech Lead (chạy bằng `claude --agent tv1-tech-lead`) gọi 4 agent còn lại; agent khác không gọi agent nào (không có công cụ Agent, guard chặn, độ sâu 1).
+- **RED trước GREEN:** không gọi developer khi QA chưa có output thất bại thật, trừ story không có phần cài đặt; khi đó Tech Lead ghi lý do vào plan.
+- **QA độc lập:** QA không viết mã sản phẩm của story mình kiểm, tự chạy lại test, không lấy lời của developer làm bằng chứng. QA thất bại → trả developer sửa, QA chạy lại.
+- **Tạm dừng (03/12/2026):** nhóm chốt không mở story hay gói mới cho tới khi hai người thống nhất plan chung. `active-story.json` của gói T1 chỉ giữ để audit.
+
+## 5a. Mô hình, effort, tài nguyên
+| Agent | Model | Effort | Lý do |
+|---|---|---|---|
+| tv1-tech-lead | opus | high | Phân tích kiến trúc, AC, phân công, review ADR/bảo mật: sai ở đây lan ra mọi story |
+| tv1-core-algorithm | sonnet | high | Thuật toán lịch, đồ thị gia phả cần đúng biên; khối lượng mã lớn |
+| tv1-knowledge-engineer | sonnet | medium | Pipeline, schema theo mẫu có sẵn; Tech Lead nâng `high` khi logic phức tạp (ghi lý do trong plan) |
+| tv1-flutter-developer | sonnet | medium | Màn hình theo khuôn có sẵn; nâng `high` khi trạng thái phức tạp, tích hợp hoặc lỗi kiến trúc |
+| tv1-qa-research | opus | high | Kiểm độc lập phải bắt được lỗi mà developer bỏ sót |
+
+- `model` và `effort` đặt trong frontmatter. Không đặt `CLAUDE_CODE_SUBAGENT_MODEL`, `CLAUDE_CODE_SUBAGENT_EFFORT`, `CLAUDE_CODE_EFFORT_LEVEL` trên máy TV1 (ghi đè frontmatter). Tài khoản không dùng được Opus thì báo người dùng, không tự đổi model.
+- `.claude/settings.local.json` (máy TV1) đặt `CLAUDE_CODE_MAX_CONCURRENT_SUBAGENTS=2` và `CLAUDE_CODE_MAX_SUBAGENT_SPAWN_DEPTH=1` (subagent không gọi subagent). Không bật Agent Teams.
+- Mỗi lúc một story; tối đa 2 agent song song khi file rời nhau; ưu tiên tiếp tục agent đã chạy; không gọi agent không liên quan, không dùng `general-purpose` thay agent TV1.
 - Đọc `.claude/tv1/work/progress.md` và story hiện tại trước; không phân tích lại cả repo mỗi phiên.
+
+## 5b. Gói công việc (Tech Lead truyền đủ mỗi lần gọi agent)
+Subagent chạy trong ngữ cảnh riêng, không biết những gì Tech Lead đã đọc. Mỗi lần gọi ghi đủ 12 mục, hoặc trỏ tới mục tương ứng trong `.claude/tv1/work/<story-id>.plan.md`:
+1. Story ID · 2. Mục tiêu · 3. AC liên quan (nguyên văn) · 4. Phụ thuộc · 5. ADR liên quan · 6. File được ghi (khớp `active-story.json`) · 7. File chỉ đọc · 8. Ràng buộc cài đặt · 9. Yêu cầu test · 10. Lệnh kiểm chứng · 11. Sản phẩm phải giao · 12. Điều kiện dừng và báo BLOCKED.
 
 ## 6. Báo cáo bắt buộc của mọi agent
 ```
-Story: <id> · Agent: <tên> · Trạng thái: DONE | BLOCKED | CHƯA KIỂM CHỨNG
-File đã ghi: <danh sách>
-Lệnh đã chạy + kết quả thật (rút gọn, có exit code)
-AC đã đáp ứng: #.. · AC chưa: #.. (lý do)
-Rủi ro / handoff: <link .claude/tv1/handoffs/...> hoặc "không"
+STORY: <id>
+AGENT: <tên>
+STATUS: DONE | BLOCKED | NOT VERIFIED
+OBJECTIVE:
+FILES_CHANGED:
+AC_COMPLETED:
+AC_NOT_COMPLETED: (lý do)
+TESTS_EXECUTED:
+COMMANDS:
+EXIT_CODES:
+RESULTS: (output thật, rút gọn)
+RISKS:
+BLOCKERS: (link .claude/tv1/handoffs/... hoặc "không")
+HANDOFF_TO:
+NEXT_ACTION:
 ```
+DONE chỉ khi có lệnh đã chạy và output thật. Không chạy được thì NOT VERIFIED (CHƯA KIỂM CHỨNG) kèm lý do.

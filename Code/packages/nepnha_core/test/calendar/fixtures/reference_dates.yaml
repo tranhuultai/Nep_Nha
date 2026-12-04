@@ -2,84 +2,86 @@
 # Mỗi dòng: id, tz (utc7|utc8), solar (YYYY-MM-DD), lunar {year, month, day, leap}, source.
 #
 # Nguồn (không ghi nguồn nào ngoài hai nguồn dưới đây; chỗ nào không chắc thì KHÔNG đưa vào):
-#   [TASK]  Ngày tham chiếu do nhóm TV1 cung cấp cho story 2.1 (phiên workflow 29/11/2026):
-#           Tết 2007 (UTC+7 = 17/02/2007, UTC+8 = 18/02/2007), Tết 1985 (UTC+7 = 21/01/1985,
-#           UTC+8 = 20/02/1985), Tết 2020 = 25/01/2020, 2023 = 22/01/2023, 2024 = 10/02/2024,
-#           2025 = 29/01/2025.
+#   [WP-TET]  Wikipedia tiếng Việt, "Tết Nguyên Đán", bảng ngày Tết theo năm con giáp (ngày dương của
+#             mùng 1 Tết tại Việt Nam) và mục lịch sử (Tết Mậu Thân 1968: miền Bắc 29/1, miền Nam 30/1).
+#             https://vi.wikipedia.org/wiki/T%E1%BA%BFt_Nguy%C3%AAn_%C4%90%C3%A1n, truy cập 04/12/2026.
+#   [WP-VNCAL] Wikipedia tiếng Anh, "Vietnamese calendar": Tết 1985 ở Việt Nam 21/01/1985, ở Trung Quốc
+#             20/02/1985. https://en.wikipedia.org/wiki/Vietnamese_calendar, truy cập 04/12/2026.
+#   [HKO]     Đài Thiên văn Hồng Kông (Hong Kong Observatory), "公曆與農曆日期對照表" (bảng đối chiếu dương - âm
+#             lịch, tính theo UTC+8) năm tương ứng: https://www.hko.gov.hk/tc/gts/time/calendar/text/files/T<năm>c.txt,
+#             truy cập 04/12/2026. Chỉ dùng cho ca tz: utc8.
 #   [TM-B5.3] ThuyetMinhChiTiet_2 mục 5.2, Bảng 5.3 "Bộ ngày thử và kết quả mong đợi" (hàng
 #           17/2/2007 và 10/2/1985). Thuyết minh tự ghi là các hàng này "cần được đối chiếu với lịch
-#           tham chiếu có nguồn"; hai hàng ở đây khớp (không mâu thuẫn) với ngày Tết của [TASK].
+#           tham chiếu có nguồn"; hai hàng ở đây khớp với [WP-TET] và [HKO].
 #
-# TODO(người soạn): đối chiếu từng dòng với lịch tham chiếu độc lập (ví dụ lịch của Hồ Ngọc Đức,
-# lịch Thiên văn) và ghi số hiệu/ngày truy cập vào cột source trước khi bảo vệ.
+# Mọi dòng đã đối chiếu với [WP-TET], [WP-VNCAL] hoặc [HKO] (04/12/2026), ghi ở cột source.
 #
-# Các ca tháng nhuận 2020 (nhuận tháng 4) và 2023 (nhuận tháng 2) nằm trong
-# `leap_years` (theo UTC+7, nguồn [TASK]); test kiểm cấu trúc tháng, không kiểm ngày dương cụ thể
-# vì chưa có nguồn truy được cho các ngày đó.
+# Các ca tháng nhuận 2020 (nhuận tháng 4, từ 23/05/2020) và 2023 (nhuận tháng 2, từ 22/03/2023) nằm trong
+# `leap_years` theo UTC+8, nguồn [HKO]. Tháng nhuận theo UTC+7 được kiểm ở bài quét (đối chiếu PyEphem).
 
 reference_dates:
   - id: TET-2007-UTC7
     tz: utc7
     solar: "2007-02-17"
     lunar: {year: 2007, month: 1, day: 1, leap: false}
-    source: "[TASK]; [TM-B5.3] hàng 'Mất 17/2/2007' (mùng 1 tháng Giêng Đinh Hợi)"
+    source: "[WP-TET] Tết Đinh Hợi 17/02/2007; [TM-B5.3] hàng 'Mất 17/2/2007' (mùng 1 tháng Giêng Đinh Hợi)"
   - id: TET-2007-UTC8
     tz: utc8
     solar: "2007-02-18"
     lunar: {year: 2007, month: 1, day: 1, leap: false}
-    source: "[TASK]"
+    source: "[HKO] 2007: 18/02/2007 là mùng 1 tháng Giêng"
   - id: CHAP-2006-30-UTC8
     tz: utc8
     solar: "2007-02-17"
     lunar: {year: 2006, month: 12, day: 30, leap: false}
-    source: "[TM-B5.3] hàng 'Mất 17/2/2007', cột UTC+8: 30 tháng Chạp Bính Tuất"
+    source: "[TM-B5.3] hàng 'Mất 17/2/2007', cột UTC+8: 30 tháng Chạp Bính Tuất; [HKO] 2007: 17/02/2007 là ngày 30"
   - id: TET-1985-UTC7
     tz: utc7
     solar: "1985-01-21"
     lunar: {year: 1985, month: 1, day: 1, leap: false}
-    source: "[TASK]"
+    source: "[WP-TET] Tết Ất Sửu 21/01/1985; [WP-VNCAL]"
   - id: TET-1985-UTC8
     tz: utc8
     solar: "1985-02-20"
     lunar: {year: 1985, month: 1, day: 1, leap: false}
-    source: "[TASK]"
+    source: "[HKO] 1985: 20/02/1985 là mùng 1 tháng Giêng; [WP-VNCAL]"
   - id: D-1985-02-10-UTC7
     tz: utc7
     solar: "1985-02-10"
     lunar: {year: 1985, month: 1, day: 21, leap: false}
-    source: "[TM-B5.3] hàng 'Mất 10/2/1985': 21 tháng Giêng Ất Sửu"
+    source: "[TM-B5.3] hàng 'Mất 10/2/1985': 21 tháng Giêng Ất Sửu; suy từ [WP-TET] (Tết 21/01/1985, cộng 20 ngày)"
   - id: D-1985-02-10-UTC8
     tz: utc8
     solar: "1985-02-10"
     lunar: {year: 1984, month: 12, day: 21, leap: false}
-    source: "[TM-B5.3] hàng 'Mất 10/2/1985', cột UTC+8: 21 tháng Chạp Giáp Tý"
+    source: "[TM-B5.3] hàng 'Mất 10/2/1985', cột UTC+8: 21 tháng Chạp Giáp Tý; [HKO] 1985: 10/02/1985 là ngày 21 tháng Chạp"
   - id: TET-2020-UTC7
     tz: utc7
     solar: "2020-01-25"
     lunar: {year: 2020, month: 1, day: 1, leap: false}
-    source: "[TASK]"
+    source: "[WP-TET] Tết Canh Tý 25/01/2020"
   - id: TET-2023-UTC7
     tz: utc7
     solar: "2023-01-22"
     lunar: {year: 2023, month: 1, day: 1, leap: false}
-    source: "[TASK]"
+    source: "[WP-TET] Tết Quý Mão 22/01/2023"
   - id: TET-2024-UTC7
     tz: utc7
     solar: "2024-02-10"
     lunar: {year: 2024, month: 1, day: 1, leap: false}
-    source: "[TASK]"
+    source: "[WP-TET] Tết Giáp Thìn 10/02/2024"
   - id: TET-2025-UTC7
     tz: utc7
     solar: "2025-01-29"
     lunar: {year: 2025, month: 1, day: 1, leap: false}
-    source: "[TASK]"
+    source: "[WP-TET] Tết Ất Tỵ 29/01/2025"
 
-# Năm nhuận theo UTC+7 (nguồn [TASK]): tháng nhuận là tháng thứ leap_month.
+# Năm nhuận theo UTC+8 (nguồn [HKO]): tháng nhuận là tháng thứ leap_month.
 leap_years:
-  - {year: 2020, leap_month: 4, tz: utc7, source: "[TASK]"}
-  - {year: 2023, leap_month: 2, tz: utc7, source: "[TASK]"}
+  - {year: 2020, leap_month: 4, tz: utc8, source: "[HKO] 2020: 閏四月 bắt đầu 23/05/2020"}
+  - {year: 2023, leap_month: 2, tz: utc8, source: "[HKO] 2023: 閏二月 bắt đầu 22/03/2023"}
 
-# Năm không nhuận (suy ra từ [TASK]: từ Tết 2020 đến Tết 2021 là năm nhuận; 2021 không được nêu nhuận).
+# Năm không nhuận: 2021 ([HKO] 2021 không có tháng nhuận; [WP-TET] Tết Tân Sửu 12/02/2021).
 # Chỉ dùng cho TC09 "mùng 1 tháng Giêng nhuận năm 2021" (thuyết minh, mục TC09): ngày không tồn tại.
 no_leap_years:
   - {year: 2021, tz: utc7, source: "ThuyetMinhChiTiet_2 TC09 (nhập mùng 1 tháng Giêng nhuận năm 2021 phải báo không tồn tại)"}

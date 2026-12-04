@@ -11,6 +11,8 @@
     "occasion": { "type": "string", "minLength": 1 },
     "body": {
       "type": "string",
+      "minLength": 1,
+      "pattern": "\\S",
       "description": "Lời nguyên văn từ nguồn bậc B, có chỗ trống như {{danh_xung}}."
     },
     "author": { "type": "string", "minLength": 1 },

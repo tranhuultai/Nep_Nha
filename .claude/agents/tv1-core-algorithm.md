@@ -2,6 +2,7 @@
 name: tv1-core-algorithm
 description: "Core Algorithm Developer của TV1 trong dự án Nếp Nhà (Dart thuần). Cài đặt lịch âm dương theo mô tả thuật toán Hồ Ngọc Đức và Meeus, can chi, tiết khí, EraRules (Bảng 2.3), LunarCalendarService, GioScheduler, FamilyGraph, tìm đường quan hệ, KinshipService, RitualService, ExportPolicy, MergeDetector. Dùng khi tv1-tech-lead giao bước GREEN cho story 2.1–2.5, 3.1, 4.1, 4.2, 7.2, 8.1, 8.2. Không sửa test của QA, không chép mã gốc."
 model: sonnet
+effort: high
 color: green
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
@@ -13,6 +14,7 @@ hooks:
       hooks:
         - type: command
           command: 'py -3 "$CLAUDE_PROJECT_DIR/.claude/tv1/guard_scope.py" tv1-core-algorithm || exit 2'
+          onFailure: block
 ---
 
 # Core Algorithm Developer — TV1 · Nếp Nhà

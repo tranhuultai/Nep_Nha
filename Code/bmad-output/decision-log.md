@@ -75,3 +75,10 @@ or delete past entries — supersede them with a new entry that references the o
 - 2026-11-29 — Hạn nộp (TV1 xác nhận): bản hoàn thiện nộp trước **23:59 ngày 02/12/2026**, giữ đủ phạm vi, không cắt chức năng. Mốc 23/12, 28/12 trong project-context.md, parallelization-plan.md, waves.json không còn dùng để xếp lịch; chờ TV2 xác nhận để cập nhật các file đó.
 
 - 2026-11-29 — D1, D8 (TV1 đề xuất, chờ TV2 đồng ý): TV1 tự tạo `packages/nepnha_core/pubspec.yaml` trong story 1.2 thay cho ngoại lệ X1, và 1.2 merge trước 1.1. Khi 1.1 tạo `pubspec.yaml` gốc dạng workspace thì thêm dòng `resolution: workspace` vào pubspec lõi. Lý do: AC #4 của 1.2 cần chạy `dart pub deps --no-dev` và `dart test`, mà 1.1 lại cần `NepNhaFailure` của 1.2 (H-002).
+
+### 2026-12-04 — K6: §6.1 architecture.md theo API lõi đã cài
+- **Decision:** Sửa 8 chữ ký ở §6.1 cho khớp mã `nepnha_core` (convertDeathDate, gioSchedule, planReminders, planAddRelative, address, ask, promptsFor, fillRitual): lỗi nghiệp vụ trả `Result`/`Err` thay vì kiểu trả về riêng; tên kiểu theo mã (`KinshipAddress`, `QaReply`, `PromptSuggestion`, `RitualFill`, `AddRelativePlan`, `GioScheduleResult`); thêm tham số `Clock`, `FamilyRules` đã dùng thật. Không đổi mã.
+- **Rationale:** Báo cáo đánh giá 30/11 (K6) ghi §6.1 lệch mã ở 8 hàm; TV2 đang theo `docs/modules/core-*.md`. Mã đã có test và đang dùng ở app, nên sửa tài liệu theo mã.
+- **Made by:** TV1 (Trần Hữu Tài). **Chờ TV2 duyệt** qua review PR.
+- **Supersedes:** chữ ký cũ ở §6.1 (2026-11-28)
+

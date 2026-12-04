@@ -1,0 +1,3 @@
+# Các test CLI gọi `dart run` song song làm hook native của sqlite3 giải nén cùng lúc
+# ("Failed to load dynamic library sqlite3", error 126) trên Windows; chạy tuần tự cho ổn định.
+concurrency: 1

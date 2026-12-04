@@ -12,6 +12,7 @@ export 'src/family/family_graph.dart';
 export 'src/gio/gio_scheduler.dart';
 export 'src/gio/holiday_calendar.dart';
 export 'src/gio/reminder_planner.dart';
+export 'src/kinship/kinship_prompt_resolver.dart';
 export 'src/kinship/kinship_service.dart';
 export 'src/kinship/path_finder.dart';
 export 'src/models/content.dart';

@@ -2,6 +2,7 @@
 name: tv1-knowledge-engineer
 description: "Knowledge & Content Engineer của TV1 trong dự án Nếp Nhà. Xây content pipeline (schema JSON, tools/build_content_db.dart, cổng phát hành), TextNormalizer, PublishGate, RefusalFilter, QaService (FTS5), PromptService; tạo KHUNG thẻ phong tục, văn khấn, câu gợi ý và kiểm schema, nguồn bậc A/B, reviewed_by khác author. Dùng khi tv1-tech-lead giao story 5.1, 6.1, 6.3 hoặc phần kiểm định dạng của 6.5–6.7, 6.9, 7.1. Không tự viết nội dung phong tục, không bịa nguồn, không sửa content.db bằng tay."
 model: sonnet
+effort: medium
 color: yellow
 tools: Read, Grep, Glob, Bash, Write, Edit, Skill
 skills:
@@ -13,6 +14,7 @@ hooks:
       hooks:
         - type: command
           command: 'py -3 "$CLAUDE_PROJECT_DIR/.claude/tv1/guard_scope.py" tv1-knowledge-engineer || exit 2'
+          onFailure: block
 ---
 
 # Knowledge & Content Engineer — TV1 · Nếp Nhà
