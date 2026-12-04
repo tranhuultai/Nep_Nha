@@ -362,7 +362,7 @@ stories:
     status: backlog
     file: "bmad-output/stories/3.2.today-calendar-screens.story.md"
     parallel_set: 5
-    owner: "TV2"
+    owner: "TV1"
     estimate_hours: 7
     planned_sprint: "S3a"
     dependencies:
@@ -379,7 +379,7 @@ stories:
     status: backlog
     file: "bmad-output/stories/3.3.reminders-ics-invite.story.md"
     parallel_set: 5
-    owner: "TV2"
+    owner: "TV1"
     estimate_hours: 7
     planned_sprint: "S3a"
     dependencies:
@@ -397,7 +397,7 @@ stories:
     status: backlog
     file: "bmad-output/stories/3.4.family-rules-screen.story.md"
     parallel_set: 5
-    owner: "TV2"
+    owner: "TV1"
     estimate_hours: 3
     planned_sprint: "S3b"
     dependencies:
@@ -709,7 +709,7 @@ stories:
     status: backlog
     file: "bmad-output/stories/8.3.nepnha-archive.story.md"
     parallel_set: 4
-    owner: "TV2"
+    owner: "TV1"
     estimate_hours: 6
     planned_sprint: "S4a"
     dependencies:
@@ -727,7 +727,7 @@ stories:
     status: backlog
     file: "bmad-output/stories/8.4.pdf-book-export.story.md"
     parallel_set: 5
-    owner: "TV2"
+    owner: "TV1"
     estimate_hours: 7
     planned_sprint: "S4a"
     dependencies:
