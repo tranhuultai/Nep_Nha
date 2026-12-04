@@ -12,7 +12,7 @@ import '../features/family_rules/routes.dart';
 import '../presentation/family_tree/routes.dart';
 import '../features/kinship/routes.dart';
 import '../presentation/person/routes.dart';
-import '../features/recording/routes.dart';
+import '../presentation/recording/routes.dart';
 import '../features/reminders/routes.dart';
 import '../features/ritual/routes.dart';
 import '../features/today/routes.dart';
