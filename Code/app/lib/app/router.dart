@@ -6,7 +6,7 @@ import '../presentation/auth/routes.dart';
 import '../features/backup/routes.dart';
 import '../features/calendar/routes.dart';
 import '../features/customs/routes.dart';
-import '../features/death_date/routes.dart';
+import '../presentation/death_date/routes.dart';
 import '../features/export/routes.dart';
 import '../features/family_rules/routes.dart';
 import '../presentation/family_tree/routes.dart';

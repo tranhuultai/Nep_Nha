@@ -13,7 +13,7 @@ import 'package:nepnha/presentation/auth/routes.dart';
 import 'package:nepnha/features/backup/routes.dart';
 import 'package:nepnha/features/calendar/routes.dart';
 import 'package:nepnha/features/customs/routes.dart';
-import 'package:nepnha/features/death_date/routes.dart';
+import 'package:nepnha/presentation/death_date/routes.dart';
 import 'package:nepnha/features/export/routes.dart';
 import 'package:nepnha/features/family_rules/routes.dart';
 import 'package:nepnha/presentation/family_tree/routes.dart';
