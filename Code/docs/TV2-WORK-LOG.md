@@ -1,0 +1,46 @@
+# TV2 WORK LOG — Nếp Nhà
+
+Nhật ký hoạt động của TV2 trên nhánh `story/1.3-arch-4-layer-m1-m6`. Lập 04/12/2026 23:51 (UTC+7).
+
+Quy ước:
+- Giờ theo UTC+7. Giờ commit lấy từ ngày commit (committer date). Giờ bắt đầu và kết thúc của một mốc lấy từ tiêu đề báo cáo QA nội bộ khi có. Không có bằng chứng thì ghi "không ghi nhận".
+- Cột Agent: commit không ghi tên agent. Tên agent chỉ lấy từ báo cáo nội bộ của mốc đó hoặc từ phiên hiện tại.
+- Cột QA ghi kết quả theo báo cáo nội bộ của mốc, nhật ký này chưa chạy lại. Mục chưa chạy hoặc bị chặn ghi rõ "CHƯA KIỂM CHỨNG".
+- Nhật ký không chứa nội dung chi tiết của báo cáo AI hay kế hoạch.
+
+## Công việc đã hoàn thành (có commit)
+
+| Ngày | Bắt đầu | Kết thúc | Agent | Nhiệm vụ | Commit | Push | QA | Trạng thái |
+|---|---|---|---|---|---|---|---|---|
+| 02/12/2026 | không ghi nhận | 11:52 | tv2-data-backend (code), tv2-qa-security (QA) | M1: tách domain contracts, giữ tương thích CP1 | `f830187` | `origin/story/1.3…` (tổ tiên của `a99867f`) | flutter test 499 PASS, 0 FAIL, 0 SKIP; flutter analyze 0 issue | DONE |
+| 02/12/2026 | không ghi nhận | 19:57 | tv2-data-backend, tv2-qa-security | M2: tách data stores và repositories sau FamilyStore | `36bd1cd` | như trên | flutter test 874 PASS, 0 FAIL, 0 SKIP; flutter analyze 0 issue | DONE |
+| 04/12/2026 | không ghi nhận | 15:31 | chưa xác minh | Merge main `7ffce4b` (T1 + PKG-K #31) vào nhánh | `f66f69c` | như trên | CHƯA KIỂM CHỨNG | DONE |
+| 04/12/2026 | không ghi nhận | 16:18 | tv2-data-backend, tv2-qa-security | M3: chuyển in-memory media storage sau shim, test hợp đồng và danh tính kiểu | `90b585a`, `0ba7478`, `3dc8caa` | như trên | flutter test 1025 PASS, 2 FAIL (đã ghi trong báo cáo mốc), 0 SKIP; flutter analyze 0 issue | DONE, kèm 2 FAIL |
+| 04/12/2026 | không ghi nhận | 17:31 | tv2-flutter-developer, tv2-qa-security | M4: providers về composition root, 7 file data cũ thành shim export-only, test DI | `8b979c7`, `82a1591`, `d0afc70` | như trên | flutter test 1138 PASS, 2 FAIL, 0 SKIP; flutter analyze 0 issue. Kết luận CONDITIONAL | DONE, kèm 2 FAIL của TV1 |
+| 04/12/2026 | không ghi nhận | 20:06 | tv2-flutter-developer, tv2-qa-security | M5: dời 7 tệp routes sang `presentation/` | `5317d0b`, `76327b1`, `5daea29`, `c34025e`, `0357262`, `a683420`, `1c7a4a3` | như trên | flutter test 1138 PASS, 2 FAIL, 0 SKIP; flutter analyze 0 issue. Kết luận CONDITIONAL | DONE, kèm 2 FAIL của TV1 |
+| 04/12/2026 | không ghi nhận | 21:47 | tác giả: Trần Hữu Tài (TV1) | H-007: 2 controller kinship, ritual import DI canonical (cherry-pick `-x` từ `991ea2b`) | `0c8513b` | như trên | Xem dòng M6 | DONE |
+| 04/12/2026 | 21:54 | 22:05 | tv2-tech-lead (tổng hợp), tv2-qa-security, tv2-flutter-developer, tv2-data-backend | **M6: nghiệm thu kiến trúc story 1.3.** Không có commit riêng. Kiểm trên HEAD `0c8513b` | không có commit | HEAD `0c8513b` = `origin/story/1.3…` lúc kiểm | flutter test toàn app +1140, 0 FAIL, 0 SKIP (exit 0); flutter analyze 0 issue; không secret; diff trong phạm vi. CI GitHub: CHƯA KIỂM CHỨNG. Kết luận: PASS kỹ thuật M6, CONDITIONAL cho PR-1 | DONE |
+| 04/12/2026 | không ghi nhận | 22:53 | tác giả: hvt426 | Merge main `5cce8d0` (PR #33–#37) vào nhánh | `b340547` | như trên | Xem dòng PR-1 | DONE |
+| 04/12/2026 | không ghi nhận | 22:53 | tác giả: Trần Hữu Tài (TV1) | H-008: controller family_rules, pdf_export import DI canonical | `a99867f` | `origin/story/1.3…` = `a99867f` | Xem dòng PR-1 | DONE |
+| 04/12/2026 | 22:56 | 23:20 | tv2-tech-lead (tổng hợp), tv2-qa-security | Kiểm tích hợp PR-1 trên nhánh sau 2 merge và H-008. Chỉ kiểm tra | không có commit | không push | flutter test toàn app +1282, 0 FAIL, 0 SKIP; flutter analyze và dart analyze 0 issue. 3 bước CI bị Guard chặn: CHƯA KIỂM CHỨNG. Kết luận: CONDITIONAL | DONE |
+
+## Hoạt động không có commit (04/12/2026)
+
+| Bắt đầu | Kết thúc | Agent | Nhiệm vụ | QA | Trạng thái |
+|---|---|---|---|---|---|
+| không ghi nhận | trước 15:49 (theo thời gian ghi tệp kết quả của agent) | tv2-qa-security, tv2-tech-lead | Review PR #32 của TV1 (đã đóng, #33 thay thế): kết luận REQUEST CHANGES, không merge | Đọc diff, CI xanh trên SHA `62cf5d8`, dựng lại content.db trong thư mục tạm, không chạy flutter test | DONE |
+| không ghi nhận | 23:43 | phiên chính, không gọi agent con | Đối soát baseline với `origin/main` `7e5ce21` (chỉ đọc) | Dry-run `git merge-tree`: không conflict văn bản. Xung đột import shim ở `nepnha_controller.dart` là dự đoán, CHƯA KIỂM CHỨNG | DONE |
+| 23:48 | 23:49 | phiên chính | Backup: bundle toàn repo, nhánh `backup/story-1.3-a99867f`, bản sao 5 mục untracked | `git bundle verify` OK; checksum sha256 của 9 tệp trong bản sao khớp nguồn | DONE |
+| 23:49 | 23:50 | phiên chính | Fast-forward local `main` từ `0138369` lên `7e5ce21`, không checkout | `main` = `origin/main` = `7e5ce21`; HEAD nhánh TV2 vẫn `a99867f` | DONE |
+| 23:50 | 23:51 | phiên chính | Tạo bàn giao H-009 (TV1 đổi 2 import shim trong `nepnha_controller.dart`) | Không chạy test | DONE (tạo tệp), chờ TV1 nhận |
+
+## Đang chờ và bị chặn
+
+| Mục | Trạng thái | Lý do |
+|---|---|---|
+| H-009 | BLOCKED | Chờ TV1 xử lý và TV2 review commit |
+| Review 3 tệp Android của commit `cb2f980` (TV1 sửa tệp thuộc TV2) | WIP | Đã đọc diff, chờ người dùng xác nhận |
+| Merge `origin/main` vào nhánh TV2 | BLOCKED | Chờ H-009, review Android và xác minh ownership |
+| QA sau tích hợp (flutter, core, tools, analyze, kiến trúc, secret, Guard) | CHƯA KIỂM CHỨNG | Chưa tích hợp nên chưa chạy |
+| Nhánh `demo/tv1-noi-duong-demo` | KHÔNG TÍCH HỢP | Theo quyết định của người dùng |
+| `fix/tv1-k16-an-ten-nguoi-song` (K16) | CHƯA QUYẾT ĐỊNH | Cần quyết định riêng, không cherry-pick |
