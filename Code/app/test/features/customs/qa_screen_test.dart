@@ -222,6 +222,17 @@ void main() {
     'AC#4 lỗi mở dữ liệu: màn hỏi đáp không lộ chuỗi kỹ thuật và không ném lỗi',
     (t) async {
       await pumpCustoms(t, const QaScreen(), error: true);
+      // L1 (G1): phải hỏi thì nhánh lỗi mới chạy; trước đây test không hỏi nên không thể FAIL.
+      await _ask(t, 'Bàn thờ thử đặt ở đâu?');
+      _expectOnly('qa-error'); // không nhánh nào trong bốn nhánh thường hiện
+      expect(find.byKey(const Key('qa-error')), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(const Key('qa-error')),
+          matching: find.text(failureMessage(Unknown(StateError('x')))),
+        ),
+        findsOneWidget,
+      );
       expect(find.textContaining('hong-ky-thuat'), findsNothing);
       expect(find.textContaining('StateError'), findsNothing);
       expect(t.takeException(), isNull);

@@ -351,22 +351,22 @@ Theo Hình 4.3; thêm `card_fts` (FTS5: `q_accented`, `q_plain`, `card_id`) và 
 // calendar
 LunarDate toLunar(SolarDate d, CalendarTz tz);
 Result<SolarDate> toSolar(LunarDate l, CalendarTz tz);         // Err(InvalidLunarDate)
-ConversionOutcome convertDeathDate(DeathInput in_);             // options[], needsFamilyChoice, verified
+Result<ConversionOutcome> convertDeathDate({SolarDate? solar, LunarDate? lunar, int? year, Region? region}); // đúng một trong solar/lunar/year; options[], needsFamilyChoice, estimated
 CanChi canChiOfYear(int lunarYear);
 SolarDate solarTermDate(int year, int longitudeDeg);           // Thanh minh = 15
 // gio
-List<GioOccurrence> gioSchedule(Person p, DeathDate d, FamilyRules r, {int years = 20});
+GioScheduleResult gioSchedule(Person p, DeathDate d, FamilyRules r, {required Clock clock, int years = 20});
 List<HolidayOccurrence> holidays(int lunarYear, FamilyRules r);
-List<PlannedReminder> planReminders(List<GioOccurrence>, List<HolidayOccurrence>, {required SolarDate from, int days = 60});
+List<PlannedReminder> planReminders(List<GioOccurrence> gio, List<HolidayOccurrence> holidays, {required SolarDate from, required FamilyRules rules, int days = 60});
 // family
-FamilyGraph.build(FamilySnapshot s); int generationOf(String id); AddByRelationPlan planAddRelative(String fromId, RelationPath path);
+FamilyGraph.build(FamilySnapshot s); int generationOf(String id); Result<AddRelativePlan> planAddRelative(String fromId, List<RelativeStep> path, {String Function()? newId});
 // kinship
-Result<KinshipAnswer> address(String fromId, String toId, Region r);  // Err(OutOfScopeKinship)
+Result<KinshipAddress> address(String fromId, String toId, Region r);  // Err(OutOfScopeKinship); thiếu thứ sinh/giới tính -> nêu đủ khả năng ("bác/chú")
 // qa
-QaOutcome ask(String question);   // Answer(card) | Suggestions(≤3) | Refused | NoSourcedAnswer
+Result<QaReply> ask(String question);   // Ok(Answer(card) | Suggestions(≤3) | Refused) | Err(NoSourcedAnswer)
 // prompts / ritual / export
-List<Prompt> promptsFor(String tellerId, String subjectId);
-RitualDraft fillRitual(RitualTemplate t, String worshipperId, String deceasedId, SolarDate today);
+Result<List<PromptSuggestion>> promptsFor(String tellerId, String subjectId);
+Result<RitualFill> fillRitual(RitualTemplate t, String worshipperId, String deceasedId, SolarDate today);
 FamilySnapshot ExportPolicy.forRelatives(FamilySnapshot s, {bool includeLivingMedia});
 List<MergeCandidate> MergeDetector.find(FamilySnapshot local, FamilySnapshot incoming);
 // ports (adapters do app cài đặt)

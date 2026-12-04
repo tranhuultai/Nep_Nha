@@ -28,6 +28,7 @@ Future<List<String>> _pump(
   bool error = false,
   Size size = const Size(480, 3000),
   double textScale = 1,
+  FamilySnapshot? family,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -39,7 +40,7 @@ Future<List<String>> _pump(
     ProviderScope(
       overrides: [
         familyReaderProvider.overrideWithValue(
-          FakeFamilyReader(sampleFamily()),
+          FakeFamilyReader(family ?? sampleFamily()),
         ),
         contentReaderProvider.overrideWith(
           (ref) async => error ? throw StateError('hong-ky-thuat') : repo,
@@ -116,6 +117,30 @@ String _helper(WidgetTester tester, String key) =>
         .helperText ??
     '';
 
+/// Câu ghi chú AC2 (nguyên văn story 7.3).
+const _unconfirmed = 'cần người am hiểu xác nhận';
+
+const _fieldKeys = [
+  'ngay_am',
+  'can_chi',
+  'tin_chu',
+  'noi_o',
+  'danh_xung',
+  'ho_ten_nguoi_duoc_cung',
+];
+
+/// Khóa các ô đang trống trên màn.
+List<String> _emptyFields(WidgetTester tester) => [
+  for (final k in _fieldKeys)
+    if (tester
+        .widget<TextField>(find.byKey(Key('ritual-field-$k')))
+        .controller!
+        .text
+        .trim()
+        .isEmpty)
+      k,
+];
+
 void main() {
   group('AC#4 TC18, TC19', () {
     testWidgets(
@@ -179,17 +204,66 @@ void main() {
     );
 
     testWidgets(
-      'ô nơi ở chưa có dữ liệu: nhắc điền tay; điền xong thì hiện trong văn khấn',
+      'AC#2 ô nơi ở chưa có dữ liệu: ghi "cần người am hiểu xác nhận"; điền xong thì hiện trong văn khấn',
       (tester) async {
         await _pump(tester);
         await _select(tester, anId, khangId);
-        expect(_helper(tester, 'noi_o'), 'Chưa có, xin điền tay');
+        expect(_helper(tester, 'noi_o'), contains(_unconfirmed));
         await tester.enterText(
           find.byKey(const Key('ritual-field-noi_o')),
           'Thôn thử',
         );
         await tester.pumpAndSettle();
         expect(_ritualText(tester), contains('ngụ tại Thôn thử'));
+      },
+    );
+
+    testWidgets(
+      'AC#2 người được cúng chưa rõ tên (bà cô): MỌI ô trống ghi "cần người am hiểu xác nhận"',
+      (tester) async {
+        await _pump(tester);
+        await _select(tester, anId, baCoId);
+        final empty = _emptyFields(tester);
+        // Gia phả mẫu: bà cô chưa rõ tên, nơi ở chưa có: ít nhất hai ô này trống.
+        expect(empty, containsAll(['ho_ten_nguoi_duoc_cung', 'noi_o']));
+        for (final k in empty) {
+          expect(_helper(tester, k), contains(_unconfirmed), reason: k);
+        }
+      },
+    );
+
+    testWidgets(
+      'AC#2 người khấn chưa rõ tên: ô tín chủ trống ghi "cần người am hiểu xác nhận"',
+      (tester) async {
+        final base = sampleFamily();
+        await _pump(
+          tester,
+          family: base.copyWith(
+            persons: [
+              for (final p in base.persons)
+                p.id == anId
+                    ? p.copyWith(fullName: '', isUnknownName: true)
+                    : p,
+            ],
+          ),
+        );
+        await _select(tester, anId, khangId);
+        expect(_emptyFields(tester), contains('tin_chu'));
+        expect(_helper(tester, 'tin_chu'), contains(_unconfirmed));
+      },
+    );
+
+    testWidgets(
+      'AC#2 xóa trắng một ô tự điền (ngày âm): ô trống đó cũng ghi "cần người am hiểu xác nhận"',
+      (tester) async {
+        await _pump(tester);
+        await _select(tester, anId, khangId);
+        await tester.enterText(
+          find.byKey(const Key('ritual-field-ngay_am')),
+          '',
+        );
+        await tester.pumpAndSettle();
+        expect(_helper(tester, 'ngay_am'), contains(_unconfirmed));
       },
     );
 

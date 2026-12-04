@@ -268,4 +268,159 @@ void main() {
       expect(a.explanation, contains('mẹ'));
     });
   });
+
+  // K1 bao-cao-danh-gia 30/11 (K2): thiếu thứ sinh hoặc giới tính thì không đoán một cách gọi.
+  group('K2 thiếu dữ liệu thì nêu đủ các khả năng', () {
+    FamilySnapshot chu(Person Function(Person) edit) {
+      final snap = _snapshot(families['chu'] as YamlMap);
+      return snap.copyWith(
+        persons: [for (final p in snap.persons) p.id == 'chu' ? edit(p) : p],
+      );
+    }
+
+    test('không biết thứ sinh của em/anh cha: "bác/chú", vợ là "bác/thím"', () {
+      // copyWith không xóa được giá trị (null giữ nguyên) nên dựng lại người.
+      final snap = chu(
+        (p) => Person(
+          id: p.id,
+          fullName: p.fullName,
+          gender: p.gender,
+          fatherId: p.fatherId,
+        ),
+      );
+      for (final region in Region.values) {
+        final svc = KinshipService(snap);
+        expect(
+          _ok(svc.address('c', 'chu', region), 'chu $region').fromCallsTo,
+          'bác/chú',
+        );
+        expect(
+          _ok(svc.address('c', 'w', region), 'w $region').fromCallsTo,
+          'bác/thím',
+        );
+      }
+    });
+
+    test('không biết giới tính của em cha: "chú/cô"', () {
+      final snap = chu((p) => p.copyWith(gender: Gender.unknown));
+      expect(
+        _ok(
+          KinshipService(snap).address('c', 'chu', Region.north),
+          'chu',
+        ).fromCallsTo,
+        'chú/cô',
+      );
+    });
+  });
+
+  // PKG-K QA độc lập (4.2 AC#1, AC#2, K2): hai miền, chiều ngược, thứ miền Nam khi thiếu dữ liệu.
+  group('PKG-K K2 ca biên', () {
+    // Person.copyWith(x: null) không xóa giá trị nên dựng lại người khi cần bỏ birthOrder.
+    Person rebuild(Person p, {bool dropOrder = false, Gender? gender}) =>
+        Person(
+          id: p.id,
+          fullName: p.fullName,
+          gender: gender ?? p.gender,
+          fatherId: p.fatherId,
+          motherId: p.motherId,
+          birthOrder: dropOrder ? null : p.birthOrder,
+        );
+    KinshipService svc(String family, Map<String, Person Function(Person)> e) {
+      final snap = _snapshot(families[family] as YamlMap);
+      return KinshipService(
+        snap.copyWith(
+          persons: [for (final p in snap.persons) e[p.id]?.call(p) ?? p],
+        ),
+      );
+    }
+
+    String calls(KinshipService s, String a, String b, Region r) =>
+        _ok(s.address(a, b, r), '$a->$b $r').fromCallsTo;
+
+    test('AC#1 K2 chiều ngược (cháu gọi lại) giữ đủ khả năng, cả hai miền', () {
+      final s = svc('chu', {'chu': (p) => rebuild(p, dropOrder: true)});
+      for (final region in Region.values) {
+        final back = _ok(s.address('chu', 'c', region), 'chu->c $region');
+        expect(back.fromCallsTo, 'cháu', reason: '$region');
+        expect(back.toCallsFrom, 'bác/chú', reason: '$region');
+        final backW = _ok(s.address('w', 'c', region), 'w->c $region');
+        expect(backW.fromCallsTo, 'cháu', reason: '$region');
+        expect(backW.toCallsFrom, 'bác/thím', reason: '$region');
+      }
+    });
+
+    test('AC#2 K2 thiếu thứ sinh của cha (chú biết thứ): "bác/chú", miền Nam bỏ thứ', () {
+      final s = svc('chu', {'f': (p) => rebuild(p, dropOrder: true)});
+      for (final region in Region.values) {
+        expect(calls(s, 'c', 'chu', region), 'bác/chú', reason: '$region');
+        expect(calls(s, 'c', 'w', region), 'bác/thím', reason: '$region');
+      }
+    });
+
+    test('AC#2 K2 thiếu cả thứ sinh lẫn giới tính: nêu bác, chú, cô; Nam không thứ', () {
+      final s = svc('chu', {
+        'chu': (p) => rebuild(p, dropOrder: true, gender: Gender.unknown),
+      });
+      for (final region in Region.values) {
+        expect(calls(s, 'c', 'chu', region).split('/').toSet(), {
+          'bác',
+          'chú',
+          'cô',
+        }, reason: '$region');
+      }
+    });
+
+    test(
+      'AC#2 K2 biết thứ, thiếu giới tính: Bắc "chú/cô", Nam "chú/cô Năm"',
+      () {
+        final s = svc('chu', {
+          'chu': (p) => rebuild(p, gender: Gender.unknown),
+        });
+        expect(calls(s, 'c', 'chu', Region.north), 'chú/cô');
+        expect(calls(s, 'c', 'chu', Region.south), 'chú/cô Năm');
+        expect(
+          _ok(s.address('chu', 'c', Region.south), 'chu->c').toCallsFrom,
+          'chú/cô Năm',
+        );
+      },
+    );
+
+    test(
+      'AC#2 K2 anh của cha, thiếu giới tính: Bắc "bác/cô", Nam "bác/cô Năm"',
+      () {
+        // Cha f thành thứ 6 nên người thứ 4 là anh/chị của cha.
+        final s = svc('chu', {
+          'f': (p) => p.copyWith(birthOrder: 6),
+          'chu': (p) => rebuild(p, gender: Gender.unknown),
+        });
+        expect(calls(s, 'c', 'chu', Region.north), 'bác/cô');
+        expect(calls(s, 'c', 'chu', Region.south), 'bác/cô Năm');
+      },
+    );
+
+    test(
+      'AC#2 K2 bên ngoại thiếu giới tính: Bắc "cậu/dì", Nam "cậu/dì Út"',
+      () {
+        final s = svc('cau', {
+          'cau': (p) => rebuild(p, gender: Gender.unknown),
+        });
+        expect(calls(s, 'c', 'cau', Region.north), 'cậu/dì');
+        expect(calls(s, 'c', 'cau', Region.south), 'cậu/dì Út');
+      },
+    );
+
+    test('AC#2 K2 thứ sinh không đổi cách gọi thì không ghép "/" (cậu, mợ, cô, dượng)', () {
+      final cau = KinshipService(
+        _snapshot(families['cau_khong_thu'] as YamlMap),
+      );
+      final co = svc('co', {'co': (p) => rebuild(p, dropOrder: true)});
+      for (final region in Region.values) {
+        expect(calls(cau, 'c', 'cau', region), 'cậu', reason: '$region');
+        expect(calls(cau, 'c', 'w', region), 'mợ', reason: '$region');
+        expect(calls(co, 'c', 'co', region), 'cô', reason: '$region');
+      }
+      expect(calls(co, 'c', 'h', Region.north), 'chú');
+      expect(calls(co, 'c', 'h', Region.south), 'dượng');
+    });
+  });
 }

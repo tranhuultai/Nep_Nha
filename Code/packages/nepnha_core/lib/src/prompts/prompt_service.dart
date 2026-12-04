@@ -9,7 +9,7 @@ import '../result/result.dart';
 import 'prompt_question.dart';
 
 /// Cách người `fromId` gọi người `toId` (ví dụ "ông nội"); null nếu không biết.
-/// Story 4.2 (KinshipService) sẽ cài lớp này.
+/// Bản cài theo KinshipService: `KinshipPromptResolver` (lib/src/kinship/).
 abstract interface class PromptAddressResolver {
   String? termFor({required String fromId, required String toId});
 }
