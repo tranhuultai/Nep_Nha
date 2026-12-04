@@ -12,9 +12,8 @@ import 'today_harness.dart';
 
 void main() {
   Future<void> openApp(WidgetTester tester) async {
+    // Đã đăng nhập thì mở màn đầu sẽ vào thẳng Hôm nay (1.4).
     await pumpNepNha(tester, location: AppPaths.start);
-    await tester.tap(find.byKey(const Key('auth-enter')));
-    await tester.pumpAndSettle();
     expect(find.byKey(const Key('stub-today')), findsOneWidget);
   }
 

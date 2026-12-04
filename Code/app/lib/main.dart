@@ -2,6 +2,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'app/app.dart';
+import 'services/firebase_bootstrap.dart';
 
-// Không khởi tạo Firebase ở đây: story 1.4 khởi tạo lười trong AuthService.
-void main() => runApp(const ProviderScope(child: NepNhaApp()));
+// Khởi tạo Firebase trước runApp để biết người đã đăng nhập ngay cả khi không có mạng.
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await initFirebase();
+  runApp(const ProviderScope(child: NepNhaApp()));
+}
