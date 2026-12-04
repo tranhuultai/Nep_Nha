@@ -582,9 +582,9 @@ List<({String uri, String? combinator, List<String> names})> exportsOf(String st
   return out;
 }
 
-/// Symbol public CP1 mà mỗi shim phải còn export (bằng `show`); phần còn lại trong 31 symbol là provider
-/// và `InMemoryMediaStorage` (khai báo tại chỗ tới M3/M4). Không có FamilyStore/FamilyState/FamilyChange/
-/// Store* (D3-04).
+/// Symbol public CP1 mà mỗi shim phải còn export (bằng `show`); phần còn lại trong 31 symbol là 9 provider
+/// (M4: shim export thêm biến provider + lớp provider sinh từ DI, xem `_legacyProviderSymbols`).
+/// Không có FamilyStore/FamilyState/FamilyChange/Store* (D3-04).
 const _shimExportedSymbols = <String, Set<String>>{
   'data/family_repository.dart': {
     'FamilyRepository',
@@ -622,7 +622,8 @@ const _shimExportedSymbols = <String, Set<String>>{
   },
 };
 
-/// Hàm provider (@Riverpod(keepAlive: true)) mỗi shim còn khai báo tại chỗ (DI chuyển ở M4).
+/// Hàm provider (@Riverpod(keepAlive: true)) mà mỗi shim TỪNG khai báo ở CP1. M2/M3: còn khai báo tại chỗ;
+/// M4: khai báo ở app/dependency_injection/ (xem `_shimToDi`), shim chỉ export lại biến + lớp provider sinh.
 const _shimProviderFunctions = <String, List<String>>{
   'data/family_repository.dart': ['inMemoryFamilyStore', 'familyRepository', 'familyReader'],
   'data/person_repository.dart': ['personRepository'],
@@ -783,6 +784,296 @@ Map<String, String> _loadM3Lib() {
   final files = _loadLib();
   if (!files.containsKey(_infraMediaFile)) {
     fail('M3 chưa có lib/$_infraMediaFile (InMemoryMediaStorage chưa dời sang Infrastructure)');
+  }
+  return files;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// M4 Dependency Injection (RED) · luật DI + shim export-only (CHỈ THÊM bộ quét; xem nhóm M4 cuối file)
+//
+// Nguồn luật: team-rules §4a, CLEAN-ARCHITECTURE-MVVM-PLAN §3.1/§4/§5.1/§8/§11.2–11.5/§16 (M4),
+// `.claude/tv2/work/1.3-M4.plan.md` (AC-M4-1…8).
+//
+// RED hợp lệ ở baseline 3dc8caa: lib/app/dependency_injection/ chưa tồn tại; 7 shim còn import/part/provider.
+// Nhóm "M4 bộ quét tự kiểm" (lib ảo) PASS ngay vì kiểm công cụ quét.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const _diPrefix = 'app/dependency_injection/';
+const _diFamilyData = '${_diPrefix}family_data_providers.dart';
+
+/// 7 file DI → các hàm provider (`@Riverpod(keepAlive: true)`) khai báo DUY NHẤT trong file đó (10 provider).
+const _diProviders = <String, List<String>>{
+  _diFamilyData: ['inMemoryFamilyStore', 'familyStore', 'familyRepository', 'familyReader'],
+  '${_diPrefix}person_providers.dart': ['personRepository'],
+  '${_diPrefix}death_date_providers.dart': ['deathDateRepository'],
+  '${_diPrefix}recording_providers.dart': ['recordingRepository'],
+  '${_diPrefix}family_rules_providers.dart': ['familyRulesRepository'],
+  '${_diPrefix}reminder_providers.dart': ['reminderRepository'],
+  '${_diPrefix}media_storage_providers.dart': ['mediaStorage'],
+};
+
+/// Kiểu trả về khai báo của từng hàm provider (interface Domain, trừ `inMemoryFamilyStore`).
+const _diReturnTypes = <String, String>{
+  'inMemoryFamilyStore': 'InMemoryFamilyStore',
+  'familyStore': 'FamilyStore',
+  'familyRepository': 'FamilyRepository',
+  'familyReader': 'FamilyReader',
+  'personRepository': 'PersonRepository',
+  'deathDateRepository': 'DeathDateRepository',
+  'recordingRepository': 'RecordingRepository',
+  'familyRulesRepository': 'FamilyRulesRepository',
+  'reminderRepository': 'ReminderRepository',
+  'mediaStorage': 'MediaStorage',
+};
+
+/// Shim → file DI mà shim export lại provider (biến + lớp sinh).
+const _shimToDi = <String, String>{
+  'data/family_repository.dart': _diFamilyData,
+  'data/person_repository.dart': '${_diPrefix}person_providers.dart',
+  'data/death_date_repository.dart': '${_diPrefix}death_date_providers.dart',
+  'data/recording_repository.dart': '${_diPrefix}recording_providers.dart',
+  'data/family_rules_repository.dart': '${_diPrefix}family_rules_providers.dart',
+  'data/reminder_repository.dart': '${_diPrefix}reminder_providers.dart',
+  'data/media_storage.dart': '${_diPrefix}media_storage_providers.dart',
+};
+
+String _capitalized(String s) => s[0].toUpperCase() + s.substring(1);
+
+/// Biến provider + lớp provider sinh của đúng các provider [shim] từng khai báo ở CP1
+/// (`familyStore` MỚI ở M4 không nằm trong tập này — D3-04).
+Set<String> _legacyProviderSymbols(String shim) => {
+  for (final p in _shimProviderFunctions[shim]!) ...['${p}Provider', '${_capitalized(p)}Provider'],
+};
+
+bool _sameSet(Set<String> a, Set<String> b) => a.length == b.length && a.containsAll(b);
+
+/// Lý do vi phạm của [uri] trong file DI [from], hoặc `null` nếu hợp lệ.
+String? _diUriProblem(String from, String uri) {
+  if (uri.startsWith('dart:')) {
+    return '$uri không nằm trong tập cho phép của DI (Domain, Data canonical, Infrastructure, nepnha_core, '
+        'riverpod_annotation, DI khác)';
+  }
+  if (uri == 'package:nepnha_core/nepnha_core.dart') return null;
+  if (uri == _sampleFamilyUri) {
+    return from == _diFamilyData
+        ? null
+        : 'nepnha_core/testing/sample_family.dart chỉ được import ở lib/$_diFamilyData (giữ seed CP1)';
+  }
+  if (uri.startsWith('package:nepnha_core/')) {
+    return 'chỉ được import package:nepnha_core/nepnha_core.dart '
+        '(cấm nepnha_core/src và nepnha_core/testing ngoài sample_family ở $_diFamilyData)';
+  }
+  if (uri == 'package:riverpod_annotation/riverpod_annotation.dart') return null;
+  final internal = _resolveInternal(from, uri);
+  if (internal != null) {
+    if (internal.startsWith('domain/') ||
+        internal.startsWith(_infraPrefix) ||
+        internal.startsWith(_diPrefix) ||
+        _dataCanonicalPrefixes.any(internal.startsWith)) {
+      return null;
+    }
+    if (_shimFiles.contains(internal)) return 'DI không được import compat shim lib/$internal';
+    if (internal.startsWith('features/')) return 'DI không được import features lib/$internal';
+    if (internal.startsWith('presentation/')) return 'DI không được import Presentation lib/$internal';
+    if (internal.startsWith('app/') || internal == 'main.dart') {
+      return 'DI không được import app shell lib/$internal';
+    }
+    return 'DI không được phụ thuộc lib/$internal '
+        '(chỉ Domain, data/{repositories,stores,models}/, Infrastructure, DI khác)';
+  }
+  if (uri.startsWith('package:flutter')) return 'Flutter bị cấm trong DI';
+  return 'phụ thuộc ngoài whitelist của DI (nepnha_core.dart, riverpod_annotation, Domain, Data canonical, '
+      'Infrastructure, DI khác)';
+}
+
+/// Vi phạm trực tiếp trong lib/app/dependency_injection/ (file nguồn, không .g.dart): URI cấm, `export`
+/// (không barrel), `part` không phải `part '<tên>.g.dart'` của chính file.
+List<String> diViolations(Map<String, String> libFiles) {
+  final out = <String>[];
+  for (final entry in libFiles.entries) {
+    final path = entry.key;
+    if (!path.startsWith(_diPrefix) || _isGenerated(path)) continue;
+    final where = 'lib/$path';
+    final base = path.substring(path.lastIndexOf('/') + 1, path.length - '.dart'.length);
+    for (final d in _directives(_stripComments(entry.value))) {
+      if (d.kind == 'part') {
+        if (!(d.uris.length == 1 && d.uris.single == '$base.g.dart')) {
+          out.add("$where:${d.line}: part chỉ được là part '$base.g.dart' của chính file");
+        }
+        continue;
+      }
+      if (d.kind == 'export') {
+        out.add('$where:${d.line}: DI không được export (không barrel)');
+        continue;
+      }
+      for (final uri in d.uris) {
+        final problem = _diUriProblem(path, uri);
+        if (problem != null) out.add("$where:${d.line}: $problem ('$uri')");
+      }
+    }
+  }
+  return out;
+}
+
+/// File trong Domain, Infrastructure hoặc Data (KHÔNG phải 1 trong 7 shim) import/export DI.
+List<String> diImporterViolations(Map<String, String> libFiles) {
+  final out = <String>[];
+  for (final entry in libFiles.entries) {
+    final path = entry.key;
+    final inLowerLayer = path.startsWith('domain/') ||
+        path.startsWith(_infraPrefix) ||
+        (path.startsWith('data/') && !_shimFiles.contains(path));
+    if (!inLowerLayer || _isGenerated(path)) continue;
+    for (final d in _directives(_stripComments(entry.value))) {
+      if (d.kind == 'part') continue;
+      for (final uri in d.uris) {
+        final target = _resolveInternal(path, uri);
+        if (target != null && target.startsWith(_diPrefix)) {
+          out.add("lib/$path:${d.line}: ${d.kind} DI lib/$target ('$uri') — lớp dưới không được phụ thuộc DI");
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/// Các file (không sinh mã) trong lib/data/ có import/export DI, đã sắp xếp.
+List<String> dataFilesImportingDi(Map<String, String> libFiles) {
+  final out = <String>{};
+  for (final entry in libFiles.entries) {
+    if (!entry.key.startsWith('data/') || _isGenerated(entry.key)) continue;
+    for (final d in _directives(_stripComments(entry.value))) {
+      if (d.kind == 'part') continue;
+      for (final uri in d.uris) {
+        final target = _resolveInternal(entry.key, uri);
+        if (target != null && target.startsWith(_diPrefix)) out.add(entry.key);
+      }
+    }
+  }
+  return out.toList()..sort();
+}
+
+/// features/ và presentation/ import/export Data canonical (mọi `data/…` không phải 7 shim) hoặc Infrastructure.
+/// Import shim thuộc luật shim M1/M2 (`shimConsumerViolations`) nên không đếm hai lần ở đây.
+List<String> consumerLayerViolations(Map<String, String> libFiles) {
+  final out = <String>[];
+  for (final entry in libFiles.entries) {
+    final path = entry.key;
+    if (!(path.startsWith('features/') || path.startsWith('presentation/')) || _isGenerated(path)) continue;
+    for (final d in _directives(_stripComments(entry.value))) {
+      if (d.kind == 'part') continue;
+      for (final uri in d.uris) {
+        final target = _resolveInternal(path, uri);
+        if (target == null) continue;
+        final isData = target.startsWith('data/') && !_shimFiles.contains(target);
+        if (isData || target.startsWith(_infraPrefix)) {
+          out.add("lib/$path:${d.line}: ${d.kind} lib/$target ('$uri') — chỉ được lấy provider qua DI, "
+              'không Data/Infrastructure');
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/// Vi phạm "shim chỉ export" của [shim] (nội dung [source]); mỗi dòng nêu tên shim.
+List<String> shimExportOnlyProblems(String shim, String source) {
+  final out = <String>[];
+  final where = 'lib/$shim';
+  final text = _stripComments(source);
+  for (final d in _directives(text)) {
+    if (d.kind == 'import') out.add('$where:${d.line}: import bị cấm (shim chỉ export)');
+    if (d.kind == 'part') out.add('$where:${d.line}: part/part of bị cấm (shim không có file sinh mã)');
+  }
+  for (final m in _riverpodAnnotation.allMatches(text)) {
+    final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
+    out.add('$where:$line: annotation Riverpod (${m[0]}) bị cấm trong shim');
+  }
+  final residual = text
+      .replaceAll(RegExp(r'^[ \t]*(?:import|export|part)\s+[^;]*;', multiLine: true), '')
+      .trim();
+  if (residual.isNotEmpty) {
+    out.add('$where: có mã ngoài `export ... show` (khai báo tại chỗ): ${residual.split('\n').first}');
+  }
+
+  final diTarget = _shimToDi[shim]!;
+  final shown = <String>{};
+  final diShown = <String>{};
+  var diExports = 0;
+  for (final e in exportsOf(text)) {
+    if (e.combinator != 'show') {
+      out.add('$where: export ${e.uri} phải có `show` (${e.combinator ?? 'không bộ lọc'})');
+    }
+    shown.addAll(e.names);
+    final target = _resolveInternal(shim, e.uri);
+    if (target != null && target.startsWith(_diPrefix)) {
+      diExports++;
+      diShown.addAll(e.names);
+      if (target != diTarget) out.add('$where: export DI từ lib/$target, mong lib/$diTarget');
+    }
+  }
+  if (diExports == 0) out.add('$where: thiếu export provider từ lib/$diTarget');
+  final expectedDi = _legacyProviderSymbols(shim);
+  if (!_sameSet(diShown, expectedDi)) {
+    out.add('$where: show từ DI ${(diShown.toList()..sort())} ≠ mong đợi ${(expectedDi.toList()..sort())}');
+  }
+  final expectedAll = {..._shimExportedSymbols[shim]!, ...expectedDi};
+  if (!_sameSet(shown, expectedAll)) {
+    out.add('$where: hợp show thừa ${(shown.difference(expectedAll).toList()..sort())} '
+        'thiếu ${(expectedAll.difference(shown).toList()..sort())}');
+  }
+  return out;
+}
+
+/// `.g.dart` mồ côi: không có file nguồn cùng tên, hoặc nguồn không khai báo `part` trỏ tới nó.
+List<String> orphanGeneratedViolations(Map<String, String> libFiles) {
+  final out = <String>[];
+  for (final path in libFiles.keys.where((p) => p.endsWith('.g.dart'))) {
+    final source = '${path.substring(0, path.length - '.g.dart'.length)}.dart';
+    final generatedName = path.substring(path.lastIndexOf('/') + 1);
+    final sourceText = libFiles[source];
+    if (sourceText == null) {
+      out.add('lib/$path: không có file nguồn lib/$source (mồ côi)');
+    } else if (!_directives(_stripComments(sourceText))
+        .any((d) => d.kind == 'part' && d.uris.contains(generatedName))) {
+      out.add("lib/$path: lib/$source không khai báo part '$generatedName' (mồ côi)");
+    }
+  }
+  return out;
+}
+
+/// Các file SINH MÃ (.g.dart) khai báo biến top-level [variable] (`final xProvider = …`), đã sắp xếp.
+List<String> generatedProviderDeclarations(Map<String, String> libFiles, String variable) {
+  final pattern = RegExp('^final\\s+${RegExp.escape(variable)}\\s*=', multiLine: true);
+  return [
+    for (final e in libFiles.entries)
+      if (e.key.endsWith('.g.dart') && pattern.hasMatch(e.value)) e.key,
+  ]..sort();
+}
+
+/// Mô phỏng TV1 đổi import: trong features/ và presentation/, `package:nepnha/data/<shim>.dart` →
+/// `package:nepnha/app/dependency_injection/<file DI>.dart`. Chỉ tạo bản sao trong bộ nhớ (không ghi đĩa).
+Map<String, String> withConsumersOnDi(Map<String, String> libFiles) {
+  final rewrite = <String, String>{
+    for (final e in _shimToDi.entries) 'package:nepnha/${e.key}': 'package:nepnha/${e.value}',
+  };
+  return {
+    for (final e in libFiles.entries)
+      e.key: (e.key.startsWith('features/') || e.key.startsWith('presentation/'))
+          ? rewrite.entries.fold<String>(e.value, (text, r) => text.replaceAll(r.key, r.value))
+          : e.value,
+  };
+}
+
+/// Như [_loadLib] nhưng thất bại ngay nếu thiếu file DI (chống pass rỗng của luật thuần).
+Map<String, String> _loadM4Lib() {
+  final files = _loadLib();
+  final missing = [
+    for (final f in _diProviders.keys)
+      if (!files.containsKey(f)) 'lib/$f',
+  ];
+  if (missing.isNotEmpty) {
+    fail('M4 chưa có ${missing.length}/${_diProviders.length} file DI: ${missing.join(', ')}');
   }
   return files;
 }
@@ -1458,29 +1749,39 @@ export 'x.dart' hide D;
     });
   });
 
-  group('M2 compat shim: giữ provider + part, chỉ export `show` đúng tập CP1 (D3-04)', () {
+  // M4 CHUYỂN TRẠNG THÁI (thay, không xóa ý nghĩa; liệt kê trong ARCH-M4-qa-report.md):
+  //  (a) trạng thái-M2 "shim giữ provider @Riverpod + part .g.dart + import riverpod/shim khác" →
+  //      trạng thái-M4 "shim export-only; provider khai báo DUY NHẤT ở app/dependency_injection/";
+  //  (b) trạng thái-M2 "hợp export `show` == tập CP1" → trạng thái-M4 "== tập CP1 ∪ biến provider + lớp provider
+  //      sinh của đúng các provider shim đó từng khai báo" (tên group đổi theo).
+  group('M2→M4 compat shim: export-only, `show` đúng tập CP1 + provider sinh (D3-04)', () {
     _shimProviderFunctions.forEach((shim, providers) {
-      test('M2 $shim vẫn khai báo ${providers.length} provider @Riverpod(keepAlive: true) và part .g.dart '
-          '(DI chuyển ở M4)', () {
+      test('M4 $shim không còn provider/part/import riverpod/import shim khác; ${providers.length} provider '
+          'khai báo ở ${_shimToDi[shim]} (thay trạng thái-M2 "giữ provider + part")', () {
         final files = _loadLib();
         final text = _stripComments(files[shim] ?? '');
-        final base = shim.substring('data/'.length, shim.length - '.dart'.length);
 
         expect(text, isNotEmpty, reason: 'thiếu lib/$shim');
-        expect(text, contains("part '$base.g.dart';"));
         expect(
-          RegExp(r'@Riverpod\(\s*keepAlive:\s*true\s*\)').allMatches(text),
-          hasLength(providers.length),
+          _directives(text).where((d) => d.kind != 'export').map((d) => '${d.kind} ${d.uris}').toList(),
+          isEmpty,
+          reason: 'shim chỉ được `export` (không import, không part)',
         );
+        expect(_riverpodAnnotation.hasMatch(text), isFalse, reason: 'shim không còn annotation Riverpod');
         for (final provider in providers) {
-          expect(declaredIn(files, provider), [shim], reason: 'provider $provider phải còn ở $shim');
+          expect(
+            declaredIn(files, provider),
+            [_shimToDi[shim]],
+            reason: 'provider $provider phải chỉ khai báo ở ${_shimToDi[shim]} (không ở $shim)',
+          );
         }
       });
     });
 
     _shimExportedSymbols.forEach((shim, expected) {
-      test('M2 $shim: mọi `export` nội bộ đều có `show` và hợp của chúng đúng bằng tập CP1 '
-          '${expected.toList()..sort()}', () {
+      final legacyProviders = _legacyProviderSymbols(shim);
+      test('M4 $shim: mọi `export` nội bộ đều có `show`; hợp của chúng đúng bằng tập CP1 '
+          '${expected.toList()..sort()} ∪ provider sinh ${legacyProviders.toList()..sort()}', () {
         final files = _loadLib();
         final text = _stripComments(files[shim] ?? '');
         final exports = exportsOf(text);
@@ -1492,7 +1793,11 @@ export 'x.dart' hide D;
         ];
         expect(unfiltered, isEmpty, reason: 'export trong shim phải có `show` (không hide, không export toàn bộ)');
         final shown = {for (final e in exports) ...e.names};
-        expect(shown, expected, reason: 'tập symbol export phải đúng bằng CP1, không thừa không thiếu');
+        expect(
+          shown,
+          {...expected, ...legacyProviders},
+          reason: 'tập symbol export phải đúng bằng CP1 + provider sinh của shim này, không thừa không thiếu',
+        );
       });
     });
 
@@ -1837,13 +2142,639 @@ part 'x_storage.g.dart';
       expect(declaredIn({shim: files[shim] ?? ''}, 'InMemoryMediaStorage'), isEmpty);
     });
 
-    test('M3 shim vẫn giữ provider mediaStorage @Riverpod(keepAlive: true) và part .g.dart tới M4', () {
+    // M4 CHUYỂN TRẠNG THÁI: thay "M3 shim vẫn giữ provider mediaStorage + part .g.dart tới M4"
+    // (hết hạn đúng như tên test: "tới M4") bằng "provider chuyển sang DI; shim export-only".
+    test('M4 shim không còn provider mediaStorage/part .g.dart; mediaStorage khai báo duy nhất ở DI '
+        '(thay trạng thái-M3 "giữ provider tới M4")', () {
       final files = _loadLib();
       final text = _stripComments(files[shim] ?? '');
 
-      expect(text, contains("part 'media_storage.g.dart';"));
-      expect(RegExp(r'@Riverpod\(\s*keepAlive:\s*true\s*\)').allMatches(text), hasLength(1));
-      expect(declaredIn(files, 'mediaStorage'), [shim]);
+      expect(text, isNot(contains("part 'media_storage.g.dart';")));
+      expect(_riverpodAnnotation.hasMatch(text), isFalse);
+      expect(declaredIn(files, 'mediaStorage'), ['${_diPrefix}media_storage_providers.dart']);
+    });
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // M4 Dependency Injection (CHỈ THÊM; ngoại lệ đã liệt kê: 3 test shim chuyển trạng thái-M4 ở trên)
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Bộ quét tự kiểm M4 (lib ảo): PASS ngay vì kiểm công cụ quét, không kiểm production.
+  group('M4 bộ quét tự kiểm (lib ảo)', () {
+    const file = '${_diPrefix}person_providers.dart';
+
+    List<String> scan(String source, {String path = file}) => diViolations({path: source});
+
+    test('M4 DI sạch (Domain, Data canonical, Infrastructure, nepnha_core, riverpod_annotation, DI khác, '
+        'part .g.dart của chính nó) → 0 vi phạm', () {
+      final problems = scan('''
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/data/models/family_state.dart';
+import 'package:nepnha/data/repositories/store_person_repository.dart';
+import 'package:nepnha/data/stores/family_store.dart';
+import 'package:nepnha/domain/repositories/person_repository.dart';
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';
+import 'package:nepnha_core/nepnha_core.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+import 'media_storage_providers.dart';
+import '../../domain/services/media_path_rules.dart';
+
+part 'person_providers.g.dart';
+''');
+
+      expect(problems, isEmpty);
+    });
+
+    test('M4 bắt import 7 shim (canonical và tương đối) kèm tên file và số dòng', () {
+      for (final uri in const [
+        'package:nepnha/data/family_repository.dart',
+        'package:nepnha/data/person_repository.dart',
+        'package:nepnha/data/media_storage.dart',
+        '../../data/death_date_repository.dart',
+      ]) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+        expect(problems.single, contains('compat shim'), reason: uri);
+      }
+    });
+
+    test('M4 bắt features, presentation, app shell, main.dart, services (canonical và tương đối)', () {
+      for (final uri in const [
+        'package:nepnha/features/kinship/routes.dart',
+        'package:nepnha/presentation/person/screens/person_screen.dart',
+        'package:nepnha/app/router.dart',
+        'package:nepnha/app/failure_messages.dart',
+        'package:nepnha/main.dart',
+        'package:nepnha/services/auth_service.dart',
+        '../router.dart',
+        '../../features/kinship/routes.dart',
+      ]) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+      }
+    });
+
+    test('M4 bắt Flutter, flutter_riverpod, riverpod thuần, drift, Firebase, path_provider, uuid', () {
+      for (final uri in const [
+        'package:flutter/material.dart',
+        'package:flutter/foundation.dart',
+        'package:flutter_riverpod/flutter_riverpod.dart',
+        'package:flutter_test/flutter_test.dart',
+        'package:riverpod/riverpod.dart',
+        'package:drift/drift.dart',
+        'package:firebase_auth/firebase_auth.dart',
+        'package:cloud_firestore/cloud_firestore.dart',
+        'package:path_provider/path_provider.dart',
+        'package:uuid/uuid.dart',
+      ]) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+        expect(problems.single, contains(uri), reason: uri);
+      }
+    });
+
+    test('M4 bắt dart:*, nepnha_core/src, nepnha_core/testing ngoài sample_family, '
+        'data/datasources và data/mappers', () {
+      for (final uri in const [
+        'dart:io',
+        'dart:async',
+        'dart:ui',
+        'package:nepnha_core/src/models/family.dart',
+        'package:nepnha_core/testing/fakes.dart',
+        'package:nepnha/data/datasources/family_local_data_source.dart',
+        'package:nepnha/data/mappers/person_mapper.dart',
+      ]) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+      }
+    });
+
+    test('M4 nepnha_core/testing/sample_family.dart CHỈ được ở family_data_providers.dart', () {
+      const uri = "import 'package:nepnha_core/testing/sample_family.dart';";
+
+      expect(scan(uri), hasLength(1));
+      expect(scan(uri, path: _diFamilyData), isEmpty);
+      expect(scan(uri, path: '${_diPrefix}media_storage_providers.dart'), hasLength(1));
+    });
+
+    test('M4 part chỉ được là part của chính file; bắt part khác, part of, export (không barrel)', () {
+      expect(scan("part 'person_providers.g.dart';"), isEmpty);
+      expect(scan("part 'khac_providers.g.dart';"), hasLength(1));
+      expect(scan("part 'person_providers.dart';"), hasLength(1));
+      expect(scan("part of 'x.dart';"), hasLength(1));
+      expect(scan("export 'package:nepnha/domain/repositories/person_repository.dart';"), hasLength(1));
+      expect(scan("export 'package:nepnha/app/dependency_injection/family_data_providers.dart';"), hasLength(1));
+    });
+
+    test('M4 bỏ qua comment; chỉ xét app/dependency_injection/ và bỏ file sinh mã', () {
+      expect(scan("// import 'package:flutter/material.dart';\n/* import 'dart:io'; */\n"), isEmpty);
+      expect(
+        diViolations({
+          'app/router.dart': "import 'package:flutter/material.dart';",
+          'domain/x.dart': "import 'package:flutter/material.dart';",
+          '${_diPrefix}person_providers.g.dart': "import 'package:flutter/material.dart';",
+        }),
+        isEmpty,
+      );
+    });
+
+    test('M4 diImporterViolations bắt Domain/Infrastructure/Data (kể cả data/{repositories,stores,models}) '
+        'import hoặc export DI; cho phép 7 shim, features, presentation, app shell', () {
+      const diUri = "import 'package:nepnha/app/dependency_injection/family_data_providers.dart';\n";
+      final problems = diImporterViolations({
+        _diFamilyData: '',
+        'domain/repositories/x.dart': diUri,
+        'infrastructure/storage/x.dart': diUri,
+        'data/stores/x.dart': diUri,
+        'data/repositories/x.dart': "export 'package:nepnha/app/dependency_injection/family_data_providers.dart';",
+        'data/models/x.dart': "import '../../app/dependency_injection/family_data_providers.dart';",
+        'data/mappers/x.dart': diUri,
+        // Được phép:
+        'data/family_repository.dart': "export '../app/dependency_injection/family_data_providers.dart' show familyReaderProvider;",
+        'data/media_storage.dart': diUri,
+        'features/kinship/controller/c.dart': diUri,
+        'presentation/person/viewmodels/v.dart': diUri,
+        'app/router.dart': diUri,
+        'main.dart': diUri,
+      });
+
+      expect(problems, hasLength(6));
+      for (final p in const [
+        'lib/domain/repositories/x.dart:1',
+        'lib/infrastructure/storage/x.dart:1',
+        'lib/data/stores/x.dart:1',
+        'lib/data/repositories/x.dart:1',
+        'lib/data/models/x.dart:1',
+        'lib/data/mappers/x.dart:1',
+      ]) {
+        expect(problems.any((v) => v.contains(p)), isTrue, reason: p);
+      }
+    });
+
+    test('M4 dataFilesImportingDi liệt kê file trong data/ chạm DI (kể cả shim) để đối chiếu danh sách cứng', () {
+      final importers = dataFilesImportingDi({
+        _diFamilyData: '',
+        'data/family_repository.dart': "export '../app/dependency_injection/family_data_providers.dart' show a;",
+        'data/person_repository.dart': "export 'package:nepnha/domain/repositories/person_repository.dart' show P;",
+        'data/stores/x.dart': "import 'package:nepnha/app/dependency_injection/family_data_providers.dart';",
+        'features/a.dart': "import 'package:nepnha/app/dependency_injection/family_data_providers.dart';",
+      });
+
+      expect(importers, ['data/family_repository.dart', 'data/stores/x.dart']);
+    });
+
+    test('M4 consumerLayerViolations bắt features/presentation import Data canonical hoặc Infrastructure; '
+        'cho phép DI, domain, nepnha_core, thư mục data/ cục bộ của feature; shim thuộc luật shim riêng', () {
+      final problems = consumerLayerViolations({
+        'features/a/c.dart': "import 'package:nepnha/data/stores/in_memory_family_store.dart';",
+        'features/b/c.dart': "import '../../data/repositories/store_person_repository.dart';",
+        'features/c/c.dart': "export 'package:nepnha/data/models/family_state.dart';",
+        'presentation/p/viewmodels/v.dart': "import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';",
+        'presentation/p/screens/s.dart': "import 'package:nepnha/data/datasources/x.dart';",
+        // Được phép:
+        'features/customs/controller/ok.dart': '''
+import '../data/content_repository.dart';
+import 'package:nepnha/features/customs/data/content_repository.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/domain/repositories/person_repository.dart';
+import 'package:nepnha_core/nepnha_core.dart';
+import 'package:nepnha/data/family_repository.dart';
+''',
+        'app/router.dart': "import 'package:nepnha/data/stores/family_store.dart';",
+      });
+
+      expect(problems, hasLength(5));
+      for (final p in const [
+        'lib/features/a/c.dart:1',
+        'lib/features/b/c.dart:1',
+        'lib/features/c/c.dart:1',
+        'lib/presentation/p/viewmodels/v.dart:1',
+        'lib/presentation/p/screens/s.dart:1',
+      ]) {
+        expect(problems.any((v) => v.contains(p)), isTrue, reason: p);
+      }
+    });
+
+    const goodFamilyShim = '''
+// shim
+export 'package:nepnha/app/dependency_injection/family_data_providers.dart'
+    show
+        FamilyReaderProvider,
+        FamilyRepositoryProvider,
+        InMemoryFamilyStoreProvider,
+        familyReaderProvider,
+        familyRepositoryProvider,
+        inMemoryFamilyStoreProvider;
+export 'package:nepnha/data/repositories/list_ops.dart' show upsertBy;
+export 'package:nepnha/data/repositories/store_family_repository.dart'
+    show InMemoryFamilyRepository;
+export 'package:nepnha/data/stores/family_integrity.dart' show integrityProblem;
+export 'package:nepnha/data/stores/in_memory_family_store.dart'
+    show InMemoryFamilyStore;
+export 'package:nepnha/domain/repositories/family_repository.dart'
+    show FamilyRepository;
+''';
+    const familyShim = 'data/family_repository.dart';
+
+    test('M4 shimExportOnlyProblems: shim đúng thiết kế (family) → 0 vi phạm', () {
+      expect(shimExportOnlyProblems(familyShim, goodFamilyShim), isEmpty);
+    });
+
+    test('M4 shimExportOnlyProblems bắt import, part, annotation, provider/lớp khai báo tại chỗ', () {
+      expect(
+        shimExportOnlyProblems(familyShim, "import 'package:nepnha_core/nepnha_core.dart';\n$goodFamilyShim"),
+        isNotEmpty,
+      );
+      expect(shimExportOnlyProblems(familyShim, "$goodFamilyShim\npart 'family_repository.g.dart';"), isNotEmpty);
+      expect(
+        shimExportOnlyProblems(familyShim, '$goodFamilyShim\n@Riverpod(keepAlive: true)\nint x(Ref ref) => 1;'),
+        isNotEmpty,
+      );
+      expect(shimExportOnlyProblems(familyShim, '$goodFamilyShim\nclass Extra {}'), isNotEmpty);
+      expect(shimExportOnlyProblems(familyShim, '$goodFamilyShim\nconst a = 1;'), isNotEmpty);
+    });
+
+    test('M4 shimExportOnlyProblems bắt export thiếu show / hide, export thừa familyStoreProvider hoặc '
+        'Store*, export thiếu provider sinh, export DI sai file', () {
+      final noShow = goodFamilyShim.replaceFirst(
+        "export 'package:nepnha/data/repositories/list_ops.dart' show upsertBy;",
+        "export 'package:nepnha/data/repositories/list_ops.dart';",
+      );
+      final hide = goodFamilyShim.replaceFirst(
+        "export 'package:nepnha/data/repositories/list_ops.dart' show upsertBy;",
+        "export 'package:nepnha/data/repositories/list_ops.dart' hide upsertBy;",
+      );
+      final leakStore = goodFamilyShim.replaceFirst('familyReaderProvider,', 'familyReaderProvider, familyStoreProvider,');
+      final leakClass = goodFamilyShim.replaceFirst('show InMemoryFamilyRepository;', 'show InMemoryFamilyRepository, StoreFamilyRepository;');
+      final missingProvider = goodFamilyShim.replaceFirst('InMemoryFamilyStoreProvider,', '');
+      final wrongDi = goodFamilyShim.replaceFirst('family_data_providers.dart', 'person_providers.dart');
+
+      for (final bad in [noShow, hide, leakStore, leakClass, missingProvider, wrongDi]) {
+        expect(shimExportOnlyProblems(familyShim, bad), isNotEmpty, reason: bad);
+      }
+    });
+
+    test('M4 shimExportOnlyProblems: shim không có export DI nào → vi phạm', () {
+      final noDi = goodFamilyShim.replaceRange(
+        goodFamilyShim.indexOf('export'),
+        goodFamilyShim.indexOf("export 'package:nepnha/data/repositories/list_ops.dart'"),
+        '',
+      );
+
+      expect(shimExportOnlyProblems(familyShim, noDi), isNotEmpty);
+    });
+
+    test('M4 _legacyProviderSymbols: 9 biến + 9 lớp provider sinh, không có familyStore', () {
+      final all = {for (final shim in _shimToDi.keys) ..._legacyProviderSymbols(shim)};
+
+      expect(all, hasLength(18));
+      expect(all, containsAll(['inMemoryFamilyStoreProvider', 'InMemoryFamilyStoreProvider', 'mediaStorageProvider', 'MediaStorageProvider']));
+      expect(all, isNot(contains('familyStoreProvider')));
+      expect(all, isNot(contains('FamilyStoreProvider')));
+    });
+
+    test('M4 orphanGeneratedViolations: .g.dart phải có file nguồn khai báo part tương ứng', () {
+      final problems = orphanGeneratedViolations({
+        'data/a.dart': "part 'a.g.dart';",
+        'data/a.g.dart': "part of 'a.dart';",
+        'data/b.g.dart': "part of 'b.dart';", // mồ côi: không có b.dart
+        'data/c.dart': 'class C {}', // nguồn không khai báo part
+        'data/c.g.dart': "part of 'c.dart';",
+        'data/d.dart': "part 'khac.g.dart';", // part trỏ file khác
+        'data/d.g.dart': "part of 'd.dart';",
+        'app/dependency_injection/e.dart': "part 'e.g.dart';",
+        'app/dependency_injection/e.g.dart': '',
+      });
+
+      expect(problems, hasLength(3));
+      expect(problems.any((p) => p.contains('lib/data/b.g.dart')), isTrue);
+      expect(problems.any((p) => p.contains('lib/data/c.g.dart')), isTrue);
+      expect(problems.any((p) => p.contains('lib/data/d.g.dart')), isTrue);
+    });
+
+    test('M4 generatedProviderDeclarations chỉ đếm biến provider khai báo trong file sinh mã', () {
+      final where = generatedProviderDeclarations({
+        'data/a.g.dart': 'final fooProvider = FooProvider._();',
+        'app/dependency_injection/a.g.dart': 'final fooProvider = FooProvider._();',
+        'app/dependency_injection/a.dart': 'final fooProvider = 1;',
+        'data/b.g.dart': 'final barProvider = BarProvider._();',
+      }, 'fooProvider');
+
+      expect(where, ['app/dependency_injection/a.g.dart', 'data/a.g.dart']);
+    });
+
+    test('M4 withConsumersOnDi chỉ viết lại import shim của features/presentation thành import DI '
+        '(mô phỏng TV1 đổi import; không đổi file khác)', () {
+      final files = {
+        'features/kinship/controller/k.dart': "import 'package:nepnha/data/family_repository.dart';\nimport 'package:nepnha_core/nepnha_core.dart';",
+        'presentation/p/viewmodels/v.dart': "import 'package:nepnha/data/media_storage.dart';",
+        'data/person_repository.dart': "export 'x.dart';",
+        'app/router.dart': "import 'package:nepnha/data/person_repository.dart';",
+      };
+
+      final migrated = withConsumersOnDi(files);
+
+      expect(
+        migrated['features/kinship/controller/k.dart'],
+        "import 'package:nepnha/app/dependency_injection/family_data_providers.dart';\nimport 'package:nepnha_core/nepnha_core.dart';",
+      );
+      expect(
+        migrated['presentation/p/viewmodels/v.dart'],
+        "import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';",
+      );
+      expect(migrated['data/person_repository.dart'], files['data/person_repository.dart']);
+      expect(migrated['app/router.dart'], files['app/router.dart']);
+    });
+
+    test('M4 AC-M4-8 mô phỏng: lib ảo có 2 controller import shim → bị bắt; sau khi đổi sang DI → '
+        'không còn vi phạm nào của luật shim/consumer/Data→DI/chu trình/phân giải', () {
+      final files = {
+        'features/kinship/controller/kinship_controller.dart':
+            "import 'package:nepnha/data/family_repository.dart';",
+        'features/ritual/controller/ritual_controller.dart':
+            "import 'package:nepnha/data/family_repository.dart';",
+        'data/family_repository.dart':
+            "export 'package:nepnha/app/dependency_injection/family_data_providers.dart' show familyReaderProvider;",
+        _diFamilyData: "import 'package:nepnha/domain/repositories/family_repository.dart';",
+        'domain/repositories/family_repository.dart': '',
+      };
+
+      final before = shimConsumerViolations(files);
+      final migrated = withConsumersOnDi(files);
+
+      expect(before, hasLength(2));
+      expect(shimConsumerViolations(migrated), isEmpty);
+      expect(shimImportersOutsideShims(migrated), isEmpty);
+      expect(consumerLayerViolations(migrated), isEmpty);
+      expect(infrastructureImportersOutsideAllowed(migrated), isEmpty);
+      expect(diImporterViolations(migrated), isEmpty);
+      expect(unresolvedInternalImports(migrated), isEmpty);
+      expect(importCycles(migrated), isEmpty);
+    });
+  });
+
+  group('M4 lib/ thật · cấu trúc DI (AC-M4-1, AC-M4-6)', () {
+    test('M4 app/dependency_injection/ có ĐÚNG 7 file nguồn theo plan, không barrel/file thừa', () {
+      final files = _loadLib();
+
+      final actual = {
+        for (final p in files.keys)
+          if (p.startsWith(_diPrefix) && !_isGenerated(p)) p,
+      };
+
+      expect(actual, _diProviders.keys.toSet());
+    });
+
+    for (final di in _diProviders.keys) {
+      final base = di.substring(_diPrefix.length, di.length - '.dart'.length);
+      test('M4 $di khai báo `part $base.g.dart` và file sinh mã tồn tại (AC-M4-6, cần build_runner)', () {
+        final files = _loadLib();
+        final text = _stripComments(files[di] ?? '');
+
+        expect(text, isNotEmpty, reason: 'thiếu lib/$di');
+        expect(
+          _directives(text).where((d) => d.kind == 'part').map((d) => d.uris.join()).toList(),
+          ['$base.g.dart'],
+          reason: 'đúng một part, là file sinh mã của chính nó',
+        );
+        expect(files.containsKey('$_diPrefix$base.g.dart'), isTrue, reason: 'chưa sinh lib/$_diPrefix$base.g.dart');
+      });
+    }
+
+    _diProviders.forEach((di, providers) {
+      test('M4 $di: đúng ${providers.length} provider @Riverpod(keepAlive: true) $providers, '
+          'kiểu trả về đúng, không @riverpod autoDispose', () {
+        final text = _stripComments(_loadLib()[di] ?? '');
+
+        expect(text, isNotEmpty, reason: 'thiếu lib/$di');
+        expect(
+          RegExp(r'@Riverpod\(\s*keepAlive:\s*true\s*\)').allMatches(text),
+          hasLength(providers.length),
+        );
+        expect(RegExp(r'@Riverpod\b').allMatches(text), hasLength(providers.length),
+            reason: 'mọi @Riverpod phải là keepAlive: true (không có biến thể khác)');
+        expect(RegExp(r'@riverpod\b').hasMatch(text), isFalse, reason: '@riverpod = autoDispose, trái CP1');
+        for (final provider in providers) {
+          final type = _diReturnTypes[provider]!;
+          expect(
+            RegExp('^[ \\t]*$type\\s+$provider\\s*\\(\\s*Ref\\s+\\w+\\s*\\)', multiLine: true).hasMatch(text),
+            isTrue,
+            reason: 'provider $provider phải trả về $type',
+          );
+        }
+      });
+    });
+
+    test('M4 10 provider (9 CP1 + familyStore) mỗi provider khai báo DUY NHẤT ở DI (hàm nguồn)', () {
+      final files = _loadLib();
+
+      _diProviders.forEach((di, providers) {
+        for (final provider in providers) {
+          expect(declaredIn(files, provider), [di], reason: '$provider chỉ được khai báo ở $di');
+        }
+      });
+      expect(_diProviders.values.expand((p) => p), hasLength(10));
+    });
+
+    test('M4 mỗi biến provider sinh ra (`xProvider`) chỉ có ở file .g.dart của DI (không bản sao ở lib/data/)', () {
+      final files = _loadLib();
+
+      _diProviders.forEach((di, providers) {
+        final gen = '${di.substring(0, di.length - '.dart'.length)}.g.dart';
+        for (final provider in providers) {
+          expect(
+            generatedProviderDeclarations(files, '${provider}Provider'),
+            [gen],
+            reason: '${provider}Provider phải chỉ được sinh ở lib/$gen',
+          );
+        }
+      });
+    });
+
+    test('M4 AC-M4-6 mọi file .g.dart trong lib/ có file nguồn khai báo part tương ứng '
+        '(0 .g.dart mồ côi, nhất là lib/data/*.g.dart cũ)', () {
+      expect(orphanGeneratedViolations(_loadLib()), isEmpty);
+    });
+
+    test('M4 AC-M4-6 .g.dart không được git theo dõi (ADR-015)', () {
+      final ProcessResult result;
+      try {
+        result = Process.runSync('git', ['ls-files', '--', 'lib']);
+      } on ProcessException catch (e) {
+        fail('CHƯA KIỂM CHỨNG: không chạy được git (${e.message})');
+      }
+      if (result.exitCode != 0) {
+        fail('CHƯA KIỂM CHỨNG: git ls-files exit ${result.exitCode}: ${result.stderr}');
+      }
+
+      final tracked = [
+        for (final line in (result.stdout as String).split('\n'))
+          if (line.trim().endsWith('.g.dart') || line.trim().endsWith('.freezed.dart')) line.trim(),
+      ];
+
+      expect(tracked, isEmpty);
+    });
+  });
+
+  group('M4 lib/ thật · luật phụ thuộc DI (AC-M4-5)', () {
+    test('M4 DI chỉ import Domain, data/{repositories,stores,models}, Infrastructure, nepnha_core, '
+        'riverpod_annotation, DI khác; sample_family chỉ ở family_data_providers.dart; '
+        'không shim/features/presentation/app shell/Flutter', () {
+      expect(diViolations(_loadM4Lib()), isEmpty);
+    });
+
+    test('M4 Domain, Data canonical, Infrastructure không import/export DI', () {
+      expect(diImporterViolations(_loadM4Lib()), isEmpty);
+    });
+
+    test('M4 ngoại lệ Data→DI DUY NHẤT là đúng 7 shim (danh sách cứng): đủ 7, không file nào khác', () {
+      final importers = dataFilesImportingDi(_loadM4Lib());
+
+      expect(importers, _shimFiles.toList()..sort());
+    });
+
+    test('M4 mỗi shim chỉ export DI từ đúng file DI của mình ($_shimToDi)', () {
+      final files = _loadM4Lib();
+
+      final wrong = <String>[];
+      _shimToDi.forEach((shim, di) {
+        for (final e in exportsOf(_stripComments(files[shim] ?? ''))) {
+          final target = _resolveInternal(shim, e.uri);
+          if (target != null && target.startsWith(_diPrefix) && target != di) {
+            wrong.add('lib/$shim export lib/$target (mong lib/$di)');
+          }
+        }
+      });
+
+      expect(wrong, isEmpty);
+    });
+
+    test('M4 features/ và presentation/ chỉ lấy provider qua DI: không import Data canonical hay Infrastructure '
+        '(import shim vẫn thuộc luật shim M1/M2 riêng, không đếm hai lần)', () {
+      final files = _loadM4Lib();
+
+      expect(files.keys.any((p) => p.startsWith('features/')), isTrue, reason: 'phải quét features/ (không bỏ quét)');
+      expect(consumerLayerViolations(files), isEmpty);
+    });
+
+    test('M4 không chu trình import/export toàn lib (shim → DI → Data/Domain/Infrastructure một chiều)', () {
+      expect(
+        importCycles(_loadM4Lib()).map((c) => c.map((f) => 'lib/$f').join(' <-> ')).toList(),
+        isEmpty,
+      );
+    });
+
+    test('M4 mọi import/export/part nội bộ vẫn phân giải về file tồn tại (sau khi thêm DI)', () {
+      expect(unresolvedInternalImports(_loadM4Lib()), isEmpty);
+    });
+
+    test('M4 Infrastructure chỉ được import bởi Infrastructure, 7 shim và DI (DI thật sự import media in-memory)', () {
+      final files = _loadM4Lib();
+
+      expect(infrastructureImportersOutsideAllowed(files), isEmpty);
+      final diImportsInfra = [
+        for (final di in _diProviders.keys)
+          for (final d in _directives(_stripComments(files[di] ?? '')))
+            if (d.kind == 'import')
+              for (final uri in d.uris)
+                if (_resolveInternal(di, uri)?.startsWith(_infraPrefix) ?? false) di,
+      ];
+      expect(diImportsInfra, ['${_diPrefix}media_storage_providers.dart']);
+    });
+  });
+
+  group('M4 lib/ thật · 7 compat shim export-only (AC-M4-4)', () {
+    for (final shim in _shimToDi.keys) {
+      test('M4 $shim: chỉ `export ... show`, không import/part/provider/annotation/mã khác; '
+          'hợp show = CP1 ∪ provider sinh; export DI từ ${_shimToDi[shim]}', () {
+        final text = _loadLib()[shim];
+
+        expect(text, isNotNull, reason: 'thiếu lib/$shim');
+        expect(shimExportOnlyProblems(shim, text!), isEmpty);
+      });
+    }
+
+    test('M4 D3-04: không shim nào export familyStoreProvider/FamilyStoreProvider (và FamilyStore, Store*Repository) '
+        '— đây chỉ là public bổ sung ở đường canonical', () {
+      final files = _loadLib();
+      const forbidden = {'familyStoreProvider', 'FamilyStoreProvider', 'FamilyStore'};
+
+      final leaked = [
+        for (final shim in _shimFiles)
+          for (final e in exportsOf(_stripComments(files[shim] ?? '')))
+            for (final n in e.names)
+              if (forbidden.contains(n) || (n.startsWith('Store') && n.endsWith('Repository'))) '$shim export $n',
+      ];
+
+      expect(leaked, isEmpty);
+    });
+
+    test('M4 31 symbol CP1 = 22 export CP1 + 9 provider; mỗi provider có đủ biến + lớp sinh qua shim (18 tên)', () {
+      final providerSymbols = {for (final shim in _shimToDi.keys) ..._legacyProviderSymbols(shim)};
+      final files = _loadLib();
+      final shown = {
+        for (final shim in _shimFiles)
+          for (final e in exportsOf(_stripComments(files[shim] ?? ''))) ...e.names,
+      };
+
+      expect(providerSymbols, hasLength(18));
+      expect(shown, containsAll(providerSymbols));
+      expect(shown, hasLength(22 + 18));
+    });
+  });
+
+  group('M4 AC-M4-8 · TV1 đổi import shim → DI làm 2 FAIL xanh (lib ảo trong bộ nhớ, KHÔNG sửa file TV1)', () {
+    const controllers = [
+      'features/kinship/controller/kinship_controller.dart',
+      'features/ritual/controller/ritual_controller.dart',
+    ];
+
+    test('M4 AC-M4-8 hai controller tồn tại; sau khi (trong bộ nhớ) đổi '
+        '`package:nepnha/data/family_repository.dart` → `package:nepnha/app/dependency_injection/'
+        'family_data_providers.dart` thì import của chúng phân giải và chỉ lấy provider qua DI', () {
+      final files = _loadM4Lib();
+      final migrated = withConsumersOnDi(files);
+
+      for (final c in controllers) {
+        expect(files.containsKey(c), isTrue, reason: 'thiếu lib/$c');
+        final targets = {
+          for (final d in _directives(_stripComments(migrated[c]!)))
+            if (d.kind == 'import')
+              for (final uri in d.uris) _resolveInternal(c, uri),
+        };
+        expect(targets, contains(_diFamilyData), reason: c);
+        expect(targets.where((t) => t != null && _shimFiles.contains(t)), isEmpty, reason: c);
+        expect(
+          migrated[c]!.contains('familyReaderProvider'),
+          isTrue,
+          reason: '$c dùng familyReaderProvider; DI phải khai báo hàm familyReader',
+        );
+      }
+      expect(declaredIn(migrated, 'familyReader'), [_diFamilyData]);
+    });
+
+    test('M4 AC-M4-8 trên lib ảo đã đổi: không còn vi phạm luật shim (M1/M2), consumer, Data→DI, '
+        'Infrastructure, chu trình, phân giải import (nghĩa là 2 FAIL TV1 xanh, không phát sinh luật khác)', () {
+      final migrated = withConsumersOnDi(_loadM4Lib());
+
+      expect(shimConsumerViolations(migrated), isEmpty);
+      expect(shimImportersOutsideShims(migrated), isEmpty);
+      expect(consumerLayerViolations(migrated), isEmpty);
+      expect(infrastructureImportersOutsideAllowed(migrated), isEmpty);
+      expect(diImporterViolations(migrated), isEmpty);
+      expect(diViolations(migrated), isEmpty);
+      expect(dataFilesImportingDi(migrated), _shimFiles.toList()..sort());
+      expect(unresolvedInternalImports(migrated), isEmpty);
+      expect(importCycles(migrated), isEmpty);
+      expect(domainClosureViolations(migrated), isEmpty);
     });
   });
 }
