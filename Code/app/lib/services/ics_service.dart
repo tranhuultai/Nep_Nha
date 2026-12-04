@@ -1,6 +1,6 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
+import 'package:flutter/services.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:share_plus/share_plus.dart';
 
@@ -64,10 +64,24 @@ String _fold(String line) {
   return out.toString();
 }
 
-/// Mở tệp `.ics` bằng bảng chia sẻ để chọn ứng dụng lịch; test thay seam này.
+/// Mở tệp `.ics` bằng ứng dụng lịch; test thay seam này.
 typedef IcsSharer = Future<void> Function(Uint8List bytes, String fileName);
 
+const _openFile = MethodChannel('vn.nepnha.app/open_file');
+
+/// Mở bằng ứng dụng lịch (ACTION_VIEW, Google Calendar nhận theo cách này);
+/// máy không có ứng dụng nào mở được thì mới đưa ra bảng chia sẻ.
 Future<void> shareIcsWithSystem(Uint8List bytes, String fileName) async {
+  try {
+    final opened = await _openFile.invokeMethod<bool>('view', {
+      'bytes': bytes,
+      'name': fileName,
+      'mime': 'text/calendar',
+    });
+    if (opened ?? false) return;
+  } on MissingPluginException {
+    // Nền tảng chưa có kênh này: dùng bảng chia sẻ.
+  }
   await SharePlus.instance.share(
     ShareParams(
       files: [XFile.fromData(bytes, mimeType: 'text/calendar', name: fileName)],
