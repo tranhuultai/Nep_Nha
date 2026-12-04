@@ -617,6 +617,8 @@ const _shimExportedSymbols = <String, Set<String>>{
     'isValidMediaPath',
     'MediaCleanupIncomplete',
     'deleteUnreferencedMedia',
+    // M3: InMemoryMediaStorage dời sang infrastructure/storage/, shim export lại bằng `show`.
+    'InMemoryMediaStorage',
   },
 };
 
@@ -663,6 +665,127 @@ const _typedefAliases = <String, String>{
   'InMemoryFamilyRulesRepository': 'StoreFamilyRulesRepository',
   'InMemoryReminderRepository': 'StoreReminderRepository',
 };
+
+// ─────────────────────────────────────────────────────────────────────────────
+// M3 Infrastructure boundaries (RED) · luật Infrastructure (CHỈ THÊM; phần M1/M2 giữ nguyên,
+// trừ ĐÚNG 2 chỗ trạng thái-M2 về vị trí InMemoryMediaStorage đã được active-story M3 cho phép:
+// `_shimExportedSymbols['data/media_storage.dart']` và test đối soát 31 symbol).
+//
+// Nguồn luật: team-rules §4a, CLEAN-ARCHITECTURE-MVVM-PLAN §4/§9.1/§11.2/§16 (M3),
+// `.claude/tv2/work/1.3-M3.plan.md` (AC-M3-1…5).
+//
+// RED hợp lệ ở baseline f66f69c: lib/infrastructure/storage/in_memory_media_storage.dart chưa tồn tại;
+// InMemoryMediaStorage còn khai báo ở shim data/media_storage.dart; shim chưa export symbol này từ
+// infrastructure. Nhóm "M3 bộ quét tự kiểm" (lib ảo) PASS ngay vì kiểm công cụ quét.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const _infraPrefix = 'infrastructure/';
+const _infraMediaFile = 'infrastructure/storage/in_memory_media_storage.dart';
+
+/// Thư mục Data mà Infrastructure được phép import (cổng/mô hình dữ liệu, không phải cài đặt Data).
+const _infraAllowedDataDirs = <String>['data/datasources/', 'data/models/'];
+
+/// Lý do vi phạm của [uri] trong file Infrastructure [from], hoặc `null` nếu hợp lệ.
+String? _infraUriProblem(String from, String uri) {
+  if (uri.startsWith('dart:')) return null;
+  if (uri == 'package:nepnha_core/nepnha_core.dart') return null;
+  if (uri.startsWith('package:nepnha_core/')) {
+    return 'chỉ được import package:nepnha_core/nepnha_core.dart '
+        '(cấm nepnha_core/src và nepnha_core/testing)';
+  }
+  final internal = _resolveInternal(from, uri);
+  if (internal != null) {
+    if (internal.startsWith('domain/') || internal.startsWith(_infraPrefix)) {
+      return null;
+    }
+    if (_infraAllowedDataDirs.any(internal.startsWith)) return null;
+    if (_shimFiles.contains(internal)) {
+      return 'Infrastructure không được import compat shim lib/$internal';
+    }
+    if (internal.startsWith('data/repositories/') ||
+        internal.startsWith('data/stores/') ||
+        internal.startsWith('data/mappers/')) {
+      return 'Infrastructure không được import Data lib/$internal '
+          '(chỉ data/datasources/ và data/models/)';
+    }
+    if (internal.startsWith('app/')) {
+      return 'Infrastructure không được import app/DI lib/$internal';
+    }
+    if (internal.startsWith('presentation/')) {
+      return 'Infrastructure không được import Presentation lib/$internal';
+    }
+    if (internal.startsWith('features/')) {
+      return 'Infrastructure không được import features lib/$internal';
+    }
+    return 'Infrastructure không được phụ thuộc lib/$internal '
+        '(chỉ Domain, Infrastructure, data/datasources/, data/models/)';
+  }
+  if (uri.startsWith('package:') && uri.contains('riverpod')) {
+    return 'Riverpod bị cấm trong Infrastructure (provider chỉ ở app/dependency_injection/)';
+  }
+  if (uri == 'package:flutter/foundation.dart') return null;
+  if (uri.startsWith('package:flutter/') || uri.startsWith('package:flutter_')) {
+    return 'Flutter bị cấm trong Infrastructure (chỉ package:flutter/foundation.dart)';
+  }
+  return null; // package bên thứ ba khác (uuid, path, drift, path_provider, firebase...) được phép.
+}
+
+/// Vi phạm trực tiếp trong lib/infrastructure/**: import/export URI, annotation Riverpod.
+/// `part` được phép (drift ở CP2); file sinh mã (.g.dart) là artifact build nên không quét.
+List<String> infrastructureViolations(Map<String, String> libFiles) {
+  final out = <String>[];
+  for (final entry in libFiles.entries) {
+    final path = entry.key;
+    if (!path.startsWith(_infraPrefix) || _isGenerated(path)) continue;
+    final where = 'lib/$path';
+    final text = _stripComments(entry.value);
+    for (final d in _directives(text)) {
+      if (d.kind == 'part') continue;
+      for (final uri in d.uris) {
+        final problem = _infraUriProblem(path, uri);
+        if (problem != null) out.add("$where:${d.line}: $problem ('$uri')");
+      }
+    }
+    for (final m in _riverpodAnnotation.allMatches(text)) {
+      final line = '\n'.allMatches(text.substring(0, m.start)).length + 1;
+      out.add('$where:$line: annotation Riverpod (${m[0]}) bị cấm trong Infrastructure');
+    }
+  }
+  return out;
+}
+
+/// Nơi được phép import/export `infrastructure/**`: chính Infrastructure, 7 shim (data/*.dart), và DI (từ M4).
+bool _mayImportInfrastructure(String path) =>
+    path.startsWith(_infraPrefix) ||
+    _shimFiles.contains(path) ||
+    path.startsWith('app/dependency_injection/');
+
+/// File NGOÀI (Infrastructure ∪ 7 shim ∪ app/dependency_injection/) import hoặc export `infrastructure/**`.
+List<String> infrastructureImportersOutsideAllowed(Map<String, String> libFiles) {
+  final out = <String>[];
+  for (final entry in libFiles.entries) {
+    if (_mayImportInfrastructure(entry.key) || _isGenerated(entry.key)) continue;
+    for (final d in _directives(_stripComments(entry.value))) {
+      if (d.kind == 'part') continue;
+      for (final uri in d.uris) {
+        final target = _resolveInternal(entry.key, uri);
+        if (target != null && target.startsWith(_infraPrefix)) {
+          out.add('lib/${entry.key}:${d.line}: ${d.kind} Infrastructure lib/$target ' "('$uri')");
+        }
+      }
+    }
+  }
+  return out;
+}
+
+/// Như [_loadLib] nhưng thất bại ngay nếu thiếu file Infrastructure canonical (chống pass rỗng).
+Map<String, String> _loadM3Lib() {
+  final files = _loadLib();
+  if (!files.containsKey(_infraMediaFile)) {
+    fail('M3 chưa có lib/$_infraMediaFile (InMemoryMediaStorage chưa dời sang Infrastructure)');
+  }
+  return files;
+}
 
 void main() {
   // ───────────────────────────────────────────────────────────────────────────
@@ -1397,14 +1520,330 @@ export 'x.dart' hide D;
       expect(leaked, isEmpty, reason: 'đây chỉ là public bổ sung ở đường canonical');
     });
 
-    test('M2 31 symbol CP1 = tập export `show` + provider + InMemoryMediaStorage (đối soát số lượng)', () {
+    test('M3 31 symbol CP1 = 22 export `show` + 9 provider; InMemoryMediaStorage khai báo ở infrastructure/storage '
+        '(đối soát số lượng; thay trạng thái-M2 "21 + 9 + 1, khai báo ở data/media_storage.dart")', () {
       final exported = _shimExportedSymbols.values.fold<int>(0, (n, s) => n + s.length);
       final providers = _shimProviderFunctions.values.fold<int>(0, (n, l) => n + l.length);
 
-      expect(exported, 21);
+      expect(exported, 22);
       expect(providers, 9);
-      expect(exported + providers + 1, 31, reason: '+1 = InMemoryMediaStorage ở lại media_storage.dart tới M3');
-      expect(declaredIn(_loadLib(), 'InMemoryMediaStorage'), ['data/media_storage.dart']);
+      expect(
+        exported + providers,
+        31,
+        reason: 'M3: InMemoryMediaStorage nay nằm trong tập export `show` của shim (không còn "+1 khai báo tại chỗ")',
+      );
+      expect(
+        declaredIn(_loadLib(), 'InMemoryMediaStorage'),
+        [_infraMediaFile],
+        reason: 'khai báo DUY NHẤT ở infrastructure/storage/in_memory_media_storage.dart',
+      );
+    });
+  });
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // M3 Infrastructure boundaries
+  // ═══════════════════════════════════════════════════════════════════════════
+
+  // Bộ quét tự kiểm M3 (lib ảo): PASS ngay ở baseline vì kiểm công cụ quét, không kiểm production.
+  group('M3 bộ quét tự kiểm (lib ảo)', () {
+    const file = 'infrastructure/storage/x_storage.dart';
+
+    List<String> scan(String source, {String path = file}) =>
+        infrastructureViolations({path: source});
+
+    test('M3 Infrastructure sạch (dart:*, bên thứ ba, foundation, nepnha_core, Domain, Infra, datasources/models) '
+        '→ 0 vi phạm', () {
+      final problems = infrastructureViolations({
+        file: '''
+import 'dart:async';
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/foundation.dart';
+import 'package:uuid/uuid.dart';
+import 'package:path/path.dart' as p;
+import 'package:drift/drift.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:nepnha_core/nepnha_core.dart';
+import 'package:nepnha/domain/repositories/media_storage.dart';
+import '../../domain/services/media_path_rules.dart';
+import 'package:nepnha/infrastructure/database/db.dart';
+import '../database/db.dart';
+import 'package:nepnha/data/datasources/family_local_data_source.dart';
+import '../../data/models/family_state.dart';
+export 'package:nepnha/domain/repositories/media_storage.dart' show MediaStorage;
+part 'x_storage.g.dart';
+''',
+      });
+
+      expect(problems, isEmpty);
+    });
+
+    test('M3 bắt Flutter (trừ foundation.dart) kèm tên file và số dòng', () {
+      for (final uri in const [
+        'package:flutter/material.dart',
+        'package:flutter/widgets.dart',
+        'package:flutter/services.dart',
+        'package:flutter_test/flutter_test.dart',
+        'package:flutter_localizations/flutter_localizations.dart',
+      ]) {
+        final problems = scan("import 'dart:async';\nimport '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:2'), reason: uri);
+        expect(problems.single, contains('Flutter'), reason: uri);
+        expect(problems.single, contains(uri), reason: uri);
+      }
+    });
+
+    test('M3 bắt riverpod, riverpod_annotation, flutter_riverpod, hooks_riverpod kèm tên file', () {
+      for (final uri in const [
+        'package:riverpod/riverpod.dart',
+        'package:riverpod_annotation/riverpod_annotation.dart',
+        'package:flutter_riverpod/flutter_riverpod.dart',
+        'package:hooks_riverpod/hooks_riverpod.dart',
+      ]) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+        expect(problems.single, contains('Riverpod'), reason: uri);
+      }
+    });
+
+    test('M3 bắt nepnha_core/src và nepnha_core/testing, cho phép nepnha_core.dart', () {
+      expect(scan("import 'package:nepnha_core/nepnha_core.dart';\n"), isEmpty);
+      for (final uri in const [
+        'package:nepnha_core/src/models/person.dart',
+        'package:nepnha_core/testing/sample_family.dart',
+        'package:nepnha_core/testing/fakes.dart',
+      ]) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+        expect(problems.single, contains('nepnha_core'), reason: uri);
+      }
+    });
+
+    test('M3 bắt app/DI, presentation, features, 7 shim, data/{repositories,stores,mappers} (canonical)', () {
+      const forbidden = <String>[
+        'package:nepnha/app/dependency_injection/providers.dart',
+        'package:nepnha/app/router.dart',
+        'package:nepnha/main.dart',
+        'package:nepnha/presentation/person/screens/person_screen.dart',
+        'package:nepnha/features/kinship/ui/kinship_screen.dart',
+        'package:nepnha/data/media_storage.dart',
+        'package:nepnha/data/family_repository.dart',
+        'package:nepnha/data/person_repository.dart',
+        'package:nepnha/data/death_date_repository.dart',
+        'package:nepnha/data/recording_repository.dart',
+        'package:nepnha/data/family_rules_repository.dart',
+        'package:nepnha/data/reminder_repository.dart',
+        'package:nepnha/data/repositories/list_ops.dart',
+        'package:nepnha/data/repositories/store_family_repository.dart',
+        'package:nepnha/data/stores/family_store.dart',
+        'package:nepnha/data/stores/in_memory_family_store.dart',
+        'package:nepnha/data/mappers/person_mapper.dart',
+        'package:nepnha/services/auth_service.dart',
+      ];
+      for (final uri in forbidden) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+        expect(problems.single, contains(uri), reason: uri);
+      }
+    });
+
+    test('M3 nhận cả URI tương đối (cấm và cho phép) từ infrastructure/storage/', () {
+      const forbidden = <String>[
+        '../../data/media_storage.dart',
+        '../../data/repositories/list_ops.dart',
+        '../../data/stores/media_cleanup.dart',
+        '../../data/mappers/x.dart',
+        '../../app/dependency_injection/providers.dart',
+        '../../presentation/person/screens/x.dart',
+        '../../features/kinship/routes.dart',
+      ];
+      for (final uri in forbidden) {
+        final problems = scan("import '$uri';\n");
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$file:1'), reason: uri);
+      }
+      for (final uri in const [
+        '../../domain/repositories/media_storage.dart',
+        '../database/db.dart',
+        'sibling.dart',
+        '../../data/datasources/family_local_data_source.dart',
+        '../../data/models/family_state.dart',
+      ]) {
+        expect(scan("import '$uri';\n"), isEmpty, reason: uri);
+      }
+    });
+
+    test('M3 bắt export cũng như import, và URI trong nhánh `if (dart.library...)`', () {
+      final exportProblem = scan("export 'package:nepnha/data/stores/family_store.dart';\n");
+      final conditional = scan(
+        "import 'stub.dart'\n"
+        "    if (dart.library.ui) 'package:flutter/material.dart';\n",
+      );
+
+      expect(exportProblem, hasLength(1));
+      expect(exportProblem.single, contains('lib/$file:1'));
+      expect(conditional, hasLength(1));
+      expect(conditional.single, contains('package:flutter/material.dart'));
+    });
+
+    test('M3 bắt annotation Riverpod; bỏ qua import/annotation trong comment; part được phép', () {
+      final annotated = scan('''
+@Riverpod(keepAlive: true)
+Object leak(Object ref) => ref;
+''');
+      final commented = scan('''
+// import 'package:flutter/material.dart';
+/* import 'package:nepnha/data/media_storage.dart'; @Riverpod() */
+part 'x_storage.g.dart';
+''');
+
+      expect(annotated, hasLength(1));
+      expect(annotated.single, contains('lib/$file:1'));
+      expect(annotated.single, contains('Riverpod'));
+      expect(commented, isEmpty);
+    });
+
+    test('M3 chỉ xét infrastructure/: file ở nơi khác và file sinh mã không bị quét luật Infrastructure', () {
+      final problems = infrastructureViolations({
+        'domain/x.dart': "import 'package:flutter/material.dart';\n",
+        'data/stores/x.dart': "import 'package:riverpod/riverpod.dart';\n",
+        'app/dependency_injection/di.dart': "import 'package:riverpod/riverpod.dart';\n",
+        'infrastructure/storage/x.g.dart': "import 'package:riverpod/riverpod.dart';\n",
+      });
+
+      expect(problems, isEmpty);
+    });
+
+    test('M3 infrastructureImportersOutsideAllowed bắt Domain/Data canonical/features/presentation/app shell import '
+        'infrastructure; cho phép Infrastructure, 7 shim và app/dependency_injection/', () {
+      final violations = infrastructureImportersOutsideAllowed({
+        _infraMediaFile: '',
+        'domain/repositories/media_storage.dart':
+            "import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';\n",
+        'data/stores/in_memory_family_store.dart':
+            "import '../../infrastructure/storage/in_memory_media_storage.dart';\n",
+        'data/repositories/store_x.dart':
+            "export 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';\n",
+        'features/kinship/ui/a.dart':
+            "import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';\n",
+        'presentation/person/screens/p.dart':
+            "import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';\n",
+        'app/router.dart': "import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';\n",
+        // Được phép:
+        'data/media_storage.dart': "import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';\n",
+        'data/family_repository.dart':
+            "export 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart' show InMemoryMediaStorage;\n",
+        'app/dependency_injection/media_providers.dart':
+            "import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';\n",
+        'infrastructure/database/db.dart': "import '../storage/in_memory_media_storage.dart';\n",
+      });
+
+      expect(violations, hasLength(6));
+      expect(violations.any((v) => v.contains('lib/domain/repositories/media_storage.dart:1')), isTrue);
+      expect(violations.any((v) => v.contains('lib/data/stores/in_memory_family_store.dart:1')), isTrue);
+      expect(violations.any((v) => v.contains('lib/data/repositories/store_x.dart:1')), isTrue);
+      expect(violations.any((v) => v.contains('lib/features/kinship/ui/a.dart:1')), isTrue);
+      expect(violations.any((v) => v.contains('lib/presentation/person/screens/p.dart:1')), isTrue);
+      expect(violations.any((v) => v.contains('lib/app/router.dart:1')), isTrue);
+      expect(violations.any((v) => v.contains('data/media_storage.dart')), isFalse);
+      expect(violations.any((v) => v.contains('dependency_injection')), isFalse);
+      expect(violations.any((v) => v.contains('lib/infrastructure/database')), isFalse);
+    });
+  });
+
+  group('M3 lib/ thật · Infrastructure canonical', () {
+    test('M3 lib/infrastructure/storage/in_memory_media_storage.dart tồn tại và nằm trong đồ thị import/export '
+        '(chống pass rỗng khi chưa dời)', () {
+      final files = _loadLib();
+      final graph = importGraph(files);
+
+      expect(files.containsKey(_infraMediaFile), isTrue, reason: 'thiếu lib/$_infraMediaFile');
+      expect(graph.containsKey(_infraMediaFile), isTrue, reason: 'đồ thị phải chứa file Infrastructure');
+    });
+
+    test('M3 infrastructure/** chỉ import dart:*, bên thứ ba (không Flutter ngoài foundation, không Riverpod), '
+        'nepnha_core.dart, Domain, Infrastructure, data/{datasources,models}/', () {
+      expect(infrastructureViolations(_loadM3Lib()), isEmpty);
+    });
+
+    test('M3 InMemoryMediaStorage khai báo DUY NHẤT ở infrastructure/storage/in_memory_media_storage.dart', () {
+      expect(declaredIn(_loadLib(), 'InMemoryMediaStorage'), [_infraMediaFile]);
+    });
+
+    test('M3 file infrastructure dùng luật media của Domain, không nhân bản literal tiền tố media/', () {
+      final files = _loadM3Lib();
+      final text = _stripComments(files[_infraMediaFile]!);
+      final targets = {
+        for (final d in _directives(text))
+          if (d.kind != 'part')
+            for (final uri in d.uris) _resolveInternal(_infraMediaFile, uri),
+      };
+
+      expect(targets, contains('domain/repositories/media_storage.dart'));
+      expect(targets, contains('domain/services/media_path_rules.dart'));
+      expect(
+        RegExp(r'''["']media/''').hasMatch(text),
+        isFalse,
+        reason: 'luật path media có một nguồn duy nhất ở domain/services/media_path_rules.dart (mediaPrefix)',
+      );
+    });
+
+    test('M3 không file lib/ nào ngoài Infrastructure, 7 shim và app/dependency_injection/ import hoặc export '
+        'infrastructure/ (Domain, Data canonical, features, presentation, app shell bị cấm)', () {
+      expect(infrastructureImportersOutsideAllowed(_loadM3Lib()), isEmpty);
+    });
+
+    test('M3 đồ thị không chu trình và mọi import nội bộ phân giải sau khi thêm Infrastructure', () {
+      final files = _loadM3Lib();
+      final graph = importGraph(files);
+
+      expect(graph.containsKey(_infraMediaFile), isTrue);
+      expect(
+        importCycles(files).map((c) => c.map((f) => 'lib/$f').join(' <-> ')).toList(),
+        isEmpty,
+        reason: 'chu trình import/export còn tồn tại',
+      );
+      expect(unresolvedInternalImports(files), isEmpty);
+    });
+  });
+
+  group('M3 compat shim data/media_storage.dart', () {
+    const shim = 'data/media_storage.dart';
+
+    test('M3 shim export `show InMemoryMediaStorage` từ infrastructure/storage/in_memory_media_storage.dart '
+        'và không còn khai báo lớp tại chỗ', () {
+      final files = _loadLib();
+      final text = _stripComments(files[shim] ?? '');
+      final exports = exportsOf(text);
+
+      final fromInfra = [
+        for (final e in exports)
+          if (_resolveInternal(shim, e.uri) == _infraMediaFile) e,
+      ];
+
+      expect(text, isNotEmpty, reason: 'thiếu lib/$shim');
+      expect(fromInfra, hasLength(1), reason: 'đúng một export từ $_infraMediaFile');
+      expect(fromInfra.single.combinator, 'show');
+      expect(fromInfra.single.names, ['InMemoryMediaStorage']);
+      expect(declaredIn({shim: files[shim] ?? ''}, 'InMemoryMediaStorage'), isEmpty);
+    });
+
+    test('M3 shim vẫn giữ provider mediaStorage @Riverpod(keepAlive: true) và part .g.dart tới M4', () {
+      final files = _loadLib();
+      final text = _stripComments(files[shim] ?? '');
+
+      expect(text, contains("part 'media_storage.g.dart';"));
+      expect(RegExp(r'@Riverpod\(\s*keepAlive:\s*true\s*\)').allMatches(text), hasLength(1));
+      expect(declaredIn(files, 'mediaStorage'), [shim]);
     });
   });
 }
