@@ -40,33 +40,40 @@ final class StorePersonRepository implements PersonRepository {
   );
 
   @override
-  Future<Result<void>> delete(String id) {
-    if (_store.snapshot.personById(id) == null) {
-      return Future.value(const Ok(null));
+  Future<Result<void>> delete(String id) async {
+    // `async`: phần kiểm đồng bộ ném cũng thành Err (ADR-006, FIND-M2-03); phần
+    // đồng bộ trước `await` vẫn chạy ngay lúc gọi nên thời điểm áp dụng không đổi.
+    try {
+      if (_store.snapshot.personById(id) == null) return const Ok(null);
+      // Bản ghi xóa trước, tệp sau; đặt chỗ xóa tệp ngay sau commit (không await
+      // giữa commit và đặt chỗ). Xóa người xóa luôn nhắc của người đó trong CÙNG
+      // commit (Q2, khớp FK CASCADE của DB).
+      return await _store.commitThenCleanUpMedia((c) {
+        final s = c.snapshot;
+        if (s.personById(id) == null) return null;
+        return FamilyState(
+          s.copyWith(
+            persons: [
+              for (final p in s.persons)
+                if (p.id != id) _unlinkParent(p, id),
+            ],
+            marriages: s.marriages
+                .where((m) => m.personAId != id && m.personBId != id)
+                .toList(),
+            deathDates: s.deathDates.where((d) => d.personId != id).toList(),
+            dateSources: s.dateSources.where((d) => d.personId != id).toList(),
+            recordings: s.recordings
+                .where((r) => r.tellerId != id && r.subjectId != id)
+                .toList(),
+          ),
+          c.reminders.any((r) => r.personId == id)
+              ? c.reminders.where((r) => r.personId != id).toList()
+              : c.reminders,
+        );
+      }, _media);
+    } catch (e) {
+      return Err(Unknown(e));
     }
-    // Bản ghi xóa trước, tệp sau; đặt chỗ xóa tệp ngay sau commit (không await
-    // giữa commit và đặt chỗ). Reminder không bị đụng (D1-04, giữ hành vi CP1).
-    return _store.commitThenCleanUpMedia((c) {
-      final s = c.snapshot;
-      if (s.personById(id) == null) return null;
-      return FamilyState(
-        s.copyWith(
-          persons: [
-            for (final p in s.persons)
-              if (p.id != id) _unlinkParent(p, id),
-          ],
-          marriages: s.marriages
-              .where((m) => m.personAId != id && m.personBId != id)
-              .toList(),
-          deathDates: s.deathDates.where((d) => d.personId != id).toList(),
-          dateSources: s.dateSources.where((d) => d.personId != id).toList(),
-          recordings: s.recordings
-              .where((r) => r.tellerId != id && r.subjectId != id)
-              .toList(),
-        ),
-        c.reminders,
-      );
-    }, _media);
   }
 
   @override

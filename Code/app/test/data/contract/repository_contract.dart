@@ -748,10 +748,22 @@ void _d102SharedAndReservation(_Open open) {
       final blocked = await _startBlockedPersonDelete(f);
       final other = await f.newFile('jpg');
 
+      // replaceAll đọc snapshot LÚC GỌI. Store bất đồng bộ (persistent) mới áp save/delete ở
+      // lượt sau, nên snapshot "hiện tại" còn recA; ghi lại recA khi tệp của nó đang được đặt chỗ
+      // xóa là Err ĐÚNG ngữ nghĩa. Vì vậy dựng ngay từ đầu trạng thái đích SAU cả hai thao tác
+      // xếp hàng trước (lan có ảnh `other`, không còn recA) rồi đổi quê: kết quả đúng với mọi
+      // thứ tự áp dụng (đồng bộ hay xếp hàng), assertion không bị làm yếu.
+      final before = f.store.snapshot;
+      final target = _snapWithHometown(_snapWithPhoto(before, lanId, other), 'Huế').copyWith(
+        recordings: [
+          for (final r in before.recordings)
+            if (r.id != _recAId) r,
+        ],
+      );
       final pending = Future.wait<Result<void>>([
-        f.persons.save(_withPhoto(f.store.snapshot, lanId, other)),
+        f.persons.save(_withPhoto(before, lanId, other)),
         f.recordings.delete(_recAId),
-        f.family.replaceAll(_snapWithHometown(f.store.snapshot, 'Huế')),
+        f.family.replaceAll(target),
       ]);
       blocked.gate.release();
       final results = await pending.timeout(const Duration(seconds: 5));
@@ -931,26 +943,167 @@ void _d103MediaCleanupIncomplete(_Open open) {
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
-// D1-04 · reminder khi xóa người: GIỮ hành vi CP1 (DEFERRED, chờ Q2 + TV1)
+// D1-04 · reminder khi xóa người — Q2 / M-2 (người dùng duyệt 05/12/2026; TV1 đồng ý nghiệp vụ)
+//
+// THAY hành vi CP1 ("Person.delete giữ nhắc của người bị xóa") bằng hành vi Q2: xóa người xóa
+// MỌI nhắc có personId của người đó ngay trong CÙNG commit với snapshot; nhắc ngày lễ
+// (personId null) và nhắc của người khác còn nguyên, giữ thứ tự; stream nhắc phát lại đúng một
+// lần; không có nhắc nào bị đụng thì stream nhắc KHÔNG phát lại. Mọi assertion không liên quan
+// của file này giữ nguyên (M-2). Nhóm này chạy cho CẢ InMemoryFamilyStore lẫn
+// PersistentFamilyStore (FK CASCADE ở DB + lambda xóa người dùng chung).
 // ─────────────────────────────────────────────────────────────────────────────
 
+/// Nhắc giỗ (`gio`) của [personId].
+StoredReminder _gio(String id, String personId, {int day = 8}) => StoredReminder(
+  id: id,
+  kind: ReminderKind.gio,
+  personId: personId,
+  solarDate: SolarDate(2027, 2, day),
+  offsetDays: 0,
+  scheduled: false,
+);
+
+const _gioMinh1Id = '8e6d7c91-a0bf-4c34-9f01-23456789a013';
+const _gioMinh2Id = '9f7e8da2-b1c0-4d45-8012-3456789ab124';
+const _gioLanId = 'a08f9eb3-c2d1-4e56-9123-456789abc235';
+
 void _d104ReminderOnPersonDelete(_Open open) {
-  group('D1-04 (DEFERRED: hành vi CP1 được giữ nguyên, Q2 chưa duyệt)', () {
-    test('D1-04 AC#2 Person.delete KHÔNG đổi và KHÔNG phát lại danh sách nhắc trỏ tới người đó',
+  group('D1-04 Q2 (M-2): xóa người xóa nhắc của người đó trong cùng commit', () {
+    test('D1-04 Q2 AC#2 Person.delete xóa mọi nhắc có personId của người đó; nhắc lễ và nhắc người khác còn, giữ thứ tự',
         () async {
       final f = await open();
-      final byPerson = _reminder('8e6d7c91-a0bf-4c34-9f01-23456789a013', personId: minhId);
-      okValue(await f.reminders.save(byPerson));
+      final gioMinh1 = _gio(_gioMinh1Id, minhId, day: 8);
+      final gioLan = _gio(_gioLanId, lanId, day: 9);
+      final gioMinh2 = _gio(_gioMinh2Id, minhId, day: 10);
+      okValue(await f.reminders.save(gioMinh1));
       okValue(await f.reminders.save(_rA));
+      okValue(await f.reminders.save(gioLan));
+      okValue(await f.reminders.save(gioMinh2));
+      okValue(await f.reminders.save(_rB));
+
+      expect(await f.persons.delete(minhId), isA<Ok<void>>());
+
+      expect(f.store.reminders, equals([_rA, gioLan, _rB]));
+      expect(okValue(await f.reminders.all()), equals([_rA, gioLan, _rB]));
+      expect(f.store.snapshot.personById(minhId), isNull);
+    });
+
+    test('D1-04 Q2 AC#2 stream nhắc phát lại đúng MỘT lần với danh sách đã lọc', () async {
+      final f = await open();
+      final gioMinh = _gio(_gioMinh1Id, minhId);
+      final gioLan = _gio(_gioLanId, lanId, day: 9);
+      okValue(await f.reminders.save(gioMinh));
+      okValue(await f.reminders.save(_rA));
+      okValue(await f.reminders.save(gioLan));
       final probe = StreamProbe(f.reminders.watchAll());
 
       expect(await f.persons.delete(minhId), isA<Ok<void>>());
       await f.store.dispose();
       await probe.done;
 
-      expect(f.store.reminders, equals([byPerson, _rA]));
-      expect(okValue(await f.reminders.all()), equals([byPerson, _rA]));
-      expect(probe.values, equals([[byPerson, _rA]]), reason: 'chỉ giá trị đầu');
+      expect(
+        probe.values,
+        equals([
+          [gioMinh, _rA, gioLan],
+          [_rA, gioLan],
+        ]),
+        reason: 'giá trị đầu rồi đúng một lần sau xóa',
+      );
+    });
+
+    test('D1-04 Q2 AC#3 snapshot và nhắc đổi cùng một commit: lúc stream snapshot phát bản không còn người, '
+        'nhắc của người đó đã mất', () async {
+      final f = await open();
+      okValue(await f.reminders.save(_gio(_gioMinh1Id, minhId)));
+      okValue(await f.reminders.save(_rA));
+      final remindersWhenPersonGone = <List<StoredReminder>>[];
+      final done = Completer<void>();
+      final sub = f.family.watch().listen(
+        (s) {
+          if (s.personById(minhId) == null) {
+            remindersWhenPersonGone.add(f.store.reminders);
+          }
+        },
+        onDone: done.complete,
+      );
+      addTearDown(sub.cancel);
+
+      expect(await f.persons.delete(minhId), isA<Ok<void>>());
+      await f.store.dispose();
+      await done.future.timeout(probeWait);
+
+      expect(remindersWhenPersonGone, equals([[_rA]]));
+    });
+
+    test('D1-04 Q2 AC#2 xóa người KHÔNG có nhắc riêng → stream nhắc không phát lại, nhắc nguyên', () async {
+      final f = await open();
+      okValue(await f.reminders.save(_rA));
+      okValue(await f.reminders.save(_gio(_gioLanId, lanId, day: 9)));
+      final probe = StreamProbe(f.reminders.watchAll());
+
+      expect(await f.persons.delete(minhId), isA<Ok<void>>());
+      await f.store.dispose();
+      await probe.done;
+
+      expect(probe.values, hasLength(1), reason: 'chỉ giá trị đầu');
+      expect(f.store.reminders, equals([_rA, _gio(_gioLanId, lanId, day: 9)]));
+    });
+
+    test('D1-04 Q2 AC#4 xóa người có ảnh mà dọn tệp lỗi: nhắc của người đó VẪN bị xóa (đã commit), '
+        'Err(MediaCleanupIncomplete)', () async {
+      final f = await open();
+      final photo = await f.newFile('jpg');
+      okValue(await f.persons.save(_withPhoto(f.store.snapshot, minhId, photo)));
+      okValue(await f.reminders.save(_gio(_gioMinh1Id, minhId)));
+      okValue(await f.reminders.save(_rA));
+      f.media.failOn.add(photo);
+
+      final result = await f.persons.delete(minhId);
+
+      expect(result, _cleanupIncomplete([photo]));
+      expect(f.store.snapshot.personById(minhId), isNull);
+      expect(f.store.reminders, equals([_rA]));
+    });
+
+    test('D1-04 Q2 AC#2 xóa id vắng → Ok, nhắc nguyên, không phát', () async {
+      final f = await open();
+      okValue(await f.reminders.save(_gio(_gioMinh1Id, minhId)));
+      final probe = StreamProbe(f.reminders.watchAll());
+
+      expect(await f.persons.delete(missingId), isA<Ok<void>>());
+      await f.store.dispose();
+      await probe.done;
+
+      expect(probe.values, hasLength(1));
+      expect(f.store.reminders, hasLength(1));
+    });
+
+    test('D1-04 Q2 AC#2 chỉ Person.delete xóa nhắc theo người: Person.save, Recording.delete và '
+        'DeathDate.save không đụng nhắc', () async {
+      final f = await open();
+      final gioMinh = _gio(_gioMinh1Id, minhId);
+      okValue(await f.reminders.save(gioMinh));
+      okValue(await f.reminders.save(_rA));
+
+      okValue(await f.persons.save(f.store.snapshot.personById(minhId)!.copyWith(hometown: 'Huế')));
+      okValue(await f.recordings.delete(_sampleRec.id));
+      okValue(await f.deathDates.save(const DeathDate(personId: minhId)));
+
+      expect(f.store.reminders, equals([gioMinh, _rA]));
+    });
+
+    test('D1-04 Q2 AC#2 xóa nhiều người liên tiếp: mỗi lần chỉ nhắc của người vừa xóa mất', () async {
+      final f = await open();
+      final gioMinh = _gio(_gioMinh1Id, minhId);
+      final gioLan = _gio(_gioLanId, lanId, day: 9);
+      okValue(await f.reminders.save(gioMinh));
+      okValue(await f.reminders.save(gioLan));
+      okValue(await f.reminders.save(_rA));
+
+      expect(await f.persons.delete(lanId), isA<Ok<void>>());
+      expect(f.store.reminders, equals([gioMinh, _rA]));
+      expect(await f.persons.delete(minhId), isA<Ok<void>>());
+      expect(f.store.reminders, equals([_rA]));
     });
   });
 }
