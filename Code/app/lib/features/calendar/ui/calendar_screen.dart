@@ -19,20 +19,40 @@ class CalendarScreen extends ConsumerStatefulWidget {
 }
 
 class _CalendarScreenState extends ConsumerState<CalendarScreen> {
-  // Chỉ hỏi một lần mỗi lần dựng màn: Để sau rồi dữ liệu phát lại thì không hỏi lại.
-  bool _asked = false;
+  // Mỗi loại quy tắc hỏi tối đa một lần mỗi lần dựng màn (Để sau thì không hỏi
+  // lại); hỏi lần lượt từng loại còn thiếu, không mở hai hộp cùng lúc.
+  final _askedKinds = <FamilyRuleKind>{};
+  bool _asking = false;
 
   @override
   void initState() {
     super.initState();
-    ref.listenManual(familyScheduleProvider, (_, next) {
-      final needs = next.value?.needs ?? const [];
-      if (needs.isEmpty || _asked) return;
-      _asked = true;
-      WidgetsBinding.instance
-        ..addPostFrameCallback((_) => _ask(needs.first.need))
-        ..scheduleFrame();
-    }, fireImmediately: true);
+    ref.listenManual(
+      familyScheduleProvider,
+      (_, next) => _askNext(next.value?.needs),
+      fireImmediately: true,
+    );
+  }
+
+  void _askNext(List<FamilyRuleNeed>? needs) {
+    if (_asking || needs == null) return;
+    final need = needs
+        .map((n) => n.need)
+        .where((n) => !_askedKinds.contains(n.kind))
+        .firstOrNull;
+    if (need == null) return;
+    _asking = true;
+    _askedKinds.add(need.kind);
+    WidgetsBinding.instance
+      ..addPostFrameCallback((_) async {
+        try {
+          await _ask(need);
+        } finally {
+          _asking = false;
+          if (mounted) _askNext(ref.read(familyScheduleProvider).value?.needs);
+        }
+      })
+      ..scheduleFrame();
   }
 
   Future<void> _ask(NeedsFamilyRule need) async {

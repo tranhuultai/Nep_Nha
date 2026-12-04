@@ -131,6 +131,50 @@ void main() {
     expect(gioMonths, 3, reason: 'Khang, Mai, Định mỗi người một lần giỗ 2027');
   });
 
+  group('AC2 AC3 giỗ ở năm âm ngoài cửa sổ lịch theo nếp nhà', () {
+    // Review TV2 PR #35: lịch giỗ chỉ tính từ năm âm hôm nay, 20 năm; xem tháng
+    // ngoài khoảng đó thì mất dấu giỗ. Ngày dương kỳ vọng tính bằng toSolar.
+    final clock = defaultClock();
+    final s = sampleFamily();
+    final death = s.deathDates
+        .singleWhere((d) => d.personId == khangId)
+        .lunarDate!;
+    final y0 = lunarYearOf(clock);
+
+    Future<void> expectGio(int lunarYear) async {
+      final day = solarOf(LunarDate(lunarYear, death.month, death.day));
+      final c = _container(snapshot: s, clock: clock);
+      final m = await _month(c, day.year, day.month);
+
+      expect((m.year, m.month), (day.year, day.month));
+      final cell = m.days.singleWhere((d) => d.solar == day);
+      expect(
+        cell.gio.where((g) => g.kind == GioKind.gio && g.personId == khangId),
+        hasLength(1),
+        reason: 'giỗ Khang năm âm $lunarYear ở $day',
+      );
+      expect(_daysWith(m, (d) => d.gio.any((g) => g.kind == GioKind.gio)), {
+        day.day,
+      }, reason: 'chỉ một ngày giỗ trong tháng ${day.month}/${day.year}');
+    }
+
+    test('AC2 lùi về tháng có giỗ của năm âm trước năm âm hôm nay', () async {
+      final day = solarOf(LunarDate(y0 - 1, death.month, death.day));
+      expect(day.compareTo(todayOf(clock)), lessThan(0), reason: 'tiền đề');
+
+      await expectGio(y0 - 1);
+    });
+
+    for (final ahead in [20, 30]) {
+      test(
+        'AC2 xem tháng có giỗ năm âm hôm nay + $ahead (quá 20 năm)',
+        () async {
+          await expectGio(y0 + ahead);
+        },
+      );
+    }
+  });
+
   test('AC3 names: personId → tên hiển thị', () async {
     final c = _container();
     final m = await _month(c, 2027, 11);

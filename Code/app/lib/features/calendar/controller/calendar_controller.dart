@@ -56,11 +56,24 @@ Future<CalendarMonth> calendarMonth(Ref ref) async {
   final (:year, :month) = ref.watch(calendarControllerProvider);
   final today = vnToday(ref.watch(familyClockProvider));
   final snapshot = await ref.watch(familyRulesSnapshotProvider.future);
-  final schedule = await ref.watch(familyScheduleProvider.future);
 
   final count = DateTime.utc(year, month + 1, 0).day;
   final solars = [for (var d = 1; d <= count; d++) SolarDate(year, month, d)];
   final lunars = [for (final s in solars) toLunar(s, CalendarTz.utc7)];
+  // Giỗ tính theo tháng đang xem (không theo cửa sổ 20 năm từ hôm nay):
+  // bắt đầu trước ~1 năm để có giỗ năm âm trước rơi vào tháng này (ngày 30
+  // dời sang mùng 1, tiên thường hôm trước).
+  final from = _AtClock(
+    DateTime.utc(year, month).subtract(const Duration(days: 365)),
+  );
+  final persons = {for (final p in snapshot.persons) p.id: p};
+  final gio = [
+    for (final d in snapshot.deathDates)
+      if (persons[d.personId] case final p?)
+        if (gioSchedule(p, d, snapshot.familyRules, clock: from, years: 4)
+            case GioScheduled(:final occurrences))
+          ...occurrences,
+  ];
   // Lễ tết tính theo tháng đang xem để chuyển tới năm nào cũng đúng.
   final hs = [
     for (final y in {lunars.first.year, lunars.last.year})
@@ -77,7 +90,7 @@ Future<CalendarMonth> calendarMonth(Ref ref) async {
           lunar: lunars[i],
           isToday: solars[i] == today,
           gio: [
-            for (final g in schedule.gio)
+            for (final g in gio)
               if (g.solarDate == solars[i]) g,
           ],
           holidays: [
@@ -88,4 +101,11 @@ Future<CalendarMonth> calendarMonth(Ref ref) async {
     ],
     names: {for (final p in snapshot.persons) p.id: displayName(p)},
   );
+}
+
+final class _AtClock implements Clock {
+  const _AtClock(this._t);
+  final DateTime _t;
+  @override
+  DateTime nowUtc() => _t;
 }

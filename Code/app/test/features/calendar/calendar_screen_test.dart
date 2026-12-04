@@ -89,6 +89,67 @@ Future<void> _tap(WidgetTester tester, String key) async {
 final _tc17Clock = clockDaysBeforeTet(2027, 30);
 final _y = firstShortChapYear(lunarYearOf(_tc17Clock));
 
+bool _hasLeap(int y, int m) =>
+    toSolar(LunarDate(y, m, 1, isLeap: true), CalendarTz.utc7) is Ok;
+
+/// Tháng nhuận đầu tiên từ năm âm [from] (tính bằng lõi).
+({int year, int month}) _firstLeapFrom(int from) {
+  for (var y = from; y <= 2100; y++) {
+    for (var m = 1; m <= 12; m++) {
+      if (_hasLeap(y, m)) return (year: y, month: m);
+    }
+  }
+  throw StateError('Không có tháng nhuận từ $from');
+}
+
+/// TC17 (Khang mất 30 Chạp, cần quy tắc ngày 30) + Mai mất 15 tháng [m] nhuận
+/// của một năm trước 2020 có tháng đó nhuận; nhà chưa chọn cả hai quy tắc.
+FamilySnapshot _day30AndLeapFamily(Clock clock) {
+  final s = tc17Family();
+  final m = _firstLeapFrom(lunarYearOf(clock)).month;
+  var deathYear = 2019;
+  while (!_hasLeap(deathYear, m)) {
+    deathYear--;
+  }
+  final death = LunarDate(deathYear, m, 15, isLeap: true);
+  final r = s.familyRules;
+  return s.copyWith(
+    deathDates: [
+      for (final d in s.deathDates)
+        d.personId == maiId
+            ? d.copyWith(lunarDate: death, status: DateStatus.confirmed)
+            : d,
+    ],
+    // copyWith không đặt lại null được: dựng lại để cả hai quy tắc là null.
+    familyRules: FamilyRules(
+      householdId: r.householdId,
+      tienThuongEnabled: r.tienThuongEnabled,
+      reminderHour: r.reminderHour,
+      holidaysEnabled: r.holidaysEnabled,
+    ),
+  );
+}
+
+/// Loại quy tắc đang hỏi, nhận theo các lựa chọn trong hộp.
+FamilyRuleKind _dialogKind() {
+  bool has(String v) =>
+      find.byKey(Key('family-rule-option-$v')).evaluate().isNotEmpty;
+  if (has('lastDayOfMonth')) return FamilyRuleKind.day30;
+  if (has('regularMonth')) return FamilyRuleKind.leapMonth;
+  throw StateError('Không có hộp hỏi quy tắc');
+}
+
+/// Phương án khác mặc định của mỗi loại, để thấy đúng lựa chọn được lưu.
+const _nonDefault = {
+  FamilyRuleKind.day30: 'firstDayOfNextMonth',
+  FamilyRuleKind.leapMonth: 'leapMonthWhenPresent',
+};
+
+Object? _ruleOf(FamilyRules r, FamilyRuleKind k) => switch (k) {
+  FamilyRuleKind.day30 => r.day30Rule,
+  FamilyRuleKind.leapMonth => r.leapMonthRule,
+};
+
 void main() {
   testWidgets('AC2 ngày âm nằm dưới ngày dương (tháng 2/2027)', (tester) async {
     final c = await _pump(tester);
@@ -379,6 +440,86 @@ void main() {
       expect(tester.takeException(), isNull);
     },
   );
+
+  group('3.4 AC2 cần cả quy tắc ngày 30 và tháng nhuận (review TV2 PR #35)', () {
+    final family = _day30AndLeapFamily(_tc17Clock);
+
+    test('tiền đề: lõi trả cần cả day30 và leapMonth', () {
+      final kinds = {
+        for (final d in family.deathDates)
+          if (family.personById(d.personId) case final p?)
+            if (gioSchedule(p, d, family.familyRules, clock: _tc17Clock)
+                case NeedsFamilyRule(:final kind))
+              kind,
+      };
+      expect(kinds, FamilyRuleKind.values.toSet());
+    });
+
+    testWidgets(
+      '3.4 AC2 lưu hộp thứ nhất → hỏi tiếp loại còn lại, kho có cả hai quy tắc',
+      (tester) async {
+        final c = await _pump(tester, snapshot: family, clock: _tc17Clock);
+
+        final asked = <FamilyRuleKind>[];
+        for (var i = 1; i <= 2; i++) {
+          expect(find.byKey(_dialog), findsOneWidget, reason: 'hộp thứ $i');
+          final kind = _dialogKind();
+          asked.add(kind);
+          await tester.tap(
+            find.byKey(Key('family-rule-option-${_nonDefault[kind]}')),
+          );
+          await tester.pumpAndSettle();
+          await tester.tap(find.byKey(const Key('family-rule-save')));
+          await tester.pumpAndSettle();
+        }
+
+        expect(asked.toSet(), FamilyRuleKind.values.toSet());
+        expect(find.byKey(_dialog), findsNothing, reason: 'không hỏi thêm');
+        expect(storedRules(c).day30Rule, Day30Rule.firstDayOfNextMonth);
+        expect(
+          storedRules(c).leapMonthRule,
+          LeapMonthRule.leapMonthWhenPresent,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+
+    testWidgets(
+      '3.4 AC2 Để sau hộp thứ nhất → vẫn hỏi loại kia một lần; không hỏi lại loại đã Để sau',
+      (tester) async {
+        final c = await _pump(tester, snapshot: family, clock: _tc17Clock);
+
+        expect(find.byKey(_dialog), findsOneWidget);
+        final first = _dialogKind();
+        await tester.tap(find.byKey(const Key('family-rule-cancel')));
+        await tester.pumpAndSettle();
+
+        expect(find.byKey(_dialog), findsOneWidget, reason: 'loại còn lại');
+        final second = _dialogKind();
+        expect(second, isNot(first));
+        await tester.tap(find.byKey(const Key('family-rule-save')));
+        await tester.pumpAndSettle();
+
+        // Lưu làm dữ liệu phát lại; loại đã Để sau vẫn chưa có quy tắc.
+        expect(find.byKey(_dialog), findsNothing, reason: 'sau khi lưu');
+        expect(_ruleOf(storedRules(c), second), isNotNull);
+        expect(_ruleOf(storedRules(c), first), isNull);
+
+        await _tap(tester, 'calendar-next');
+        await _tap(tester, 'calendar-prev');
+        expect(find.byKey(_dialog), findsNothing, reason: 'chuyển tháng');
+
+        final r = await c
+            .read(familyRulesRepositoryProvider)
+            .saveRules(storedRules(c).copyWith(tienThuongEnabled: false));
+        expect(r, isA<Ok<void>>());
+        await tester.pumpAndSettle();
+        expect(find.byKey(_dialog), findsNothing, reason: 'đổi dữ liệu');
+        expect(_ruleOf(storedRules(c), first), isNull);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  });
 
   testWidgets('Lưu lỗi → SnackBar tiếng Việt, không chuỗi kỹ thuật', (
     tester,
