@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:drift/drift.dart' hide EnumNameConverter;
 import 'package:drift/native.dart';
 import 'package:nepnha/domain/entities/stored_reminder.dart' show ReminderKind;
+import 'package:nepnha/infrastructure/database/migrations/family_migrations.dart';
 import 'package:nepnha/infrastructure/database/tables/converters.dart';
 import 'package:nepnha/infrastructure/database/tables/family_tables.dart';
 import 'package:nepnha_core/nepnha_core.dart'
@@ -37,13 +38,7 @@ class FamilyDatabase extends _$FamilyDatabase {
   int get schemaVersion => 1;
 
   @override
-  MigrationStrategy get migration => MigrationStrategy(
-    onCreate: (m) => m.createAll(),
-    beforeOpen: (details) async {
-      // SQLite tắt khóa ngoại theo mặc định; bật mỗi lần mở kết nối (ADR-003).
-      await customStatement('PRAGMA foreign_keys = ON');
-    },
-  );
+  MigrationStrategy get migration => buildFamilyMigration(this);
 }
 
 /// Mở `family.db` trong [directory] (tạo tệp nếu chưa có) trên isolate nền.

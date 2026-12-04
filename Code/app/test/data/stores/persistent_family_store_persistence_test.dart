@@ -30,6 +30,7 @@ import 'dart:io';
 
 import 'package:drift/native.dart' show NativeDatabase;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:nepnha/data/datasources/local/family_local_data_source.dart';
 import 'package:nepnha/data/models/family_change_set.dart';
 import 'package:nepnha/data/models/family_state.dart';
 import 'package:nepnha/data/repositories/store_family_repository.dart';
@@ -461,6 +462,242 @@ void main() {
 
       final second = await _open(openFamilyDatabase(dir));
       expect(second.store.snapshot, equals(sampleFamily()));
+    });
+  });
+
+  // ───────────────────────────── CP2-D: seed-if-empty ─────────────────────────────
+  //
+  // API mà tv2-data-backend PHẢI cung cấp (QA chốt chữ ký; KHÔNG import nepnha_core/testing trong lib/):
+  //
+  //   lib/data/datasources/local/family_local_data_source.dart
+  //     /// `loadAll()` ném khi KHÔNG có hàng household nào (DB trống). Kiểu riêng để phân biệt với DB hỏng.
+  //     /// Không thêm thành viên vào interface FamilyLocalDataSource (`_SpyDataSource` của test concurrency
+  //     /// `implements` nó).
+  //     final class FamilyDataEmpty implements Exception { const FamilyDataEmpty([this.message]); final String? message; }
+  //   lib/data/stores/persistent_family_store.dart
+  //     /// Seed một lần. Không ném, không đóng [dataSource] (người gọi sở hữu).
+  //     ///  1. `integrityProblem(initial.snapshot) != null` → Err(Unknown(problem)), không chạm DB.
+  //     ///  2. `dataSource.loadAll()`:
+  //     ///       - trả dữ liệu (đã có household) → Ok, KHÔNG ghi gì;
+  //     ///       - ném FamilyDataEmpty → `dataSource.apply(FamilyChangeSet.replaceAll(initial))` (MỘT transaction);
+  //     ///         lỗi apply → Err(Unknown(cause)), DB vẫn trống (rollback);
+  //     ///       - ném lỗi khác (DB hỏng, đã đóng) → Err(Unknown(cause)), KHÔNG ghi gì (không ghi đè DB hỏng).
+  //     static Future<Result<void>> seedIfEmpty(FamilyLocalDataSource dataSource, FamilyState initial);
+  //
+  // Bootstrap CP2-E gọi: seedIfEmpty(dao, kDebugMode ? FamilyState(sampleFamily(), const []) : defaultRelease)
+  // rồi PersistentFamilyStore.open(dao). Mặc định release (M-3): xem `_releaseDefault` bên dưới.
+  group('CP2-D AC#5 seedIfEmpty', () {
+    const nhaId = '5e1f2a3b-4c5d-4e6f-8a7b-9c0d1e2f3a4b';
+
+    /// Mặc định release M-3 (TV2-CP2-PREP.md §2-A): household UUID mới, tên rỗng, vùng north,
+    /// tien_thuong false, day30/leap null, nhắc 07:00, không bật ngày lễ, KHÔNG có người nào.
+    FamilyState releaseDefault() => FamilyState(
+      FamilySnapshot(
+        household: const Household(id: nhaId, name: '', regionDefault: Region.north),
+        persons: const [],
+        marriages: const [],
+        deathDates: const [],
+        dateSources: const [],
+        recordings: const [],
+        familyRules: FamilyRules(
+          householdId: nhaId,
+          tienThuongEnabled: false,
+          reminderHour: 7,
+          holidaysEnabled: const [],
+        ),
+        customRules: const [],
+      ),
+      const [],
+    );
+
+    late FamilyDatabase db;
+    late FamilyDao dao;
+
+    setUp(() {
+      db = FamilyDatabase(NativeDatabase.memory());
+      dao = FamilyDao(db);
+    });
+    tearDown(() => dao.close());
+
+    Future<void> expectStillEmpty(FamilyDao d) async {
+      await expectLater(d.loadAll(), throwsA(isA<FamilyDataEmpty>()), reason: 'DB phải vẫn trống');
+    }
+
+    test('AC#5 DB trống + initial = sampleFamily() + 1 nhắc → Ok; open đọc đúng: 25 người, nhắc, snapshot bằng '
+        'initial', () async {
+      final initial = FamilyState(sampleFamily(), [_holiday(_holidayAId)]);
+
+      final result = await PersistentFamilyStore.seedIfEmpty(dao, initial);
+
+      expect(result, isA<Ok<void>>());
+      final store = okValue(await PersistentFamilyStore.open(dao));
+      addTearDown(store.dispose);
+      expect(store.snapshot, equals(sampleFamily()));
+      expect(store.snapshot.persons, hasLength(25));
+      expect(store.reminders, equals([_holiday(_holidayAId)]));
+    });
+
+    test('AC#5 seed trên tệp thật (thư mục có dấu): đóng rồi mở lại → vẫn 25 người đúng thứ tự', () async {
+      final fileDao = FamilyDao(openFamilyDatabase(dir));
+      expect(await PersistentFamilyStore.seedIfEmpty(fileDao, FamilyState(sampleFamily(), const [])), isA<Ok<void>>());
+      await fileDao.close();
+
+      final second = await _open(openFamilyDatabase(dir));
+
+      expect(second.store.snapshot, equals(sampleFamily()));
+      expect(second.store.snapshot.persons.map((p) => p.id).toList(),
+          equals(sampleFamily().persons.map((p) => p.id).toList()));
+    });
+
+    test('AC#5 DB đã có dữ liệu → Ok nhưng KHÔNG ghi đè (kể cả initial khác hẳn): dữ liệu và nhắc cũ nguyên',
+        () async {
+      await dao.apply(FamilyChangeSet.replaceAll(FamilyState(sampleFamily(), [_holiday(_holidayAId)])));
+
+      final result = await PersistentFamilyStore.seedIfEmpty(dao, releaseDefault());
+
+      expect(result, isA<Ok<void>>());
+      final loaded = await dao.loadAll();
+      expect(loaded.snapshot, equals(sampleFamily()));
+      expect(loaded.snapshot.household.id, isNot(nhaId));
+      expect(loaded.reminders, equals([_holiday(_holidayAId)]));
+    });
+
+    test('AC#5 gọi hai lần là idempotent: seed đúng một lần (lần hai Ok, không đổi, không trùng 50 người)',
+        () async {
+      final initial = FamilyState(sampleFamily(), const []);
+
+      final first = await PersistentFamilyStore.seedIfEmpty(dao, initial);
+      final second = await PersistentFamilyStore.seedIfEmpty(dao, initial);
+      final other = await PersistentFamilyStore.seedIfEmpty(dao, releaseDefault());
+
+      expect(first, isA<Ok<void>>());
+      expect(second, isA<Ok<void>>());
+      expect(other, isA<Ok<void>>());
+      final loaded = await dao.loadAll();
+      expect(loaded.snapshot, equals(sampleFamily()));
+      expect(loaded.snapshot.persons, hasLength(25));
+    });
+
+    test('AC#5 initial vi phạm toàn vẹn (cha không tồn tại; đường dẫn media sai) → Err(Unknown), DB vẫn trống',
+        () async {
+      final badParent = sampleFamily().copyWith(
+        persons: [...sampleFamily().persons, const Person(id: newPersonId, fullName: 'Mồ côi', fatherId: missingId)],
+      );
+      final badPhoto = sampleFamily().copyWith(
+        persons: [...sampleFamily().persons, const Person(id: newPersonId, fullName: 'Ảnh sai', photoPath: '/tmp/x.jpg')],
+      );
+
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, FamilyState(badParent, const [])), isErrUnknown());
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, FamilyState(badPhoto, const [])), isErrUnknown());
+
+      await expectStillEmpty(dao);
+      expect(await PersistentFamilyStore.open(dao), isErrUnknown());
+    });
+
+    test('AC#5 lỗi giữa chừng (CHECK reminder_hour hỏng sau khi đã chèn nhiều hàng) → Err(Unknown), rollback: DB '
+        'vẫn trống; sau đó seed hợp lệ vẫn được', () async {
+      final bad = _badRulesSnapshot(sampleFamily(), newHousehold: true);
+
+      final result = await PersistentFamilyStore.seedIfEmpty(dao, FamilyState(bad, const []));
+
+      expect(result, isErrUnknown());
+      await expectStillEmpty(dao);
+      expect(await db.customSelect('SELECT COUNT(*) AS n FROM person').getSingle().then((r) => r.read<int>('n')), 0);
+      expect(await db.customSelect('SELECT COUNT(*) AS n FROM household').getSingle().then((r) => r.read<int>('n')), 0);
+
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, FamilyState(sampleFamily(), const [])), isA<Ok<void>>());
+      expect((await dao.loadAll()).snapshot, equals(sampleFamily()));
+    });
+
+    test('AC#5 nhắc trỏ người không tồn tại / trùng id nhắc → Err(Unknown), rollback: DB vẫn trống', () async {
+      final orphanReminder = FamilyState(sampleFamily(), [_gio(_gioMinhId, missingId)]);
+      final duplicateReminders = FamilyState(sampleFamily(), [_holiday(_holidayAId), _holiday(_holidayAId, day: 7)]);
+
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, orphanReminder), isErrUnknown());
+      await expectStillEmpty(dao);
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, duplicateReminders), isErrUnknown());
+      await expectStillEmpty(dao);
+    });
+
+    test('AC#5 DB có household nhưng hỏng (thiếu family_rules) → Err(Unknown), KHÔNG ghi đè: household cũ còn, '
+        'không người nào được chèn', () async {
+      await db.customStatement(
+        "INSERT INTO household (id, name, region_default, created_at) "
+        "VALUES ('$nhaId', 'Nhà dở dang', 'south', '2026-01-01T00:00:00.000Z')",
+      );
+
+      final result = await PersistentFamilyStore.seedIfEmpty(dao, FamilyState(sampleFamily(), const []));
+
+      expect(result, isErrUnknown());
+      final households = await db.customSelect('SELECT id, name FROM household').get();
+      expect(households.map((r) => (r.read<String>('id'), r.read<String>('name'))).toList(),
+          equals([(nhaId, 'Nhà dở dang')]));
+      expect(await db.customSelect('SELECT COUNT(*) AS n FROM person').getSingle().then((r) => r.read<int>('n')), 0);
+    });
+
+    test('AC#5 seedIfEmpty không đóng data source (người gọi sở hữu) — sau seed vẫn loadAll được; trên data source '
+        'đã đóng → Err(Unknown), không ném', () async {
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, FamilyState(sampleFamily(), const [])), isA<Ok<void>>());
+      expect((await dao.loadAll()).snapshot, equals(sampleFamily()));
+
+      await dao.close();
+
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, FamilyState(sampleFamily(), const [])), isErrUnknown());
+    });
+
+    test('AC#5 M-3 release mặc định: seed rồi open → household UUID mới, tên rỗng, north; luật nhà: '
+        'tien_thuong false, day30/leap null, 07:00, không ngày lễ; không có người nào', () async {
+      expect(await PersistentFamilyStore.seedIfEmpty(dao, releaseDefault()), isA<Ok<void>>());
+
+      final store = okValue(await PersistentFamilyStore.open(dao));
+      addTearDown(store.dispose);
+
+      final s = store.snapshot;
+      expect(s, equals(releaseDefault().snapshot));
+      expect(s.household.id, nhaId);
+      expect(s.household.name, '');
+      expect(s.household.regionDefault, Region.north);
+      expect(s.familyRules.householdId, nhaId);
+      expect(s.familyRules.tienThuongEnabled, isFalse);
+      expect(s.familyRules.day30Rule, isNull);
+      expect(s.familyRules.leapMonthRule, isNull);
+      expect(s.familyRules.reminderHour, 7);
+      expect(s.familyRules.holidaysEnabled, isEmpty);
+      expect(s.persons, isEmpty);
+      expect(s.marriages, isEmpty);
+      expect(s.deathDates, isEmpty);
+      expect(s.recordings, isEmpty);
+      expect(s.customRules, isEmpty);
+      expect(store.reminders, isEmpty);
+      final row = await db
+          .customSelect(
+            'SELECT tien_thuong_enabled, day30_rule, leap_month_rule, reminder_hour, holidays_enabled FROM family_rules',
+          )
+          .getSingle();
+      expect(row.read<int>('tien_thuong_enabled'), 0);
+      expect(row.data['day30_rule'], isNull, reason: 'NULL thật, không phải chuỗi "null"');
+      expect(row.data['leap_month_rule'], isNull);
+      expect(row.read<int>('reminder_hour'), 7);
+      expect(row.read<String>('holidays_enabled'), '[]');
+    });
+
+    test('AC#5 M-3 trên tệp thật: mặc định release bền qua đóng/mở, mở lần 2 không seed lại; store ghi tiếp được '
+        '(thêm người đầu tiên) và người đó bền', () async {
+      final fileDao = FamilyDao(openFamilyDatabase(dir));
+      expect(await PersistentFamilyStore.seedIfEmpty(fileDao, releaseDefault()), isA<Ok<void>>());
+      await fileDao.close();
+
+      final reopenedDao = FamilyDao(openFamilyDatabase(dir));
+      expect(await PersistentFamilyStore.seedIfEmpty(reopenedDao, FamilyState(sampleFamily(), const [])), isA<Ok<void>>());
+      final first = okValue(await PersistentFamilyStore.open(reopenedDao));
+      expect(first.snapshot, equals(releaseDefault().snapshot), reason: 'lần mở 2 không seed đè sampleFamily()');
+      final persons = StorePersonRepository(first, FakeMediaStorage());
+      okValue(await persons.save(const Person(id: newPersonId, fullName: 'Người đầu tiên')));
+      await first.dispose();
+
+      final third = await _open(openFamilyDatabase(dir));
+      expect(third.store.snapshot.persons.map((p) => p.id).toList(), equals([newPersonId]));
+      expect(third.store.snapshot.household.id, nhaId);
     });
   });
 }

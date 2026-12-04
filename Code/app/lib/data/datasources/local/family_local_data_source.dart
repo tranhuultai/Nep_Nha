@@ -1,6 +1,18 @@
 import 'package:nepnha/data/models/family_change_set.dart';
 import 'package:nepnha/data/models/family_state.dart';
 
+/// [FamilyLocalDataSource.loadAll] ném khi nguồn chưa có household nào (trống hẳn).
+///
+/// Khác với dữ liệu hỏng (ném lỗi khác): chỉ nguồn trống mới được seed.
+final class FamilyDataEmpty implements Exception {
+  const FamilyDataEmpty([this.message]);
+
+  final String? message;
+
+  @override
+  String toString() => 'FamilyDataEmpty${message == null ? '' : ': $message'}';
+}
+
 /// Nguồn dữ liệu cục bộ của gia đình (cài đặt ở Infrastructure, ví dụ Drift).
 ///
 /// Hợp đồng lỗi: các phương thức NÉM khi thất bại; `PersistentFamilyStore` đổi

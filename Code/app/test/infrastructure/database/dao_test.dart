@@ -108,6 +108,29 @@ void main() {
       await expectLater(dao.loadAll(), throwsA(anything));
     });
 
+    // CP2-D (seed-if-empty): "trống" phải phân biệt được với "hỏng" bằng KIỂU ngoại lệ, vì
+    // `PersistentFamilyStore.seedIfEmpty` chỉ được seed khi nguồn báo trống (không ghi đè DB hỏng).
+    // API (QA chốt, data-backend thêm vào family_local_data_source.dart, KHÔNG thêm thành viên vào
+    // interface FamilyLocalDataSource vì test concurrency có `_SpyDataSource implements` nó):
+    //   final class FamilyDataEmpty implements Exception { const FamilyDataEmpty([this.message]); final String? message; }
+    // `loadAll()` ném FamilyDataEmpty khi KHÔNG có hàng household nào.
+    test('CP2-D AC#5 DB trống (không có household): loadAll ném FamilyDataEmpty', () async {
+      await expectLater(dao.loadAll(), throwsA(isA<FamilyDataEmpty>()));
+    });
+
+    test('CP2-D AC#5 DB có household nhưng thiếu family_rules (hỏng): loadAll ném và KHÔNG phải FamilyDataEmpty',
+        () async {
+      await db.customStatement(
+        "INSERT INTO household (id, name, region_default, created_at) "
+        "VALUES ('$_householdId', 'Nhà dở dang', 'north', '2026-01-01T00:00:00.000Z')",
+      );
+
+      await expectLater(
+        dao.loadAll(),
+        throwsA(allOf(isNot(isA<FamilyDataEmpty>()), anything)),
+      );
+    });
+
     test('AC#5 replaceAll(sampleFamily) lên DB trống rồi loadAll → snapshot bằng sampleFamily() (25 người)',
         () async {
       await dao.apply(FamilyChangeSet.replaceAll(FamilyState(sampleFamily(), const [])));

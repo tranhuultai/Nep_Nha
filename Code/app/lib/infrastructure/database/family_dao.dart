@@ -42,7 +42,7 @@ class FamilyDao extends DatabaseAccessor<FamilyDatabase>
   Future<FamilyState> loadAll() => transaction(() async {
     final householdRows = await (select(households)..orderBy([(_) => _byRowid])).get();
     if (householdRows.isEmpty) {
-      throw StateError('family.db chưa có household');
+      throw const FamilyDataEmpty('family.db chưa có household');
     }
     if (householdRows.length != 1) {
       throw StateError('family.db có ${householdRows.length} household (chỉ được 1)');

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:nepnha/data/datasources/local/family_local_data_source.dart';
 import 'package:nepnha/data/mappers/family_change_set_mapper.dart';
+import 'package:nepnha/data/models/family_change_set.dart';
 import 'package:nepnha/data/models/family_state.dart';
 import 'package:nepnha/data/stores/family_integrity.dart';
 import 'package:nepnha/data/stores/family_store.dart';
@@ -36,6 +37,31 @@ final class PersistentFamilyStore implements FamilyStore {
       final problem = integrityProblem(state.snapshot);
       if (problem != null) return Err(Unknown(problem));
       return Ok(PersistentFamilyStore._(dataSource, state));
+    } catch (e) {
+      return Err(Unknown(e));
+    }
+  }
+
+  /// Seed [initial] khi [dataSource] trống hẳn (lần chạy đầu), trong MỘT giao dịch.
+  ///
+  /// [initial] vi phạm toàn vẹn → `Err`, không chạm DB. Đã có dữ liệu → `Ok`, không ghi.
+  /// `loadAll` ném lỗi khác `FamilyDataEmpty` (DB hỏng/đã đóng) → `Err`, không ghi đè.
+  /// Không ném và KHÔNG đóng [dataSource] (người gọi sở hữu).
+  static Future<Result<void>> seedIfEmpty(
+    FamilyLocalDataSource dataSource,
+    FamilyState initial,
+  ) async {
+    try {
+      final problem = integrityProblem(initial.snapshot);
+      if (problem != null) return Err(Unknown(problem));
+      try {
+        await dataSource.loadAll();
+        return const Ok(null);
+      } on FamilyDataEmpty {
+        // Trống hẳn: seed bên dưới.
+      }
+      await dataSource.apply(FamilyChangeSet.replaceAll(initial));
+      return const Ok(null);
     } catch (e) {
       return Err(Unknown(e));
     }
