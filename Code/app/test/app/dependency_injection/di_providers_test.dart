@@ -512,6 +512,118 @@ void main() {
       expect(store.updateReminders((r) => r), isA<Err<void>>());
     });
   });
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // CP2-E (BỔ SUNG, không đổi assertion ở trên) · Q8' fail-fast release / fallback debug
+  //
+  // API mới (xem đầu test/app/dependency_injection/bootstrap_test.dart): biến top-level `isReleaseBuild`
+  // (`bool Function()`, gán lại được) ở family_data_providers.dart; familyStoreProvider/mediaStorageProvider ném
+  // StateError khi `isReleaseBuild()` mà KHÔNG có override; debug/test giữ nguyên hành vi CP1 (InMemory + sampleFamily).
+  // RED hợp lệ: `isReleaseBuild` chưa tồn tại → lỗi biên dịch undefined_identifier.
+  // ═══════════════════════════════════════════════════════════════════════════
+  group("Q8' fail-fast release, fallback debug (CP2-E)", () {
+    late bool Function() originalReleaseCheck;
+    setUp(() => originalReleaseCheck = isReleaseBuild);
+    tearDown(() => isReleaseBuild = originalReleaseCheck);
+
+    Matcher failsFastAbout(String providerName) => throwsA(
+      predicate<Object>(
+        (e) => e.toString().contains(providerName) && e.toString().toLowerCase().contains('override'),
+        'lỗi rõ ràng nêu "$providerName" và "override"',
+      ),
+    );
+
+    test("Q8' mặc định dưới flutter test (debug) isReleaseBuild() == false", () {
+      expect(isReleaseBuild(), isFalse);
+    });
+
+    test("Q8' debug (isReleaseBuild() == false): giữ hành vi CP1 — familyStore = inMemoryFamilyStore (sampleFamily), "
+        'mediaStorage = InMemoryMediaStorage, không ném', () {
+      isReleaseBuild = () => false;
+      final c = _container();
+
+      expect(identical(c.read(familyStoreProvider), c.read(inMemoryFamilyStoreProvider)), isTrue);
+      expect(c.read(familyStoreProvider).snapshot, sample);
+      expect(c.read(familyReaderProvider).snapshot(), sample);
+      expect(c.read(mediaStorageProvider), isA<InMemoryMediaStorage>());
+    });
+
+    test("Q8' release + KHÔNG override: đọc familyStoreProvider ném lỗi rõ ràng và KHÔNG dựng InMemoryFamilyStore",
+        () {
+      isReleaseBuild = () => true;
+      final built = _BuiltNames();
+      final c = ProviderContainer(observers: [built]);
+      addTearDown(c.dispose);
+
+      expect(() => c.read(familyStoreProvider), failsFastAbout('familyStoreProvider'));
+      expect(built.names, isNot(contains('inMemoryFamilyStoreProvider')), reason: 'không fallback in-memory');
+    });
+
+    test("Q8' release + KHÔNG override: đọc mediaStorageProvider ném lỗi rõ ràng, không trả InMemoryMediaStorage", () {
+      isReleaseBuild = () => true;
+      final c = _container();
+
+      expect(() => c.read(mediaStorageProvider), failsFastAbout('mediaStorageProvider'));
+    });
+
+    test("Q8' release + KHÔNG override: provider phụ thuộc (repository, reader) cũng ném, không dữ liệu giả", () {
+      isReleaseBuild = () => true;
+      final c = _container();
+
+      expect(() => c.read(familyRepositoryProvider), throwsA(anything));
+      expect(() => c.read(familyReaderProvider), throwsA(anything));
+      expect(() => c.read(personRepositoryProvider), throwsA(anything));
+      expect(() => c.read(reminderRepositoryProvider), throwsA(anything));
+    });
+
+    test("Q8' release + CÓ override familyStore và mediaStorage: không ném, repository ghi vào đúng store override, "
+        'InMemoryFamilyStore không được dựng', () async {
+      isReleaseBuild = () => true;
+      final custom = InMemoryFamilyStore(initial: sample);
+      addTearDown(custom.dispose);
+      final fakeMedia = _CountingMedia();
+      final built = _BuiltNames();
+      final c = ProviderContainer(
+        overrides: [
+          familyStoreProvider.overrideWithValue(custom),
+          mediaStorageProvider.overrideWithValue(fakeMedia),
+        ],
+        observers: [built],
+      );
+      addTearDown(c.dispose);
+
+      expect(identical(c.read(familyStoreProvider), custom), isTrue);
+      expect(identical(c.read(mediaStorageProvider), fakeMedia), isTrue);
+      final result = await c.read(personRepositoryProvider).save(sample.personById(khangId)!.copyWith(hometown: 'Huế Q8'));
+
+      expect(result, isA<Ok<void>>(), reason: '$result');
+      expect(custom.snapshot.personById(khangId)!.hometown, 'Huế Q8');
+      expect(built.names, isNot(contains('inMemoryFamilyStoreProvider')));
+    });
+
+    test("Q8' release không đổi tên/số lượng/identity: vẫn 10 provider keepAlive, inMemoryFamilyStoreProvider còn nguyên",
+        () {
+      isReleaseBuild = () => true;
+
+      expect(inMemoryFamilyStoreProvider.name, 'inMemoryFamilyStoreProvider');
+      expect(familyStoreProvider.name, 'familyStoreProvider');
+      expect(mediaStorageProvider.name, 'mediaStorageProvider');
+      expect(familyStoreProvider.isAutoDispose, isFalse);
+      expect(mediaStorageProvider.isAutoDispose, isFalse);
+      expect(familyStoreProvider, isA<FamilyStoreProvider>());
+      expect(mediaStorageProvider, isA<MediaStorageProvider>());
+    });
+  });
+}
+
+/// Ghi tên các provider được dựng trong container (chứng minh in-memory không bao giờ được dựng ở release).
+final class _BuiltNames extends ProviderObserver {
+  final List<String> names = [];
+
+  @override
+  void didAddProvider(ProviderObserverContext context, Object? value) {
+    names.add(context.provider.name ?? '${context.provider.runtimeType}');
+  }
 }
 
 /// FamilyRepository giả (cài interface Domain) để override familyRepositoryProvider.

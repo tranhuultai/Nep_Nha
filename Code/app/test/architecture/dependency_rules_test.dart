@@ -827,6 +827,9 @@ Map<String, String> _loadM3Lib() {
 const _diPrefix = 'app/dependency_injection/';
 const _diFamilyData = '${_diPrefix}family_data_providers.dart';
 
+/// CP2-E: composition root (mở family.db/thư mục, dựng overrides). KHÔNG khai báo provider, không `part`.
+const _diBootstrap = '${_diPrefix}bootstrap.dart';
+
 /// 7 file DI → các hàm provider (`@Riverpod(keepAlive: true)`) khai báo DUY NHẤT trong file đó (10 provider).
 const _diProviders = <String, List<String>>{
   _diFamilyData: ['inMemoryFamilyStore', 'familyStore', 'familyRepository', 'familyReader'],
@@ -876,6 +879,9 @@ bool _sameSet(Set<String> a, Set<String> b) => a.length == b.length && a.contain
 /// Lý do vi phạm của [uri] trong file DI [from], hoặc `null` nếu hợp lệ.
 String? _diUriProblem(String from, String uri) {
   if (uri.startsWith('dart:')) {
+    // CP2-E: ĐỔI PHẠM VI (không nới): ma trận plan :257/:264 ⁵ cho `bootstrap.dart` mở DB/thư mục (dart:io);
+    // mọi file DI khác và mọi `dart:*` khác (kể cả dart:async/ui) vẫn bị cấm.
+    if (uri == 'dart:io' && from == _diBootstrap) return null;
     return '$uri không nằm trong tập cho phép của DI (Domain, Data canonical, Infrastructure, nepnha_core, '
         'riverpod_annotation, DI khác)';
   }
@@ -2346,6 +2352,56 @@ part 'person_providers.g.dart';
       }
     });
 
+    // CP2-E (THÊM; không nới các test quanh nó): phạm vi `dart:io` đổi đúng cho bootstrap.dart, còn lại giữ cấm.
+    test('M4 CP2-E dart:io CHỈ được ở bootstrap.dart; bootstrap vẫn bị cấm Flutter, path_provider, uuid, drift, '
+        'dart:async/ui, features, app shell, datasources, sample_family; được Domain, data/{stores,models}, '
+        'Infrastructure, DI khác, nepnha_core, riverpod_annotation', () {
+      expect(scan("import 'dart:io';", path: _diBootstrap), isEmpty);
+      expect(scan("import 'dart:io';"), hasLength(1));
+      expect(scan("import 'dart:io';", path: _diFamilyData), hasLength(1));
+      expect(scan("import 'dart:io';", path: '${_diPrefix}media_storage_providers.dart'), hasLength(1));
+
+      for (final uri in const [
+        'dart:async',
+        'dart:ui',
+        'dart:isolate',
+        'package:flutter/foundation.dart',
+        'package:flutter/material.dart',
+        'package:flutter_riverpod/flutter_riverpod.dart',
+        'package:path_provider/path_provider.dart',
+        'package:uuid/uuid.dart',
+        'package:drift/drift.dart',
+        'package:drift/native.dart',
+        'package:nepnha_core/testing/sample_family.dart',
+        'package:nepnha/features/kinship/routes.dart',
+        'package:nepnha/app/failure_messages.dart',
+        'package:nepnha/main.dart',
+        'package:nepnha/data/datasources/local/family_local_data_source.dart',
+        'package:nepnha/data/family_repository.dart',
+      ]) {
+        final problems = scan("import '$uri';\n", path: _diBootstrap);
+
+        expect(problems, hasLength(1), reason: uri);
+        expect(problems.single, contains('lib/$_diBootstrap:1'), reason: uri);
+      }
+      expect(
+        scan('''
+import 'dart:io';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
+import 'package:nepnha/data/models/family_state.dart';
+import 'package:nepnha/data/stores/persistent_family_store.dart';
+import 'package:nepnha/infrastructure/database/family_dao.dart';
+import 'package:nepnha/infrastructure/database/family_database.dart';
+import 'package:nepnha/infrastructure/database/migrations/family_migrations.dart';
+import 'package:nepnha/infrastructure/storage/file_media_storage.dart';
+import 'package:nepnha_core/nepnha_core.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
+''', path: _diBootstrap),
+        isEmpty,
+      );
+    });
+
     test('M4 nepnha_core/testing/sample_family.dart CHỈ được ở family_data_providers.dart', () {
       const uri = "import 'package:nepnha_core/testing/sample_family.dart';";
 
@@ -2611,7 +2667,8 @@ export 'package:nepnha/domain/repositories/family_repository.dart'
   });
 
   group('M4 lib/ thật · cấu trúc DI (AC-M4-1, AC-M4-6)', () {
-    test('M4 app/dependency_injection/ có ĐÚNG 7 file nguồn theo plan, không barrel/file thừa', () {
+    // CP2-E: ĐỔI PHẠM VI đúng một file (plan :342 liệt kê `bootstrap.dart` trong DI); mọi file thừa khác vẫn bị bắt.
+    test('M4 app/dependency_injection/ có ĐÚNG 7 file provider + bootstrap.dart (CP2-E), không barrel/file thừa', () {
       final files = _loadLib();
 
       final actual = {
@@ -2619,7 +2676,7 @@ export 'package:nepnha/domain/repositories/family_repository.dart'
           if (p.startsWith(_diPrefix) && !_isGenerated(p)) p,
       };
 
-      expect(actual, _diProviders.keys.toSet());
+      expect(actual, {..._diProviders.keys, _diBootstrap});
     });
 
     for (final di in _diProviders.keys) {
@@ -2718,6 +2775,35 @@ export 'package:nepnha/domain/repositories/family_repository.dart'
         'riverpod_annotation, DI khác; sample_family chỉ ở family_data_providers.dart; '
         'không shim/features/presentation/app shell/Flutter', () {
       expect(diViolations(_loadM4Lib()), isEmpty);
+    });
+
+    // CP2-E (THÊM): composition root. RED tới khi có lib/app/dependency_injection/bootstrap.dart và main.dart gọi nó.
+    test('CP2-E bootstrap.dart tồn tại, KHÔNG khai báo provider (@Riverpod) và không có part/export', () {
+      final text = _stripComments(_loadM4Lib()[_diBootstrap] ?? '');
+
+      expect(text, isNotEmpty, reason: 'thiếu lib/$_diBootstrap');
+      expect(_riverpodAnnotation.hasMatch(text), isFalse);
+      expect(_directives(text).where((d) => d.kind == 'part' || d.kind == 'export'), isEmpty);
+    });
+
+    test('CP2-E chỉ lib/main.dart import bootstrap.dart (features/presentation/app shell/DI khác không được gọi '
+        'composition root; không ai export lại nó)', () {
+      final importers = <String>{};
+      final reExporters = <String>[];
+      _loadM4Lib().forEach((path, source) {
+        if (_isGenerated(path)) return;
+        for (final d in _directives(_stripComments(source))) {
+          if (d.kind == 'part') continue;
+          for (final uri in d.uris) {
+            if (_resolveInternal(path, uri) != _diBootstrap) continue;
+            importers.add(path);
+            if (d.kind == 'export') reExporters.add(path);
+          }
+        }
+      });
+
+      expect(importers, {'main.dart'});
+      expect(reExporters, isEmpty);
     });
 
     test('M4 Domain, Data canonical, Infrastructure không import/export DI', () {

@@ -8,7 +8,13 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'family_data_providers.g.dart';
 
-/// Kho trong bộ nhớ dùng chung của mọi repository (checkpoint 1: nạp dữ liệu mẫu).
+/// Phát hiện build release (không dùng `package:flutter`, theo luật DI).
+/// Test gán lại để chạy nhánh release.
+bool Function() isReleaseBuild = _detectReleaseBuild;
+
+bool _detectReleaseBuild() => const bool.fromEnvironment('dart.vm.product');
+
+/// Kho trong bộ nhớ (chỉ debug/test: nạp dữ liệu mẫu).
 @Riverpod(keepAlive: true)
 InMemoryFamilyStore inMemoryFamilyStore(Ref ref) {
   final store = InMemoryFamilyStore(initial: sampleFamily());
@@ -16,10 +22,21 @@ InMemoryFamilyStore inMemoryFamilyStore(Ref ref) {
   return store;
 }
 
-/// Cổng [FamilyStore] dùng chung của mọi repository: cùng đối tượng với
+/// Cổng [FamilyStore] dùng chung của mọi repository.
+///
+/// Release: bắt buộc được override bởi `bootstrap()` (kho trên đĩa); thiếu thì
+/// ném [StateError], không bao giờ rơi về bộ nhớ. Debug/test: cùng đối tượng với
 /// [inMemoryFamilyStoreProvider] (vòng đời do provider đó quản lý).
 @Riverpod(keepAlive: true)
-FamilyStore familyStore(Ref ref) => ref.watch(inMemoryFamilyStoreProvider);
+FamilyStore familyStore(Ref ref) {
+  if (isReleaseBuild()) {
+    throw StateError(
+      'familyStoreProvider chưa được override trong bản release: '
+      'main.dart phải truyền overrides của bootstrap() vào ProviderScope.',
+    );
+  }
+  return ref.watch(inMemoryFamilyStoreProvider);
+}
 
 /// Kho dữ liệu gia đình.
 @Riverpod(keepAlive: true)
