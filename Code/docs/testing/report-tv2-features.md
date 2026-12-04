@@ -15,12 +15,12 @@
 | TC05 | Luật Firestore đúng 100 % ca trên Emulator | **Không đạt** | Repo chưa có `firestore.rules`, `firebase.json`, workflow `firestore-rules.yml` | #50 |
 | TC06 | Xóa tài khoản xóa hết `users/{uid}` và tài khoản Auth | **Không đạt** | Không chạy được: `lib/presentation/account` là stub | #51 |
 | TC07 | Thêm nhanh "ông nội" tạo bố "chưa rõ tên", ông nội ở đời +2 | **Không đạt** (lõi đạt, giao diện chưa có) | Lõi: `packages/nepnha_core/test/family/family_graph_test.dart` (2.5) qua. Giao diện: thẻ Gia phả và nút "Thêm người" dẫn tới stub | #52 |
-| TC16 | Nhắc đến đúng ngày sau khởi động lại và khi bật tiết kiệm pin, máy 3 hãng | **Không đạt** (chưa đủ điều kiện: chưa có máy thật 3 hãng) | Trình giả lập: `adb reboot` giữ 5/5 alarm của app (04/12). Bật tiết kiệm pin (`cmd power set-mode 1`), tắt màn hình: nhắc hẹn 00:35:21 hiện lúc 00:35:53 trên kênh `nhac-gio` ([ảnh](evidence/tc16-tiet-kiem-pin.png)) | #54 |
+| TC16 | Nhắc đến đúng ngày sau khởi động lại và khi bật tiết kiệm pin, máy 3 hãng | **Đạt** trong phạm vi trình giả lập; phần máy thật 3 hãng bỏ theo quyết định 05/12 (decision-log, PR #56) | Trình giả lập: `adb reboot` giữ 5/5 alarm của app (04/12). Bật tiết kiệm pin (`cmd power set-mode 1`), tắt màn hình: nhắc hẹn 00:35:21 hiện lúc 00:35:53 trên kênh `nhac-gio` ([ảnh](evidence/tc16-tiet-kiem-pin.png)) | #54 |
 | TC20 | PDF cho họ hàng: người còn sống chỉ có họ tên, quan hệ | **Đạt** | `app/test/features/export/pdf/book_builder_test.dart` nhóm "AC2 TC20 ExportPolicy.forRelatives" qua trong CI run [47374913798](https://github.com/tranhuultai/Nep_Nha/actions/runs/47374913798) và trong bản ghép | — |
 | TC21 | Chế độ máy bay 0 lỗi; tài khoản, sao lưu báo "cần mạng" | **Không đạt** (phần ngoại tuyến đạt) | Bật chế độ máy bay, đi qua Hôm nay, Lịch, Gia phả, Phong tục, Nếp nhà, Nhắc giỗ, Xưng hô, Văn khấn, Xuất dữ liệu: không lỗi, logcat không có `E/flutter` ([ảnh](evidence/tc21-may-bay.png)). Không kiểm được phần tài khoản, sao lưu vì chưa có màn | #53 |
 | TC22 | Nhập tệp "Gửi họ hàng": người còn sống không còn trường nào khác | **Đạt** | `app/test/services/nepnha_archive_service_test.dart` nhóm "AC3 Gửi họ hàng (TC22)" qua trong CI và bản ghép; trên trình giả lập tạo và mở tệp `.nepnha` được (04/12, PR #41) | — |
 
-Tổng: 2/11 đạt, 9/11 không đạt. 7 ca không đạt vì tính năng TV2 chưa có (1.4, 2.7, 9.1, 9.2, 9.3); TC16 thiếu máy thật; TC21 thiếu màn tài khoản, sao lưu.
+Tổng: 3/11 đạt, 8/11 không đạt. 7 ca không đạt vì tính năng TV2 chưa có (1.4, 2.7, 9.1, 9.2, 9.3); TC21 thiếu màn tài khoản, sao lưu. TC16 chỉ kiểm trên trình giả lập: giảng viên chấm qua demo trên laptop bằng trình giả lập, ứng dụng chưa đưa cho người dùng thật.
 
 **Lưu ý độc lập:** 3.3 (TC16), 8.3 (TC22), 8.4 (TC20) đã chuyển cho TV1 làm theo FINAL PLAN, nên ba ca này là TV1 tự kiểm phần mình làm. Theo mục đích của story ("không ai tự chấm việc của mình"), TV2 cần chạy lại TC16, TC20, TC22.
 
