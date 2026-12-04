@@ -1,4 +1,4 @@
-import 'package:nepnha/data/family_repository.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 

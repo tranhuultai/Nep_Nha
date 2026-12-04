@@ -1,18 +1,18 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/account/routes.dart';
-import '../features/auth/routes.dart';
-import '../features/backup/routes.dart';
+import '../presentation/account/routes.dart';
+import '../presentation/auth/routes.dart';
+import '../presentation/backup/routes.dart';
 import '../features/calendar/routes.dart';
 import '../features/customs/routes.dart';
-import '../features/death_date/routes.dart';
+import '../presentation/death_date/routes.dart';
 import '../features/export/routes.dart';
 import '../features/family_rules/routes.dart';
-import '../features/family_tree/routes.dart';
+import '../presentation/family_tree/routes.dart';
 import '../features/kinship/routes.dart';
-import '../features/person/routes.dart';
-import '../features/recording/routes.dart';
+import '../presentation/person/routes.dart';
+import '../presentation/recording/routes.dart';
 import '../features/reminders/routes.dart';
 import '../features/ritual/routes.dart';
 import '../features/today/routes.dart';
