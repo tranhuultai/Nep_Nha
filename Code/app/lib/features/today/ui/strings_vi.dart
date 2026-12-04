@@ -16,6 +16,8 @@ abstract final class TodayStrings {
   static const reviewHeading = 'Cần xem';
   static const reviewEmpty = 'Không có việc cần xem';
   static const notificationsOff = 'Thông báo đang tắt';
+  static const notificationsOffHint =
+      'Bật nhắc giỗ và tắt tối ưu pin cho Nếp Nhà để nhắc đến đúng giờ.';
 
   static const _weekdays = [
     'Thứ Hai',

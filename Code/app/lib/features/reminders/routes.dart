@@ -1,13 +1,9 @@
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../app/paths.dart';
+import 'ui/reminders_screen.dart';
 
-// Stub story 1.1; story 3.3 thay bằng màn hình nhắc giỗ thật.
+// Story 3.3: màn Nhắc giỗ thật (giữ key stub-reminders cho test điều hướng).
 final List<RouteBase> remindersRoutes = [
-  GoRoute(
-    path: AppPaths.reminders,
-    builder: (_, _) => const Scaffold(
-        body: Center(child: Text('Nhắc giỗ', key: Key('stub-reminders')))),
-  ),
+  GoRoute(path: AppPaths.reminders, builder: (_, _) => const RemindersScreen()),
 ];

@@ -209,6 +209,55 @@ void main() {
     });
   });
 
+  group('K15 đầu vào âm 1968–1975 theo miền', () {
+    test('Miền Nam → nhãn UTC+8 (lịch miền Nam thời đó)', () {
+      final o = _ok(
+        convertDeathDate(
+          lunar: const LunarDate(1970, 5, 5),
+          region: Region.south,
+        ),
+      );
+      expect(o.options.first.tz, _u8);
+      expect(o.options.first.lunarDate, const LunarDate(1970, 5, 5));
+    });
+
+    test('Miền Bắc → nhãn UTC+7', () {
+      final o = _ok(
+        convertDeathDate(
+          lunar: const LunarDate(1970, 5, 5),
+          region: Region.north,
+        ),
+      );
+      expect(o.options.first.tz, _u7);
+    });
+
+    test('Chưa rõ miền → giữ nhãn UTC+7 như cũ', () {
+      final o = _ok(convertDeathDate(lunar: const LunarDate(1970, 5, 5)));
+      expect(o.options.first.tz, _u7);
+    });
+
+    test('Từ 1976 miền Nam vẫn UTC+7; trước 1968 vẫn UTC+8', () {
+      expect(
+        _ok(
+          convertDeathDate(
+            lunar: const LunarDate(1980, 5, 5),
+            region: Region.south,
+          ),
+        ).options.first.tz,
+        _u7,
+      );
+      expect(
+        _ok(
+          convertDeathDate(
+            lunar: const LunarDate(1960, 5, 5),
+            region: Region.north,
+          ),
+        ).options.first.tz,
+        _u8,
+      );
+    });
+  });
+
   group('QA ca biên bổ sung', () {
     test('AC#2 đầu vào âm 1970 (mọi tháng) -> không hỏi gia đình vì hai phương án cùng ngày âm', () {
       final o = _ok(convertDeathDate(lunar: const LunarDate(1970, 5, 5)));
