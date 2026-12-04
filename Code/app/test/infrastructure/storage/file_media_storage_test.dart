@@ -449,10 +449,10 @@ void main() {
   group('Q3 liệt kê tệp để bootstrap dọn mồ côi', () {
     test('liệt kê tệp thường trực tiếp/lồng nhau và tệp tạm; không quét ra ngoài media/', () async {
       final direct = _okPath(await storage.saveBytes([1], extension: 'jpg'));
-      final nested = File('${mediaDir().path}$_sepnested$_seporphan.bin');
+      final nested = File([mediaDir().path, 'nested', 'orphan.bin'].join(_sep));
       await nested.parent.create(recursive: true);
       await nested.writeAsBytes([2]);
-      final interrupted = File('${mediaDir().path}${_sep}.interrupted.tmp');
+      final interrupted = File('${mediaDir().path}$_sep.interrupted.tmp');
       await interrupted.writeAsBytes([3]);
       final outside = File('${tmp.path}${_sep}outside.bin');
       await outside.writeAsBytes([4]);
