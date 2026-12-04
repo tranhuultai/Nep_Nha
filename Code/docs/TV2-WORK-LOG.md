@@ -43,15 +43,18 @@ Quy ước:
 |---|---|---|---|---|---|
 | 00:00 | 00:05 | tv2-tech-lead | Chuẩn bị CP2 Drift (CP2-B…E) và runbook tích hợp sau H-009. Chỉ đọc; không sửa source/test, không mở CP2/M7 | Không chạy test. `git fetch` bị Guard chặn với tv2-tech-lead | DONE (tài liệu local, không lên GitHub) |
 | 00:06 | 00:11 | phiên chính | `git fetch origin`; có nhánh TV1 `origin/coord/h009-tv1-di-import` (`73c40d2`, commit 23:59:49 ngày 04/12). Review commit: 1 tệp, 2 dòng import, khớp bàn giao H-009. Người dùng duyệt 4 quyết định CP2: M-1 không stacked, M-2, M-3, M-4 | Chỉ đọc diff. Chưa tích hợp, chưa chạy test | DONE |
+| 00:21 | 00:21 | người dùng (theo thông báo) | Body PR #43 đã được cập nhật trên GitHub | Không tự kiểm chứng được từ máy này | UPDATED |
+| 00:25 | 00:55 | tv2-tech-lead, tv2-devops-release, tv2-qa-security, phiên chính | V4 đang hoàn thiện: soạn ADR-019, diff LOCKED C1–C8, Owned Scope 1.3, decision-log, ánh xạ T-01…T-05, patch CODEOWNERS T-08; QA review tài liệu V4-08 PASS với finding (0 High, 3 Medium đã sửa). Gói V4 trong `_planning`. Chưa áp dụng vào repo. Không chạy test | Chỉ đọc và dry-run patch trên bản sao tạm | WIP, chờ TV1 duyệt |
 
 ## Đang chờ và bị chặn
 
 | Mục | Trạng thái | Lý do |
 |---|---|---|
 | H-009 | DONE | TV1 `73c40d2` đã review và cherry-pick thành `c7c2561` |
-| Review 3 tệp Android của commit `cb2f980` (TV1 sửa tệp thuộc TV2) | WIP | Đã đọc diff, chờ người dùng xác nhận |
-| Cập nhật body PR-1 (#43) | CHỜ NGƯỜI DÙNG | `gh` chưa cài trên máy; nội dung sẵn ở `_planning/Nep_Nha/TV2-PR1-UPDATE-20261205.md` |
-| CI GitHub trên `c7c2561` | CHƯA KIỂM CHỨNG | Chưa xem kết quả |
+| Review 3 tệp Android của commit `cb2f980` (TV1 sửa tệp thuộc TV2) | ACCEPTED WITH MINOR FINDINGS | Theo xác nhận của người dùng |
+| Body PR-1 (#43) | UPDATED lúc 00:21 | Theo thông báo của người dùng; chưa tự kiểm chứng (`gh` chưa cài) |
+| CI GitHub trên `ab5afe8` | CHƯA KIỂM CHỨNG | Không truy cập được kết quả từ máy này |
+| Gói V4 (ADR-019, LOCKED C1–C8, CODEOWNERS T-08) | CHỜ TV1 DUYỆT | `_planning/Nep_Nha/V4/V4-00-PACKAGE.md`. Chưa áp dụng vào repo. ADR-019 vẫn PROPOSED; story 1.3 chưa DONE |
 | Nhánh `demo/tv1-noi-duong-demo` | KHÔNG TÍCH HỢP | Theo quyết định của người dùng |
 | `fix/tv1-k16-an-ten-nguoi-song` (K16) | CHƯA QUYẾT ĐỊNH | Cần quyết định riêng, không cherry-pick |
 | CP2 (Drift `family.db`) | CHƯA MỞ | Theo M-1, không stacked: chờ PR-1 merge. M-2, M-3, M-4 đã duyệt |
