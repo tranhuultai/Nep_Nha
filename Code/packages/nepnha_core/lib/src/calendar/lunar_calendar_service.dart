@@ -35,7 +35,7 @@ Result<ConversionOutcome> convertDeathDate({
   }
   if (year != null) return const Ok(ConversionOutcome([], estimated: true));
   if (solar != null) return _fromSolar(solar, region);
-  return _fromLunar(lunar!);
+  return _fromLunar(lunar!, region);
 }
 
 Result<ConversionOutcome> _fromSolar(SolarDate d, Region? region) {
@@ -62,12 +62,15 @@ Result<ConversionOutcome> _fromSolar(SolarDate d, Region? region) {
   );
 }
 
-Result<ConversionOutcome> _fromLunar(LunarDate l) {
+Result<ConversionOutcome> _fromLunar(LunarDate l, Region? region) {
   // Kiểm hợp lệ bằng âm -> dương, thử mọi lịch có thể áp dụng cho năm âm này.
+  // 1968–1975: ngày âm miền Nam ghi theo lịch UTC+8 nên thử UTC+8 trước (K15).
   final zones = l.year >= 1976
       ? const [CalendarTz.utc7]
       : l.year >= 1968
-      ? const [CalendarTz.utc7, CalendarTz.utc8]
+      ? region == Region.south
+            ? const [CalendarTz.utc8, CalendarTz.utc7]
+            : const [CalendarTz.utc7, CalendarTz.utc8]
       : const [CalendarTz.utc8];
   final options = <ConversionOption>[];
   NepNhaFailure? firstError;

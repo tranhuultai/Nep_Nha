@@ -7,12 +7,15 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/app.dart';
 import 'package:nepnha/app/router.dart';
 import 'package:nepnha/features/family_rules/controller/family_rules_controller.dart';
+import 'package:nepnha/features/reminders/controller/reminders_controller.dart';
 import 'package:nepnha/features/today/controller/today_controller.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/fakes.dart';
+import 'package:nepnha/services/notification_service.dart' show vnTimeZone;
 import 'package:nepnha_core/testing/sample_family.dart';
 
 import '../family_rules/family_rules_harness.dart';
+import '../reminders/fake_port.dart';
 
 export '../family_rules/family_rules_harness.dart';
 
@@ -29,6 +32,7 @@ Future<ProviderContainer> pumpNepNha(
   Size size = const Size(480, 1600),
   double textScale = 1,
   List<Override> overrides = const [],
+  FakePort? port,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1.0;
@@ -45,6 +49,9 @@ Future<ProviderContainer> pumpNepNha(
         notificationsAllowedProvider.overrideWith(
           (ref) async => notificationsAllowed,
         ),
+        // Không gọi plugin thông báo/múi giờ thật trong test (story 3.3).
+        notificationsPortProvider.overrideWithValue(port ?? FakePort()),
+        deviceTimeZoneProvider.overrideWith((ref) async => vnTimeZone),
         routerProvider.overrideWith(
           (ref) => buildRouter(ref: ref, initialLocation: location),
         ),
