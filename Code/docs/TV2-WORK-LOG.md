@@ -26,6 +26,11 @@ Quy ước:
 | 04/12/2026 | không ghi nhận | 23:51 | phiên chính | Thêm nhật ký TV2 (evidence-based, UTC+7) | `bf38d6d` | `origin/story/1.3…` = `bf38d6d` | Không áp dụng (chỉ tài liệu) | DONE |
 | 05/12/2026 | không ghi nhận | 00:11 | phiên chính | Merge main `7e5ce21` (PR #38–#41) vào nhánh | `aa10e8f` | `origin/story/1.3…` = `c7c2561` | Xem dòng H-009 | DONE |
 | 05/12/2026 | không ghi nhận | 00:11 | tác giả: Trần Hữu Tài (TV1) | H-009: `nepnha_controller` import DI canonical (cherry-pick `-x` từ `73c40d2`) | `c7c2561` | như trên | app +1344 PASS, 0 FAIL, 0 SKIP; core 496 PASS; tools 155 PASS; flutter/dart analyze 0 issue; audit_scope SẠCH; quét bí mật không có bí mật thật; `flutter build apk --debug` OK. CI GitHub: CHƯA KIỂM CHỨNG | DONE |
+| 05/12/2026 | 01:26 | 01:41 | tv2-qa-security (RED), tv2-data-backend (GREEN) | CP2-B: schema Drift 10 bảng, converter, schemaVersion 1 | `f6b7281` | `origin/story/1.3-drift-cp2` | infrastructure/database 74 PASS; architecture 265 PASS; analyze 0 issue; audit SẠCH | DONE |
+| 05/12/2026 | 01:42 | 02:14 | tv2-qa-security, tv2-data-backend | CP2-C: FamilyLocalDataSource, FamilyChangeSet, mapper diff, FamilyDao, PersistentFamilyStore; Q2 (xóa người xóa reminder); FIND-M2-03. 3 test đỏ ở GREEN là lỗi test, QA sửa | `35f7c70`, `753f951`, `2b77814` | như trên | data+infrastructure+architecture+domain+app 1406 PASS, 0 FAIL; analyze 0 issue; audit SẠCH | DONE |
+| 05/12/2026 | 02:14 | 02:28 | tv2-qa-security, tv2-data-backend | CP2-D: FileMediaStorage, migration khung v1→v2 + chặn hạ cấp, seedIfEmpty | `eebdaa3`, `c640665` | như trên | cùng nhóm test 1458 PASS, 0 FAIL; analyze 0 issue; audit SẠCH | DONE |
+| 05/12/2026 | 02:30 | 02:43 | tv2-qa-security, tv2-flutter-developer | CP2-E: bootstrap, DI fail-fast release (Q8'), main.dart chờ bootstrap trước runApp (Q7 A), mặc định release M-3 | `7c87ef0` | như trên | app+architecture+data+infrastructure+domain+features+services 1794 PASS, 0 FAIL; analyze 0 issue | DONE |
+| 05/12/2026 | 02:45 | 03:00 | tv2-qa-security (nghiệm thu, RED), tv2-data-backend, tv2-flutter-developer | Nghiệm thu độc lập CP2: PASS với finding (0 High, 2 Medium). Sửa M-1 (`toSql` kiểm phạm vi ngày), `main.dart` bọc try, thu hẹp `dart:*` datasources/mappers. M-2 (hunk D1-02) chấp nhận | `0df13e3`, `63bbbff` | chưa push tại thời điểm ghi | Phiên chính chạy lại: app 1804 PASS, core 496, tools 155, 0 FAIL; analyze 0 issue; audit SẠCH; không bí mật; `*.g.dart` không tracked; `flutter build apk --debug` OK. CI GitHub: CHƯA KIỂM CHỨNG | DONE |
 
 ## Hoạt động không có commit (04/12/2026)
 
@@ -53,8 +58,8 @@ Quy ước:
 | H-009 | DONE | TV1 `73c40d2` đã review và cherry-pick thành `c7c2561` |
 | Review 3 tệp Android của commit `cb2f980` (TV1 sửa tệp thuộc TV2) | ACCEPTED WITH MINOR FINDINGS | Theo xác nhận của người dùng |
 | Body PR-1 (#43) | UPDATED lúc 00:21 | Theo thông báo của người dùng; chưa tự kiểm chứng (`gh` chưa cài) |
-| CI GitHub trên `ab5afe8` | CHƯA KIỂM CHỨNG | Không truy cập được kết quả từ máy này |
-| Gói V4 (ADR-019, LOCKED C1–C8, CODEOWNERS T-08) | CHỜ TV1 DUYỆT | `_planning/Nep_Nha/V4/V4-00-PACKAGE.md`. Chưa áp dụng vào repo. ADR-019 vẫn PROPOSED; story 1.3 chưa DONE |
+| CI GitHub trên `ab5afe8` và `19c0a98` | SUCCESS (run 47385605970, 47392323924) | Theo xác minh của người dùng; PR #43 đã merge `29da890` |
+| Gói V4 (ADR-019, LOCKED C1–C8, CODEOWNERS T-08) | CHỜ TV1 DUYỆT (PR-1 đã merge `29da890` không kèm V4) | `_planning/Nep_Nha/V4/V4-00-PACKAGE.md`. Chưa áp dụng vào repo. ADR-019 vẫn PROPOSED; story 1.3 chưa DONE |
 | Nhánh `demo/tv1-noi-duong-demo` | KHÔNG TÍCH HỢP | Theo quyết định của người dùng |
 | `fix/tv1-k16-an-ten-nguoi-song` (K16) | CHƯA QUYẾT ĐỊNH | Cần quyết định riêng, không cherry-pick |
-| CP2 (Drift `family.db`) | CHƯA MỞ | Theo M-1, không stacked: chờ PR-1 merge. M-2, M-3, M-4 đã duyệt |
+| CP2 (Drift `family.db`) | CODE XONG, CHỜ PR-2 | Nhánh `story/1.3-drift-cp2` từ main `29da890`. CHƯA KIỂM CHỨNG: chạy app thật tắt/mở lại, build release, CI GitHub, khởi động chậm. Q3 (quét tệp mồ côi) chưa làm |
