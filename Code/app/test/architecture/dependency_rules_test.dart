@@ -412,7 +412,8 @@ const _dataScopePrefixes = <String>[
   'data/mappers/',
 ];
 
-/// Datasources/mappers là lớp mỏng sát Domain: chỉ được import Domain, data/models, nepnha_core, dart:*.
+/// Datasources/mappers là lớp mỏng sát Domain: chỉ được import Domain, data/models, nepnha_core,
+/// dart:{async,collection,typed_data,convert} (CP2-FIX thu hẹp từ dart:*).
 bool _isDataEdge(String path) =>
     path.startsWith('data/datasources/') || path.startsWith('data/mappers/');
 
@@ -468,9 +469,16 @@ const _dataPackageHints = <String, String>{
 String? _dataUriProblem(String from, String uri) {
   if (uri.startsWith('dart:')) {
     final lib = uri.substring('dart:'.length);
-    return (lib == 'async' || lib == 'collection' || _isDataEdge(from))
-        ? null
-        : 'dart:$lib bị cấm trong Data (chỉ dart:async và dart:collection)';
+    // CP2-FIX (THU HẸP, không nới): datasources/mappers chỉ dart:{async,collection,typed_data,convert}
+    // (trước đây mọi dart:*, gồm dart:io/ui/isolate/ffi). Các thư mục Data khác vẫn chỉ async/collection.
+    if (lib == 'async' || lib == 'collection') return null;
+    if (_isDataEdge(from)) {
+      return (lib == 'typed_data' || lib == 'convert')
+          ? null
+          : 'dart:$lib bị cấm trong datasources/mappers '
+              '(chỉ dart:async, dart:collection, dart:typed_data, dart:convert)';
+    }
+    return 'dart:$lib bị cấm trong Data (chỉ dart:async và dart:collection)';
   }
   if (uri == 'package:nepnha_core/nepnha_core.dart') return null;
   if (uri == _sampleFamilyUri) {
@@ -1604,6 +1612,27 @@ import 'package:nepnha/data/mappers/x_mapper.dart';
       );
     });
 
+    test('CP2-FIX datasources/mappers: chỉ dart:{async,collection,typed_data,convert}; '
+        'cấm dart:io/ui/isolate/ffi/math/html; typed_data/convert vẫn cấm ở stores/repositories', () {
+      for (final file in const ['data/datasources/local/x.dart', 'data/mappers/x.dart']) {
+        for (final lib in const ['async', 'collection', 'typed_data', 'convert']) {
+          expect(dataViolations({file: "import 'dart:$lib';\n"}), isEmpty, reason: '$file dart:$lib');
+        }
+        for (final lib in const ['io', 'ui', 'isolate', 'ffi', 'math', 'html', 'developer']) {
+          final problems = dataViolations({file: "import 'dart:$lib';\n"});
+
+          expect(problems, hasLength(1), reason: '$file dart:$lib');
+          expect(problems.single, contains('lib/$file:1'), reason: lib);
+          expect(problems.single, contains('dart:$lib'), reason: lib);
+        }
+      }
+      for (final file in const ['data/stores/x.dart', 'data/repositories/x.dart', 'data/models/x.dart']) {
+        for (final lib in const ['typed_data', 'convert', 'io']) {
+          expect(dataViolations({file: "import 'dart:$lib';\n"}), hasLength(1), reason: '$file dart:$lib');
+        }
+      }
+    });
+
     test('CP2-C bắt datasources/mappers import repositories/stores, Infrastructure, drift, shim, nepnha_core/src', () {
       for (final file in const ['data/datasources/local/x.dart', 'data/mappers/x.dart']) {
         for (final uri in const [
@@ -1710,7 +1739,7 @@ export 'x.dart' hide D;
 
   group('M2 Data canonical thuần', () {
     test('M2 data/{repositories,stores,models,datasources,mappers} chỉ import Domain, nepnha_core, '
-        'dart:async/collection (datasources/mappers: dart:*) và Data canonical; '
+        'dart:async/collection (datasources/mappers: thêm typed_data, convert) và Data canonical; '
         'nepnha_core/testing chỉ ở in_memory_family_store.dart', () {
       expect(dataViolations(_loadM2Lib()), isEmpty);
     });

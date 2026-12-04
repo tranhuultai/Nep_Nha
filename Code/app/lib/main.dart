@@ -17,12 +17,18 @@ import 'app/theme.dart';
 // Không khởi tạo Firebase ở đây: story 1.4 khởi tạo lười trong AuthService.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  final result = await bootstrap(
-    dataDirectory: await getApplicationSupportDirectory(),
-    newUuid: const Uuid().v4,
-    // Chỉ debug nạp gia phả mẫu; release luôn bắt đầu từ gia đình trống.
-    demoSeed: kDebugMode ? FamilyState(sampleFamily(), const []) : null,
-  );
+  Result<List<Override>> result;
+  try {
+    result = await bootstrap(
+      dataDirectory: await getApplicationSupportDirectory(),
+      newUuid: const Uuid().v4,
+      // Chỉ debug nạp gia phả mẫu; release luôn bắt đầu từ gia đình trống.
+      demoSeed: kDebugMode ? FamilyState(sampleFamily(), const []) : null,
+    );
+  } catch (e) {
+    // Lỗi lấy thư mục dữ liệu/chuẩn bị trước bootstrap: hiện màn lỗi, không sập.
+    result = Err<List<Override>>(Unknown(e));
+  }
   runApp(buildRoot(result));
 }
 
