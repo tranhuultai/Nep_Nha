@@ -34,6 +34,7 @@ class TodayScreen extends ConsumerWidget {
                 ('kinship', AppPaths.kinship, TodayStrings.menuKinship),
                 ('ritual', AppPaths.ritual, TodayStrings.menuRitual),
                 ('export', AppPaths.export, TodayStrings.menuExport),
+                ('account', AppPaths.account, TodayStrings.menuAccount),
               ])
                 PopupMenuItem(
                   key: Key('today-menu-$key'),

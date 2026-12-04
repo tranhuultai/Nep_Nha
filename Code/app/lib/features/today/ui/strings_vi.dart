@@ -10,6 +10,7 @@ abstract final class TodayStrings {
   static const menuKinship = 'Xưng hô';
   static const menuRitual = 'Văn khấn';
   static const menuExport = 'Xuất dữ liệu';
+  static const menuAccount = 'Tài khoản, sao lưu';
   static const unknownName = 'Chưa rõ tên';
   static const addPerson = 'Thêm người';
   static const record = 'Ghi lời ông bà';
