@@ -4,6 +4,7 @@ title: Mẫu thử đạt
 occasion: thu-nghiem
 body: "Nội dung thử nghiệm."
 author: nguoi-soan
+reviewed_by: nguoi-duyet
 sources:
   - tier: B
     title: Nguồn thử bậc B

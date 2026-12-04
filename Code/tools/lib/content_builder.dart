@@ -468,7 +468,7 @@ List<Card> _loadCards(String contentDir, _Ctx ctx) {
 }
 
 /// Mẫu văn khấn đạt schema ritual.schema.json; chỉ trả mẫu không còn TODO ở bất kỳ trường nào,
-/// có nguồn bậc A/B và (nếu có) reviewed_by khác author. Mẫu bị bỏ được ghi vào [skipped].
+/// có nguồn bậc A/B, có reviewed_by và reviewed_by khác author. Mẫu bị bỏ được ghi vào [skipped].
 List<_Ritual> _loadRituals(String contentDir, _Ctx ctx, List<String> skipped) {
   final out = <_Ritual>[];
   for (final f in _yamlFiles(p.join(contentDir, 'rituals'))) {
@@ -495,6 +495,8 @@ List<_Ritual> _loadRituals(String contentDir, _Ctx ctx, List<String> skipped) {
       (c) => c.source.tier == SourceTier.a || c.source.tier == SourceTier.b,
     )) {
       skipped.add('mẫu ${m['id']}: thiếu nguồn bậc A/B');
+    } else if ((m['reviewed_by'] ?? '').toString().trim().isEmpty) {
+      skipped.add('mẫu ${m['id']}: chưa có người duyệt');
     } else if (PublishGate.samePerson(
       '${m['reviewed_by']}',
       '${m['author']}',
