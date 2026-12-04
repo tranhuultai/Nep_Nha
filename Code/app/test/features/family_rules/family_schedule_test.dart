@@ -250,6 +250,37 @@ void main() {
     });
   });
 
+  group('AC3 FamilyRulesController.updateRules gọi chồng lấn', () {
+    // Review TV2 PR #34: hai lần updateRules chạy song song đều đọc nếp nhà cũ,
+    // lần ghi sau đè lần ghi trước (lost update).
+    test(
+      'AC3 hai updateRules không await xen giữa → kho có cả hai thay đổi',
+      () async {
+        final base = sampleFamily();
+        final c = _container(
+          snapshot: base.copyWith(
+            familyRules: base.familyRules.copyWith(
+              tienThuongEnabled: false,
+              reminderHour: 7,
+            ),
+          ),
+          clock: nearTet,
+        );
+        final controller = c.read(familyRulesControllerProvider.notifier);
+
+        final results = await Future.wait([
+          controller.updateRules((r) => r.copyWith(tienThuongEnabled: true)),
+          controller.updateRules((r) => r.copyWith(reminderHour: 20)),
+        ]);
+
+        expect(results, everyElement(isA<Ok<void>>()));
+        final stored = storedRules(c);
+        expect(stored.tienThuongEnabled, isTrue, reason: 'thay đổi thứ nhất');
+        expect(stored.reminderHour, 20, reason: 'thay đổi thứ hai');
+      },
+    );
+  });
+
   group('FamilyRulesController quy tắc riêng', () {
     test('tiêu đề chỉ khoảng trắng → Err(Unknown), không lưu', () async {
       final c = _container(clock: nearTet);
