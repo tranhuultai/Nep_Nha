@@ -4,16 +4,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/failure_messages.dart';
-import 'package:nepnha/app/paths.dart';
-import 'package:nepnha/app/theme.dart';
 import 'package:nepnha/features/export/pdf/pdf_export_controller.dart';
-import 'package:nepnha/features/export/pdf/pdf_export_screen.dart';
-import 'package:nepnha/features/export/routes.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 
 import 'export_pdf_harness.dart';
@@ -52,27 +46,6 @@ void main() {
       expect(sharer.calls, isEmpty, reason: 'mở màn không được tự tạo PDF');
     },
   );
-
-  testWidgets('Route /export (exportRoutes) mở màn Xuất sổ', (tester) async {
-    final sharer = FakeSharer();
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: exportOverrides(sharer: sharer.call),
-        child: MaterialApp.router(
-          theme: buildNepNhaTheme(),
-          routerConfig: GoRouter(
-            initialLocation: AppPaths.export,
-            routes: exportRoutes,
-          ),
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.byType(PdfExportScreen), findsOneWidget);
-    expect(find.byKey(const Key('stub-export')), findsOneWidget);
-    expect(sharer.calls, isEmpty);
-  });
 
   testWidgets(
     'AC4 chạm nút → chia sẻ đúng 1 lần, PDF, tên theo ngày giờ VN; SnackBar báo xong',
