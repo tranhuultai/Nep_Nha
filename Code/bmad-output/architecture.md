@@ -286,10 +286,10 @@ Xóa tài khoản: hỏi lại mật khẩu (`reauthenticateWithCredential`), x�
 | ContentRepository | `app/lib/features/customs/data/content_repository.dart` | TV1 | 4 |
 | AuthService | `app/lib/services/auth_service.dart` | TV2 | 4 |
 | BackupService, BackupRepository | `app/lib/services/backup_service.dart`, `app/lib/data/backup_repository.dart` | TV2 | 4 |
-| NotificationService, IcsService | `app/lib/services/{notification,ics}_service.dart` | TV2 | 4 |
-| PdfExportService, NepnhaArchiveService | `app/lib/services/{pdf_export,nepnha_archive}_service.dart` | TV2 | 4 |
-| Feature UIs | `features/{auth,today,calendar,family_tree,person,death_date,reminders,family_rules,recording,backup,export,account}/` | TV2 | 1–2 |
-| Feature UIs | `features/{kinship,customs,ritual}/` | TV1 | 1–2 |
+| NotificationService, IcsService | `app/lib/services/{notification,ics}_service.dart` | TV1 | 4 |
+| PdfExportService, NepnhaArchiveService | `app/lib/services/{pdf_export,nepnha_archive}_service.dart` | TV1 | 4 |
+| Feature UIs | `features/{auth,family_tree,person,death_date,recording,backup,account}/`, `features/export/routes.dart` | TV2 | 1–2 |
+| Feature UIs | `features/{kinship,customs,ritual,today,calendar,reminders,family_rules}/`, `features/export/{pdf,nepnha}/` | TV1 | 1–2 |
 | Firestore rules + tests | `firebase/**` | TV2 | — |
 | CI, CODEOWNERS | `.github/**` | TV2 (TV1 duyệt) | — |
 

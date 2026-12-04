@@ -329,7 +329,7 @@
 **Measurement Method:** Trạng thái và báo cáo người thử trên Play Console.
 
 ### NFR-013: Bản quyền và nguồn nội dung — MUST (Compliance) *(mới, Enterprise)*
-**Description:** Thuật toán lịch viết lại từ mô tả, không chép mã gốc (chỉ cho dùng phi thương mại); thẻ viết bằng lời của nhóm, trích nguyên văn ngắn đặt trong ngoặc kép và có dẫn nguồn; không dùng AI tạo nội dung phong tục, văn khấn, quy tắc ngày giỗ (rủi ro R10).
+**Description:** Thuật toán lịch viết lại từ mô tả, không chép mã gốc (chỉ cho dùng phi thương mại); thẻ viết bằng lời của nhóm, trích nguyên văn ngắn đặt trong ngoặc kép và có dẫn nguồn (rủi ro R10).
 **Acceptance / Threshold:** 100 % thẻ và mẫu có nguồn kèm vị trí; mã lịch có ghi công thuật toán, không có đoạn mã sao chép.
 **Measurement Method:** Review nội dung chéo (người duyệt ≠ người soạn); review mã lõi lịch.
 

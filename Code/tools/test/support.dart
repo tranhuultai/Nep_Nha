@@ -60,6 +60,7 @@ title: Mẫu thử $id
 occasion: thu-nghiem
 body: "$body"
 author: nguoi-soan
+reviewed_by: nguoi-duyet
 sources:
   - tier: B
     title: Sách thử bậc B

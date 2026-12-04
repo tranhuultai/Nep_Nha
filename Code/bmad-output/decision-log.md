@@ -82,3 +82,16 @@ or delete past entries — supersede them with a new entry that references the o
 - **Made by:** TV1 (Trần Hữu Tài). **Chờ TV2 duyệt** qua review PR.
 - **Supersedes:** chữ ký cũ ở §6.1 (2026-11-28)
 
+
+### 2026-12-04 — Công cụ soạn nội dung theo chỉ đạo giảng viên
+- **Decision:** Bỏ ràng buộc về công cụ soạn ở AC5 của 6.5–6.10 và ở NFR-013. Giữ nguyên các yêu cầu còn lại: lời của nhóm, trích ngắn trong ngoặc kép, nguồn bậc A/B kèm vị trí, ghi khác biệt vùng miền, không xem ngày tốt xấu, `reviewed_by` là người đã đọc thật và khác `author`.
+- **Rationale:** Chỉ đạo của giảng viên ngày 04/12/2026 do TV1 chuyển lại; deadline nộp 23h59 05/12/2026. Căn cứ (tin nhắn của giảng viên) bổ sung khi TV2 xác nhận.
+- **Made by:** TV1 đề xuất. **Chờ TV2 xác nhận**, gồm cả 6.8 và 6.10 thuộc TV2. Chưa có hiệu lực cho tới khi TV2 xác nhận.
+- **Supersedes:** câu cuối AC5 của 6.5–6.10 và một vế của NFR-013 (2026-11-28).
+
+
+### 2026-12-04 — Đồng bộ sở hữu 3.2, 3.3, 3.4, 8.3, 8.4 (T18)
+- **Decision:** Story 3.2, 3.3, 3.4, 8.3, 8.4 do TV1 làm, TV2 review. Cập nhật `owner` ở sprint-status, dòng Owner/Reviewer của 5 file story, bảng §4 architecture.md và CODEOWNERS. `features/export/routes.dart` và router chung vẫn do TV2 quản lý; TV1 đưa route cần đăng ký.
+- **Rationale:** NEPNHA-FINAL-PLAN (04/12/2026): "3.2, 3.3, 3.4, 8.3, 8.4 giữ giao TV1"; T18 "cập nhật sở hữu 3.2–3.4, 8.3–8.4 (sprint-status, CODEOWNERS)"; "Router chung do TV2 quản lý". Review của TV2 trên PR #34, #35, #36 yêu cầu ghi nhận quyết định trong nguồn chuẩn.
+- **Made by:** TV1 đề xuất theo FINAL PLAN. **Có hiệu lực khi TV2 approve và merge PR này.** Chỉ chuyển 8.3 hoặc 8.4 về TV2 khi cả hai đồng ý.
+- **Supersedes:** owner TV2 của 5 story trên (2026-11-28).

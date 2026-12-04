@@ -11,7 +11,6 @@ answer: >-
 
   Thẻ này chỉ tóm tắt quy định chung. Việc cụ thể của từng nhà nên hỏi công chứng viên hoặc luật sư.
 author: Trần Hữu Tài
-reviewed_by: Huỳnh Văn Tại
 sources:
   - tier: A
     title: Bộ luật Dân sự số 91/2015/QH13
@@ -29,6 +28,8 @@ regional_notes: >-
 revisions:
   - date: "2026-11-30"
     summary: Soạn lần đầu
+  - date: "2026-12-04"
+    summary: Đối chiếu nguồn, sửa vị trí trích dẫn
 sample_questions:
   - Đất hương hỏa có chia thừa kế được không?
   - Di sản dùng vào việc thờ cúng là gì?
