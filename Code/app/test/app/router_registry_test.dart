@@ -18,7 +18,7 @@ import 'package:nepnha/features/export/routes.dart';
 import 'package:nepnha/features/family_rules/routes.dart';
 import 'package:nepnha/presentation/family_tree/routes.dart';
 import 'package:nepnha/features/kinship/routes.dart';
-import 'package:nepnha/features/person/routes.dart';
+import 'package:nepnha/presentation/person/routes.dart';
 import 'package:nepnha/features/recording/routes.dart';
 import 'package:nepnha/features/reminders/routes.dart';
 import 'package:nepnha/features/ritual/routes.dart';
