@@ -3,8 +3,8 @@ import 'dart:typed_data';
 
 import 'package:cryptography_flutter/cryptography_flutter.dart';
 import 'package:file_picker/file_picker.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/media_storage.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:share_plus/share_plus.dart';
