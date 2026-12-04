@@ -77,6 +77,9 @@ Future<FamilySchedule> familySchedule(Ref ref) async {
   );
 }
 
+// Hàng đợi updateRules theo từng kho (sống qua các instance controller).
+final _updateQueue = Expando<Future<void>>();
+
 /// Ghi nếp nhà và quy ước riêng của màn Nếp nhà.
 @riverpod
 class FamilyRulesController extends _$FamilyRulesController {
@@ -88,13 +91,21 @@ class FamilyRulesController extends _$FamilyRulesController {
   Future<Result<void>> saveRules(FamilyRules r) => _repo.saveRules(r);
 
   /// Đọc nếp nhà mới nhất từ kho rồi ghi [change] lên đó, để không ghi đè
-  /// thay đổi khác đã lưu sau lần dựng màn hình (lost update).
+  /// thay đổi khác đã lưu sau lần dựng màn hình (lost update). Các lần gọi
+  /// trên cùng kho chạy nối tiếp: hai cập nhật chồng lấn không đọc cùng bản cũ.
   Future<Result<void>> updateRules(
     FamilyRules Function(FamilyRules current) change,
-  ) async => switch (await _repo.rules()) {
-    Ok(:final value) => _repo.saveRules(change(value)),
-    Err(:final failure) => Err(failure),
-  };
+  ) {
+    final repo = _repo;
+    final run = (_updateQueue[repo] ?? Future<void>.value()).then<Result<void>>(
+      (_) async => switch (await repo.rules()) {
+        Ok(:final value) => repo.saveRules(change(value)),
+        Err(:final failure) => Err<void>(failure),
+      },
+    );
+    _updateQueue[repo] = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
 
   /// [id] null → quy ước mới. Tiêu đề rỗng sau trim → `Err`, không ghi.
   Future<Result<void>> saveCustomRule({
