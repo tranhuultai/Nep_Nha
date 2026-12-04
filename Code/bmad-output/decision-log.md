@@ -95,3 +95,11 @@ or delete past entries — supersede them with a new entry that references the o
 - **Rationale:** NEPNHA-FINAL-PLAN (04/12/2026): "3.2, 3.3, 3.4, 8.3, 8.4 giữ giao TV1"; T18 "cập nhật sở hữu 3.2–3.4, 8.3–8.4 (sprint-status, CODEOWNERS)"; "Router chung do TV2 quản lý". Review của TV2 trên PR #34, #35, #36 yêu cầu ghi nhận quyết định trong nguồn chuẩn.
 - **Made by:** TV1 đề xuất theo FINAL PLAN. **Có hiệu lực khi TV2 approve và merge PR này.** Chỉ chuyển 8.3 hoặc 8.4 về TV2 khi cả hai đồng ý.
 - **Supersedes:** owner TV2 của 5 story trên (2026-11-28).
+
+
+### 2026-12-04 — 5.1 AC1: missing_item của câu gợi ý 14, 15
+- **Decision:** Câu 14 ("Anh chị em của ... ai lớn ai nhỏ?") và 15 ("Nhà mình có gia phả viết tay không, ai đang giữ?") gắn `missing_item: homeland`. Câu 7, 8 dùng ô `{{doi_tuong}}` cho "[Ông] bà". Bỏ các dòng `TODO(người soạn)` trong `content/prompts.yaml`.
+- **Rationale:** Bảng C.1 (ThuyetMinhChiTiet, Phụ lục C) ghi mục lấp của câu 14, 15 là "Thứ bậc trong gia phả", "Nguồn của gia phả", không thuộc 6 mục mà AC1 cho phép; bỏ hai câu thì còn 14 câu, dưới mức ≥ 15 của AC1. `homeland` là mục của nhóm "Gia phả, quê gốc, nơi an táng" chứa hai câu này. Lời 16 câu đã đối chiếu với Bảng C.1, khớp nguyên văn.
+- **Made by:** TV1. **Chờ TV2 xác nhận** qua review PR.
+- **Supersedes:** ghi chú TODO trong `content/prompts.yaml` (2026-11-29).
+

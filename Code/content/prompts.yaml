@@ -1,8 +1,10 @@
 # Bộ câu hỏi gợi ý ghi âm (story 5.1).
 # Nguồn: ThuyetMinhChiTiet_2, Phụ lục C, Bảng C.1 (16 câu), chép nguyên văn.
 # Ô [Cụ]/[ông]/[bà] đổi thành {{doi_tuong}} (người được kể) hoặc {{nguoi_ke}} (người kể).
-# TODO(người soạn): đối chiếu từng câu với Bảng C.1; quyết định missing_item cho câu 14, 15
-#   (Bảng C.1 ghi "Thứ bậc trong gia phả", "Nguồn của gia phả", không thuộc 6 mục) và câu 7, 8 ("[Ông] bà").
+# Đã đối chiếu 16 câu với Bảng C.1 (04/12/2026): lời câu khớp nguyên văn, chỉ đổi ô [..].
+# Câu 14, 15: Bảng C.1 ghi "Thứ bậc trong gia phả", "Nguồn của gia phả", không thuộc 6 mục
+#   của AC1 story 5.1, nên gắn homeland (mục của nhóm "Gia phả, quê gốc"); xem decision-log.
+# Câu 7, 8: "[Ông] bà" là ô người được kể, dùng {{doi_tuong}}.
 questions:
   - id: c1-01
     theme: ritual
@@ -31,12 +33,10 @@ questions:
   - id: c1-07
     theme: life_advice
     missing_item: advice
-    # TODO(người soạn): gốc "[Ông] bà mong con cháu nhớ điều gì nhất?"; ở đây chỉ dùng một ô.
     text: "{{doi_tuong}} mong con cháu nhớ điều gì nhất?"
   - id: c1-08
     theme: life_advice
     missing_item: advice
-    # TODO(người soạn): gốc "Có câu nào [ông] bà hay dặn con cháu?"
     text: "Có câu nào {{doi_tuong}} hay dặn con cháu?"
   - id: c1-09
     theme: life_advice
@@ -60,11 +60,11 @@ questions:
     text: "Ngày xưa nhà mình ở làng nào, vì sao chuyển đi?"
   - id: c1-14
     theme: genealogy
-    missing_item: homeland # TODO(người soạn): Bảng C.1 ghi "Thứ bậc trong gia phả"
+    missing_item: homeland # Bảng C.1: "Thứ bậc trong gia phả"
     text: "Anh chị em của {{doi_tuong}} là những ai, ai lớn ai nhỏ?"
   - id: c1-15
     theme: genealogy
-    missing_item: homeland # TODO(người soạn): Bảng C.1 ghi "Nguồn của gia phả"
+    missing_item: homeland # Bảng C.1: "Nguồn của gia phả"
     text: "Nhà mình có gia phả viết tay không, ai đang giữ?"
   - id: c1-16
     theme: genealogy
