@@ -9,7 +9,6 @@ answer: >-
 
   Ứng dụng không hướng dẫn xem hướng, xem tuổi.
 author: Trần Hữu Tài
-reviewed_by: Huỳnh Văn Tại
 sources:
   - tier: B
     title: Việt Nam phong tục (Phan Kế Bính)
@@ -32,6 +31,8 @@ regional_notes: >-
 revisions:
   - date: "2026-11-30"
     summary: Soạn lần đầu
+  - date: "2026-12-04"
+    summary: Đối chiếu nguồn, sửa vị trí trích dẫn
 sample_questions:
   - Bàn thờ gia tiên đặt ở đâu?
   - Đặt bàn thờ chỗ nào trong nhà?

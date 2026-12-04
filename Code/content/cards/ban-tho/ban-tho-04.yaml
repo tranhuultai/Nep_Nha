@@ -2,14 +2,13 @@ id: ban-tho-04
 topic: ban-tho
 title: Thần chủ trên bàn thờ là gì, nay còn dùng không?
 answer: >-
-  Thần chủ là vật bằng gỗ ghi tên người được thờ. Việt Nam phong tục tả: làm bằng gỗ táo, dài độ một
-  thước, giữa đề họ tên, chức tước, hai bên đề ngày tháng sinh và mất; có hộp vuông che kín, để
-  trong long khám, khi cúng tế mới mở. Nhà phú quý có đủ thần chủ bốn đời; nhà thường dân có nhà
+  Thần chủ là vật bằng gỗ ghi tên người được thờ. Việt Nam phong tục cho biết thần chủ làm bằng gỗ
+  táo, dài chừng một thước; chính giữa ghi họ tên, chức tước, hai bên ghi ngày sinh, ngày mất. Thần
+  chủ đặt trong hộp vuông kín, cất trong long khám, đến khi cúng tế mới mở ra. Nhà phú quý có đủ thần chủ bốn đời; nhà thường dân có nhà
   dùng thần chủ, có nhà chỉ dùng một bộ ỷ để thờ.
 
   Nay hầu hết bàn thờ gia tiên, nhất là ở thành thị, không có thần chủ, long khám hay bài vị.
 author: Trần Hữu Tài
-reviewed_by: Huỳnh Văn Tại
 sources:
   - tier: B
     title: Việt Nam phong tục (Phan Kế Bính)
@@ -26,6 +25,8 @@ regional_notes: >-
 revisions:
   - date: "2026-11-30"
     summary: Soạn lần đầu
+  - date: "2026-12-04"
+    summary: Đối chiếu nguồn, sửa vị trí trích dẫn
 sample_questions:
   - Thần chủ là gì?
   - Bàn thờ có cần bài vị không?
