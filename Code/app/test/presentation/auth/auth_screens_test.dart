@@ -123,4 +123,22 @@ void main() {
     await tapKey(tester, 'auth-sign-in');
     expect(find.text(AuthStrings.needNetwork), findsOneWidget);
   });
+
+  testWidgets('lỗi ở màn Đăng nhập không còn khi sang màn Tạo tài khoản', (
+    tester,
+  ) async {
+    await pumpNepNha(
+      tester,
+      location: AppPaths.signIn,
+      auth: FakeAuthService(),
+    );
+    await fill(tester, 'auth-email', 'ai@example.com');
+    await fill(tester, 'auth-password', 'matkhau123');
+    await tapKey(tester, 'auth-sign-in');
+    expect(find.byKey(const Key('auth-error')), findsOneWidget);
+    await tester.tap(find.text(AuthStrings.noAccount));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('stub-auth-sign-up')), findsOneWidget);
+    expect(find.byKey(const Key('auth-error')), findsNothing);
+  });
 }

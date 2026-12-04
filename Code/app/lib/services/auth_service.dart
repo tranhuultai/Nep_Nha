@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:nepnha_core/nepnha_core.dart';
 
 import 'firebase_bootstrap.dart';
@@ -73,6 +74,8 @@ NepNhaFailure authFailure(Object e) {
       'invalid-email' => const Unknown(AuthProblem.invalidEmail),
       'too-many-requests' => const Unknown(AuthProblem.tooManyRequests),
       'network-request-failed' => const NetworkUnavailable(),
+      // Không tới được máy chủ (Emulator báo 'unknown' kèm lỗi kết nối).
+      'unknown' when _noConnection(e.message) => const NetworkUnavailable(),
       'user-not-found' ||
       'wrong-password' ||
       'invalid-credential' ||
@@ -83,6 +86,13 @@ NepNhaFailure authFailure(Object e) {
   }
   return Unknown(e.runtimeType);
 }
+
+bool _noConnection(String? m) =>
+    m != null &&
+    RegExp(
+      'Failed to connect|Unable to resolve host|network',
+      caseSensitive: false,
+    ).hasMatch(m);
 
 class FirebaseAuthService implements AuthService {
   FirebaseAuth? get _auth => firebaseReady ? FirebaseAuth.instance : null;
@@ -102,6 +112,10 @@ class FirebaseAuthService implements AuthService {
     try {
       return Ok(await body(a));
     } catch (e) {
+      // Chỉ in mã lỗi, không in email hay mật khẩu.
+      debugPrint(
+        'nepnha.auth: ${e is FirebaseException ? e.code : e.runtimeType}',
+      );
       return Err(authFailure(e));
     }
   }

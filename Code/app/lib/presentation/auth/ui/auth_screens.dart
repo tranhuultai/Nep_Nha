@@ -85,6 +85,15 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
   final _password = TextEditingController();
 
   @override
+  void initState() {
+    super.initState();
+    // Màn trước (đăng nhập ↔ tạo tài khoản) có thể còn để lại lỗi cũ.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(authControllerProvider);
+    });
+  }
+
+  @override
   void dispose() {
     _email.dispose();
     _password.dispose();
@@ -230,6 +239,15 @@ class _SignUpScreenState extends ConsumerState<SignUpScreen> {
   final _confirm = TextEditingController();
   bool _agree = false;
   bool _agreeError = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // Màn trước (đăng nhập ↔ tạo tài khoản) có thể còn để lại lỗi cũ.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) ref.invalidate(authControllerProvider);
+    });
+  }
 
   @override
   void dispose() {
