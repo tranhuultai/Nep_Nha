@@ -1,6 +1,6 @@
 # TV2 WORK LOG — Nếp Nhà
 
-Nhật ký hoạt động của TV2 trên nhánh `story/1.3-arch-4-layer-m1-m6`. Lập 04/12/2026 23:51 (UTC+7).
+Nhật ký hoạt động của TV2, duy trì qua các nhánh triển khai. Lập 04/12/2026 23:51 (UTC+7); cập nhật theo nhánh chứa mốc công việc.
 
 Quy ước:
 - Giờ theo UTC+7. Giờ commit lấy từ ngày commit (committer date). Giờ bắt đầu và kết thúc của một mốc lấy từ tiêu đề báo cáo QA nội bộ khi có. Không có bằng chứng thì ghi "không ghi nhận".
@@ -32,6 +32,7 @@ Quy ước:
 | 05/12/2026 | 02:30 | 02:43 | tv2-qa-security, tv2-flutter-developer | CP2-E: bootstrap, DI fail-fast release (Q8'), main.dart chờ bootstrap trước runApp (Q7 A), mặc định release M-3 | `7c87ef0` | như trên | app+architecture+data+infrastructure+domain+features+services 1794 PASS, 0 FAIL; analyze 0 issue | DONE |
 | 05/12/2026 | 04:10 | 04:22 | phiên review GitHub | PR-2 review: bổ sung guard DB partial (không seed đè dữ liệu mồ côi), FamilyDao từ chối apply sau close kể cả ChangeSet rỗng; triển khai Q3 quét media mồ côi trước runApp, không theo symlink, giữ path snapshot tham chiếu; thêm DAO/FileMediaStorage/bootstrap tests | `b28f8ab`, `7c7836b` | `origin/story/1.3-drift-cp2` = `7c7836b` | CI PR run 47417818015: PENDING tại thời điểm ghi; chưa có kết quả test sau thay đổi | WIP — chờ CI và review lại |
 | 05/12/2026 | 02:45 | 03:00 | tv2-qa-security (nghiệm thu, RED), tv2-data-backend, tv2-flutter-developer | Nghiệm thu độc lập CP2: PASS với finding (0 High, 2 Medium). Sửa M-1 (`toSql` kiểm phạm vi ngày), `main.dart` bọc try, thu hẹp `dart:*` datasources/mappers. M-2 (hunk D1-02) chấp nhận | `0df13e3`, `63bbbff` | chưa push tại thời điểm ghi | Phiên chính chạy lại: app 1804 PASS, core 496, tools 155, 0 FAIL; analyze 0 issue; audit SẠCH; không bí mật; `*.g.dart` không tracked; `flutter build apk --debug` OK. CI GitHub: CHƯA KIỂM CHỨNG | DONE |
+| 05/12/2026 | 03:28 | 03:31 | phiên chính, GitHub Actions | Sửa path interpolation trong test Q3 sau finding analyzer; CI xác nhận lại CP2 trên HEAD `29dd970` | `29dd970` | `origin/story/1.3-drift-cp2` = `29dd970d6894ed88c4dea49369802b4815546979` | CI run `47418922451` SUCCESS: app 1,808 PASS; core 496 PASS; `flutter analyze` 0 issue. Workflow không có job tools/content. | DONE |
 
 ## Hoạt động không có commit (04/12/2026)
 
@@ -63,4 +64,4 @@ Quy ước:
 | Gói V4 (ADR-019, LOCKED C1–C8, CODEOWNERS T-08) | CHỜ TV1 DUYỆT (PR-1 đã merge `29da890` không kèm V4) | `_planning/Nep_Nha/V4/V4-00-PACKAGE.md`. Chưa áp dụng vào repo. ADR-019 vẫn PROPOSED; story 1.3 chưa DONE |
 | Nhánh `demo/tv1-noi-duong-demo` | KHÔNG TÍCH HỢP | Theo quyết định của người dùng |
 | `fix/tv1-k16-an-ten-nguoi-song` (K16) | CHƯA QUYẾT ĐỊNH | Cần quyết định riêng, không cherry-pick |
-| CP2 (Drift `family.db`) | CODE XONG, CHỜ PR-2 | Nhánh `story/1.3-drift-cp2` từ main `29da890`. CHƯA KIỂM CHỨNG: chạy app thật tắt/mở lại, build release, CI GitHub, khởi động chậm. Q3 đã triển khai trong PR-2 (quét trước runApp); chờ CI và QA xác nhận |
+| CP2 (Drift `family.db`) | CODE XONG; CI PASS; PR #59 Draft | Nhánh `story/1.3-drift-cp2`, HEAD `29dd970`. CI run `47418922451` SUCCESS: app 1,808 PASS, core 496 PASS, flutter analyze 0 issue. Còn CHƯA KIỂM CHỨNG: smoke test emulator/thiết bị tắt-mở lại, build release, thời gian khởi động chậm; schema-too-new vẫn nhận diện bằng chuỗi lỗi. Chưa mở M7, chưa merge PR #59 |
