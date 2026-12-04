@@ -8,7 +8,6 @@ answer: >-
   Dưới mình là con, dưới con là cháu, dưới cháu là chắt (tằng tôn), dưới chắt là chút (huyền tôn),
   dưới nữa gọi chung là viễn tôn.
 author: Trần Hữu Tài
-reviewed_by: Huỳnh Văn Tại
 sources:
   - tier: B
     title: Việt Nam phong tục (Phan Kế Bính)
@@ -26,6 +25,8 @@ regional_notes: >-
 revisions:
   - date: "2026-11-30"
     summary: Soạn lần đầu
+  - date: "2026-12-04"
+    summary: Đối chiếu nguồn, sửa vị trí trích dẫn
 sample_questions:
   - Trên ông bà gọi là gì?
   - Cụ và kị khác nhau thế nào?

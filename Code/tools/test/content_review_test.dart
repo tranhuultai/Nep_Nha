@@ -55,6 +55,7 @@ String ritual(
   String tier = 'B',
   String locator = 'tr. 7',
   String extra = '',
+  String? reviewer = 'nguoi-duyet',
 }) =>
     '''
 id: $id
@@ -62,6 +63,7 @@ title: $title
 occasion: thu-nghiem
 body: $body
 author: nguoi-soan
+${reviewer == null ? '' : 'reviewed_by: $reviewer'}
 $extra
 sources:
   - tier: $tier
@@ -496,12 +498,26 @@ void main() {
       expect(log.toString(), contains('d'));
     });
 
+    for (final (name, reviewer) in [
+      ('thiếu reviewed_by', null),
+      ('reviewed_by rỗng', "''"),
+      ('reviewed_by chỉ có khoảng trắng', "'   '"),
+    ]) {
+      test('L11 $name: không nạp, báo chưa có người duyệt', () {
+        writeTree(tmp, {
+          'content/rituals/kd.yaml': ritual('kd', reviewer: reviewer),
+        });
+        final log = StringBuffer();
+        final r = run(log: log) as Ok<BuildReport>;
+        expect(q('SELECT id FROM ritual_template'), isEmpty);
+        expect(r.value.ritualsSkipped, 1);
+        expect(log.toString(), contains('kd: chưa có người duyệt'));
+      });
+    }
+
     test('L11 reviewed_by trùng author: không nạp', () {
       writeTree(tmp, {
-        'content/rituals/tu.yaml': ritual(
-          'tu',
-          extra: 'reviewed_by: nguoi-soan',
-        ),
+        'content/rituals/tu.yaml': ritual('tu', reviewer: 'nguoi-soan'),
       });
       final r = run() as Ok<BuildReport>;
       expect(q('SELECT id FROM ritual_template'), isEmpty);
@@ -511,12 +527,7 @@ void main() {
     test(
       'L11 mẫu bậc B, reviewed_by khác author: được nạp (không chặn oan)',
       () {
-        writeTree(tmp, {
-          'content/rituals/ok.yaml': ritual(
-            'ok',
-            extra: 'reviewed_by: nguoi-duyet',
-          ),
-        });
+        writeTree(tmp, {'content/rituals/ok.yaml': ritual('ok')});
         run();
         expect(q('SELECT id FROM ritual_template').map((r) => r['id']), ['ok']);
       },

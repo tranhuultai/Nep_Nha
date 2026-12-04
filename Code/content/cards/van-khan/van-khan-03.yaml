@@ -2,14 +2,13 @@ id: van-khan-03
 topic: van-khan
 title: Văn tế là gì, gồm những phần nào?
 answer: >-
-  Văn tế là bài kể rõ tính nết và công đức của thần thánh hoặc của người mình tế, thường viết theo
-  lối phú, cả bài chỉ một vần. Trong tế thần ở làng, Việt Nam phong tục ghi bài văn trước hết kể
+  Văn tế là bài văn ca ngợi tính nết, công đức của vị thần hay của người được tế; thường viết theo lối
+  phú và cả bài giữ một vần. Trong tế thần ở làng, Việt Nam phong tục ghi bài văn trước hết kể
   niên hiệu, ngày tháng; kế đến tỉnh, phủ, huyện, xã; rồi tên những người đứng tế; sau đó nói dâng
   lễ vật cáo với vị thần nào và kể hết duệ hiệu của thần. Tế xong thì đem đốt bản văn.
 
   Còn cúng trong nhà, sách chỉ ghi “tùy việc mà khấn vái gia tiên”.
 author: Trần Hữu Tài
-reviewed_by: Huỳnh Văn Tại
 sources:
   - tier: B
     title: Việt Nam phong tục (Phan Kế Bính)
@@ -27,6 +26,8 @@ regional_notes: >-
 revisions:
   - date: "2026-11-30"
     summary: Soạn lần đầu
+  - date: "2026-12-04"
+    summary: Đối chiếu nguồn, sửa vị trí trích dẫn
 sample_questions:
   - Văn tế là gì?
   - Bài văn tế gồm những phần nào?

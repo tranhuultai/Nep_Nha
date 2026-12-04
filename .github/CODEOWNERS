@@ -21,13 +21,33 @@
 /Code/tools/                                                @tranhuultai
 /Code/app/assets/content.db                                 @tranhuultai
 
-# Tính năng của TV1 trong app
+# Tính năng của TV1 trong app (3.2–3.4, 8.3–8.4 theo FINAL PLAN 04/12/2026)
 /Code/app/lib/features/kinship/                             @tranhuultai
 /Code/app/lib/features/customs/                             @tranhuultai
 /Code/app/lib/features/ritual/                              @tranhuultai
 /Code/app/test/features/kinship/                            @tranhuultai
 /Code/app/test/features/customs/                            @tranhuultai
 /Code/app/test/features/ritual/                             @tranhuultai
+/Code/app/lib/features/today/                               @tranhuultai
+/Code/app/lib/features/calendar/                            @tranhuultai
+/Code/app/lib/features/reminders/                           @tranhuultai
+/Code/app/lib/features/family_rules/                        @tranhuultai
+/Code/app/lib/features/export/pdf/                          @tranhuultai
+/Code/app/lib/features/export/nepnha/                       @tranhuultai
+/Code/app/lib/services/notification_service.dart            @tranhuultai
+/Code/app/lib/services/ics_service.dart                     @tranhuultai
+/Code/app/lib/services/pdf_export_service.dart              @tranhuultai
+/Code/app/lib/services/nepnha_archive_service.dart          @tranhuultai
+/Code/app/assets/fonts/                                     @tranhuultai
+/Code/app/test/features/today/                              @tranhuultai
+/Code/app/test/features/calendar/                           @tranhuultai
+/Code/app/test/features/reminders/                          @tranhuultai
+/Code/app/test/features/family_rules/                       @tranhuultai
+/Code/app/test/features/export/pdf/                         @tranhuultai
+/Code/app/test/features/export/nepnha/                      @tranhuultai
+/Code/app/test/services/notification_service_test.dart      @tranhuultai
+/Code/app/test/services/pdf_export_service_test.dart        @tranhuultai
+/Code/app/test/services/nepnha_archive_service_test.dart    @tranhuultai
 
 # Tài liệu
 /Code/docs/modules/core-*.md                                @tranhuultai

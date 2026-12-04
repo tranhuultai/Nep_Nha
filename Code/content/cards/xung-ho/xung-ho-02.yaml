@@ -2,14 +2,13 @@ id: xung-ho-02
 topic: xung-ho
 title: Anh chị em của cha, của mẹ gọi là gì?
 answer: >-
-  Việt Nam phong tục ghi: anh của cha là bác, em trai của cha là chú, chị em gái của cha là cô; anh
-  em trai của mẹ là cậu, chị em gái của mẹ là dì.
+  Việt Nam phong tục ghi: anh em trai của cha gọi là bác, là chú (chữ Hán là bá phụ, thúc phụ); chị
+  em gái của cha là cô; anh em của mẹ là cậu; chị em gái của mẹ là dì.
 
   Ở miền Bắc, bảng từ xưng gọi của PGS.TS. Phạm Văn Hảo cho thấy các nơi đều gọi là bác với cả anh,
   chị của bố lẫn anh, chị của mẹ; chú, cô chỉ em trai, em gái của bố; cậu, dì chỉ em trai, em gái
   của mẹ. Vì vậy hai nhà khác vùng có thể gọi cùng một vai bằng hai tiếng khác nhau.
 author: Trần Hữu Tài
-reviewed_by: Huỳnh Văn Tại
 sources:
   - tier: B
     title: Việt Nam phong tục (Phan Kế Bính)
@@ -27,12 +26,14 @@ sources:
     year: 2012
     locator: tr. 11
 regional_notes: >-
-  Bắc: bác chỉ anh, chị của cả bố và mẹ; Thanh Hóa, Thái Bình, Hải Phòng có nơi gọi chị của bố, của
-  mẹ là bá hoặc tiếng khác (Phạm Văn Hảo, tr. 11). Nam: tiếng “bác” dùng khác miền Bắc (Hồ Xuân Mai,
+  Bắc: bác chỉ anh, chị của cả bố và mẹ; Thái Bình, Hải Phòng có nơi gọi chị của bố, của mẹ là bá;
+  Thanh Hóa có nơi gọi là o, cô, à, mẹ hoặc dì (Phạm Văn Hảo, tr. 11). Nam: tiếng “bác” dùng khác miền Bắc (Hồ Xuân Mai,
   tr. 11); cách gọi từng vai chưa có nguồn.
 revisions:
   - date: "2026-11-30"
     summary: Soạn lần đầu
+  - date: "2026-12-04"
+    summary: Đối chiếu nguồn, sửa vị trí trích dẫn
 sample_questions:
   - Anh của mẹ gọi là gì?
   - Chị của bố gọi là bác hay cô?
