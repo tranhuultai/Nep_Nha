@@ -5,6 +5,11 @@ import '../../family_rules/ui/strings_vi.dart';
 /// Chuỗi giao diện tiếng Việt của màn Hôm nay (ADR-007).
 abstract final class TodayStrings {
   static const title = 'Hôm nay';
+  static const more = 'Thêm';
+  static const menuReminders = 'Nhắc giỗ';
+  static const menuKinship = 'Xưng hô';
+  static const menuRitual = 'Văn khấn';
+  static const menuExport = 'Xuất dữ liệu';
   static const unknownName = 'Chưa rõ tên';
   static const addPerson = 'Thêm người';
   static const record = 'Ghi lời ông bà';
