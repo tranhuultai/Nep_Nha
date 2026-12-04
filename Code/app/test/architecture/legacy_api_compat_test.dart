@@ -59,6 +59,7 @@ import 'package:nepnha/data/stores/family_integrity.dart' as canon_integrity;
 import 'package:nepnha/data/stores/family_store.dart' as canon_port;
 import 'package:nepnha/data/stores/in_memory_family_store.dart' as canon_store;
 import 'package:nepnha/data/stores/media_cleanup.dart' as canon_cleanup;
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart' as canon_media_storage;
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/fakes.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
@@ -888,6 +889,73 @@ void main() {
       final cause = ((failing as Err<void>).failure as Unknown).cause;
       expect(cause, isA<domain_cleanup.MediaCleanupIncomplete>());
       expect((cause as domain_cleanup.MediaCleanupIncomplete).failedPaths, ['media/loi1.jpg']);
+    });
+  });
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // M3 (RED, CHỈ THÊM): InMemoryMediaStorage dời sang infrastructure/storage/; đường cũ
+  // `package:nepnha/data/media_storage.dart` vẫn dùng được. Tên provider/keepAlive đã được kiểm ở nhóm
+  // "M1 tên và cấu hình provider giữ nguyên" (không nhân bản). RED hợp lệ ở baseline f66f69c: biên dịch
+  // lỗi vì `package:nepnha/infrastructure/storage/in_memory_media_storage.dart` chưa tồn tại.
+  // ───────────────────────────────────────────────────────────────────────────
+  group('M3 InMemoryMediaStorage: đường dẫn cũ và canonical là CÙNG MỘT kiểu', () {
+    test('M3 InMemoryMediaStorage: đường dẫn cũ == canonical (không hai lớp, không typedef lệch)', () {
+      final Type legacy = legacy_media.InMemoryMediaStorage;
+      final Type canonical = canon_media_storage.InMemoryMediaStorage;
+
+      expect(legacy, equals(canonical));
+      expect(legacy.toString(), canonical.toString());
+      expect(legacy.toString(), 'InMemoryMediaStorage');
+    });
+
+    test('M3 constructor qua tên cũ tạo instance canonical (và ngược lại), đều là MediaStorage của Domain', () {
+      final viaLegacy = legacy_media.InMemoryMediaStorage();
+      final viaCanonical = canon_media_storage.InMemoryMediaStorage();
+
+      final canon_media_storage.InMemoryMediaStorage asCanonical = viaLegacy;
+      final legacy_media.InMemoryMediaStorage asLegacy = viaCanonical;
+      final domain_media.MediaStorage asDomain = viaLegacy;
+
+      expect(asCanonical, isA<canon_media_storage.InMemoryMediaStorage>());
+      expect(asLegacy, isA<legacy_media.InMemoryMediaStorage>());
+      expect(asDomain, isA<canon_media_storage.InMemoryMediaStorage>());
+      expect(viaLegacy.runtimeType, viaCanonical.runtimeType);
+    });
+
+    test('M3 mediaStorageProvider (đường cũ) trả instance canonical, keepAlive: cùng một đối tượng', () {
+      final container = ProviderContainer();
+      addTearDown(container.dispose);
+
+      final a = container.read(legacy_media.mediaStorageProvider);
+      final b = container.read(legacy_media.mediaStorageProvider);
+
+      expect(a, isA<canon_media_storage.InMemoryMediaStorage>());
+      expect(identical(a, b), isTrue);
+    });
+
+    test('M3 instance tạo bằng tên canonical dùng được làm override của mediaStorageProvider (đường cũ)', () async {
+      final canonical = canon_media_storage.InMemoryMediaStorage();
+      final container = ProviderContainer(
+        overrides: [legacy_media.mediaStorageProvider.overrideWithValue(canonical)],
+      );
+      addTearDown(container.dispose);
+
+      final read = container.read(legacy_media.mediaStorageProvider);
+      final saved = await read.saveBytes([1, 2, 3], extension: 'jpg');
+
+      expect(identical(read, canonical), isTrue);
+      expect(saved, isA<Ok<String>>());
+      expect(await canonical.exists((saved as Ok<String>).value), isTrue);
+    });
+
+    test('M3 hàm dời ở M2 qua shim vẫn dùng được với kho canonical (deleteUnreferencedMedia)', () async {
+      final media = canon_media_storage.InMemoryMediaStorage();
+      final orphan = ((await media.saveBytes([1], extension: 'jpg')) as Ok<String>).value;
+
+      final result = await legacy_media.deleteUnreferencedMedia(media, [orphan], sample);
+
+      expect(result, isA<Ok<void>>());
+      expect(await media.exists(orphan), isFalse);
     });
   });
 }
