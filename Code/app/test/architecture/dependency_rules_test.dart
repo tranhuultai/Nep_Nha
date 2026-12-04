@@ -403,6 +403,19 @@ const _dataCanonicalPrefixes = <String>[
   'data/models/',
 ];
 
+/// Phạm vi luật Data (`dataViolations`): thêm datasources/ (cổng nguồn dữ liệu cục bộ) và mappers/ theo
+/// cấu trúc canonical của CP2-C (CLEAN-ARCHITECTURE-MVVM-PLAN :264). Chỉ đổi PHẠM VI luật Data;
+/// luật DI (M4) vẫn dùng `_dataCanonicalPrefixes` (DI không được import datasources/mappers).
+const _dataScopePrefixes = <String>[
+  ..._dataCanonicalPrefixes,
+  'data/datasources/',
+  'data/mappers/',
+];
+
+/// Datasources/mappers là lớp mỏng sát Domain: chỉ được import Domain, data/models, nepnha_core, dart:*.
+bool _isDataEdge(String path) =>
+    path.startsWith('data/datasources/') || path.startsWith('data/mappers/');
+
 /// 12 file Data canonical M2 (active-story.json, assignments.tv2-data-backend).
 const _m2DataFiles = <String>[
   'data/models/family_state.dart',
@@ -436,7 +449,7 @@ Map<String, String> _loadM2Lib() {
 }
 
 bool _isDataCanonical(String path) =>
-    !_isGenerated(path) && _dataCanonicalPrefixes.any(path.startsWith);
+    !_isGenerated(path) && _dataScopePrefixes.any(path.startsWith);
 
 const _dataPackageHints = <String, String>{
   'package:flutter': 'Flutter',
@@ -455,7 +468,7 @@ const _dataPackageHints = <String, String>{
 String? _dataUriProblem(String from, String uri) {
   if (uri.startsWith('dart:')) {
     final lib = uri.substring('dart:'.length);
-    return (lib == 'async' || lib == 'collection')
+    return (lib == 'async' || lib == 'collection' || _isDataEdge(from))
         ? null
         : 'dart:$lib bị cấm trong Data (chỉ dart:async và dart:collection)';
   }
@@ -472,12 +485,25 @@ String? _dataUriProblem(String from, String uri) {
   final internal = _resolveInternal(from, uri);
   if (internal != null) {
     if (internal.startsWith('domain/')) return null;
-    if (_isDataCanonical(internal)) return null;
+    if (_isDataEdge(from)) {
+      // mappers/datasources: chỉ Domain + data/models (không repositories/stores/mappers/datasources khác).
+      if (internal.startsWith('data/models/') && !_isGenerated(internal)) return null;
+      if (_shimFiles.contains(internal)) {
+        return 'Data canonical không được import compat shim lib/$internal';
+      }
+      return 'mappers/datasources không được phụ thuộc lib/$internal (chỉ Domain và data/models/)';
+    }
+    if (from.startsWith('data/models/')) {
+      // models là lá của Data: không biết datasources/mappers (hướng phụ thuộc là mappers → models).
+      if (_isDataCanonical(internal) && !_isDataEdge(internal)) return null;
+    } else if (_isDataCanonical(internal)) {
+      return null; // repositories/, stores/: được cả datasources/ và mappers/.
+    }
     if (_shimFiles.contains(internal)) {
       return 'Data canonical không được import compat shim lib/$internal';
     }
     return 'Data không được phụ thuộc lib/$internal '
-        '(chỉ Domain và Data canonical: repositories/, stores/, models/)';
+        '(chỉ Domain và Data canonical: repositories/, stores/, models/, datasources/, mappers/)';
   }
   for (final entry in _dataPackageHints.entries) {
     if (uri.startsWith(entry.key)) return '${entry.value} bị cấm trong Data';
@@ -491,7 +517,7 @@ List<String> dataViolations(Map<String, String> libFiles) {
   final out = <String>[];
   for (final entry in libFiles.entries) {
     final path = entry.key;
-    if (!_dataCanonicalPrefixes.any(path.startsWith)) continue;
+    if (!_dataScopePrefixes.any(path.startsWith)) continue;
     final where = 'lib/$path';
     if (_isGenerated(path)) {
       out.add('$where: file sinh mã không được có trong Data canonical');
@@ -1549,6 +1575,68 @@ export 'family_store.dart' show FamilyStore;
       expect(problems, isEmpty);
     });
 
+    test('CP2-C datasources/mappers: chỉ Domain, data/models, nepnha_core, dart:*; stores import được cả hai', () {
+      const ds = 'data/datasources/local/x_data_source.dart';
+      const mp = 'data/mappers/x_mapper.dart';
+      const clean = '''
+import 'dart:typed_data';
+import 'package:nepnha_core/nepnha_core.dart';
+import 'package:nepnha/domain/entities/stored_reminder.dart';
+import 'package:nepnha/data/models/family_state.dart';
+''';
+
+      expect(dataViolations({ds: clean, mp: clean}), isEmpty);
+      expect(
+        dataViolations({
+          'data/stores/x_store.dart': '''
+import 'package:nepnha/data/datasources/local/x_data_source.dart';
+import 'package:nepnha/data/mappers/x_mapper.dart';
+''',
+          'data/repositories/x_repo.dart': "import '../mappers/x_mapper.dart';",
+        }),
+        isEmpty,
+      );
+    });
+
+    test('CP2-C bắt datasources/mappers import repositories/stores, Infrastructure, drift, shim, nepnha_core/src', () {
+      for (final file in const ['data/datasources/local/x.dart', 'data/mappers/x.dart']) {
+        for (final uri in const [
+          'package:nepnha/data/stores/family_store.dart',
+          'package:nepnha/data/repositories/list_ops.dart',
+          'package:nepnha/infrastructure/database/family_dao.dart',
+          'package:nepnha/app/router.dart',
+          'package:nepnha/data/family_repository.dart',
+          'package:drift/drift.dart',
+          'package:flutter/material.dart',
+          'package:nepnha_core/src/models/family.dart',
+        ]) {
+          final problems = dataViolations({file: "import '$uri';\n"});
+
+          expect(problems, hasLength(1), reason: '$file -> $uri');
+          expect(problems.single, contains('lib/$file:1'), reason: uri);
+        }
+      }
+      expect(
+        dataViolations({'data/mappers/x.dart': "import '../datasources/local/y.dart';"}),
+        hasLength(1),
+        reason: 'mappers không import datasources (chỉ Domain và data/models)',
+      );
+    });
+
+    test('CP2-C models (lá của Data) không import datasources/mappers; part và file sinh mã bị cấm ở datasources/mappers', () {
+      expect(
+        dataViolations({
+          'data/models/m.dart': "import '../mappers/x_mapper.dart';\nimport '../datasources/local/y.dart';",
+        }),
+        hasLength(2),
+      );
+      expect(dataViolations({'data/mappers/x.dart': "part 'x.g.dart';"}), hasLength(1));
+      expect(
+        dataViolations({'data/datasources/local/x.g.dart': ''}),
+        [contains('lib/data/datasources/local/x.g.dart')],
+      );
+    });
+
     test('M2 dataCouplingViolations bắt repository/model/cổng import cài đặt in-memory', () {
       final problems = dataCouplingViolations({
         'data/repositories/store_a_repository.dart':
@@ -1615,8 +1703,9 @@ export 'x.dart' hide D;
   });
 
   group('M2 Data canonical thuần', () {
-    test('M2 data/{repositories,stores,models} chỉ import Domain, nepnha_core, dart:async/collection '
-        'và Data canonical; nepnha_core/testing chỉ ở in_memory_family_store.dart', () {
+    test('M2 data/{repositories,stores,models,datasources,mappers} chỉ import Domain, nepnha_core, '
+        'dart:async/collection (datasources/mappers: dart:*) và Data canonical; '
+        'nepnha_core/testing chỉ ở in_memory_family_store.dart', () {
       expect(dataViolations(_loadM2Lib()), isEmpty);
     });
 
