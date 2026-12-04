@@ -26,6 +26,10 @@ void main() {
     },
   );
 
+  test('AC#1 không còn TODO(người soạn) chưa xử lý', () {
+    expect(file.readAsStringSync(), isNot(contains('TODO(')));
+  });
+
   test('AC#1 có >= 15 câu hỏi', () {
     expect(load().length, greaterThanOrEqualTo(15));
   });
