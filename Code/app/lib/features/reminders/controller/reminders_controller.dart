@@ -1,7 +1,6 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/widgets.dart' show AppLifecycleListener;
 import 'package:flutter_timezone/flutter_timezone.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
@@ -12,37 +11,17 @@ import '../../family_rules/controller/family_rules_controller.dart';
 import '../../today/controller/today_controller.dart';
 import '../../today/ui/strings_vi.dart';
 import '../ui/strings_vi.dart';
+import 'notifications_providers.dart';
+
+export 'notifications_providers.dart';
 
 part 'reminders_controller.g.dart';
-
-/// Cổng plugin thông báo; test thay bằng bản giả.
-@Riverpod(keepAlive: true)
-NotificationsPort notificationsPort(Ref ref) => PluginNotificationsPort();
 
 @riverpod
 IcsSharer icsSharer(Ref ref) => shareIcsWithSystem;
 
 @riverpod
 TextSharer textSharer(Ref ref) => shareTextWithSystem;
-
-/// Mỗi lần app quay lại foreground thì tính lại provider này: người dùng có
-/// thể vừa bật quyền trong Cài đặt, đổi múi giờ, hoặc mở lại app còn trong bộ nhớ.
-void _refreshOnResume(Ref ref) {
-  final l = AppLifecycleListener(onResume: ref.invalidateSelf);
-  ref.onDispose(l.dispose);
-}
-
-/// Thông báo của app đang được phép (AC3). Không hỏi được plugin thì coi như
-/// đang bật để mục Cần xem không báo nhầm.
-@riverpod
-Future<bool> notificationsEnabled(Ref ref) async {
-  _refreshOnResume(ref);
-  try {
-    return await ref.watch(notificationsPortProvider).enabled();
-  } catch (_) {
-    return true;
-  }
-}
 
 /// Múi giờ IANA của máy; không đọc được → giờ Việt Nam.
 @riverpod
@@ -59,7 +38,7 @@ Future<String> deviceTimeZone(Ref ref) async {
 /// động lại máy, receiver của plugin đặt lại các nhắc đã hẹn.
 @Riverpod(keepAlive: true)
 Future<Result<int>> reminderSync(Ref ref) async {
-  _refreshOnResume(ref);
+  refreshOnResume(ref);
   final schedule = await ref.watch(familyScheduleProvider.future);
   final snapshot = await ref.watch(familyRulesSnapshotProvider.future);
   final timeZone = await ref.watch(deviceTimeZoneProvider.future);

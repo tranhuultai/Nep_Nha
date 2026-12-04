@@ -2,7 +2,7 @@ import 'package:nepnha_core/nepnha_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../family_rules/controller/family_rules_controller.dart';
-import '../../reminders/controller/reminders_controller.dart';
+import '../../reminders/controller/notifications_providers.dart';
 import '../ui/strings_vi.dart';
 
 part 'today_controller.g.dart';
