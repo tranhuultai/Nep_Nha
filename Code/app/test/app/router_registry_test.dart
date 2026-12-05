@@ -9,6 +9,7 @@ import 'package:nepnha/app/app.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
 import 'package:nepnha/presentation/account/routes.dart';
+import 'package:nepnha/presentation/auth/controller/auth_providers.dart';
 import 'package:nepnha/presentation/auth/routes.dart';
 import 'package:nepnha/presentation/backup/routes.dart';
 import 'package:nepnha/features/calendar/routes.dart';
@@ -23,6 +24,8 @@ import 'package:nepnha/presentation/recording/routes.dart';
 import 'package:nepnha/features/reminders/routes.dart';
 import 'package:nepnha/features/ritual/routes.dart';
 import 'package:nepnha/features/today/routes.dart';
+
+import '../support/fake_auth.dart';
 
 /// 17 path của AppPaths (3 auth + 14 còn lại) → giá trị literal (ADR-007) và key stub.
 final _paths = <({String name, String path, String expected, String stubKey})>[
@@ -133,7 +136,13 @@ void main() {
     for (final p in _paths) {
       testWidgets('AC#3 router.go(${p.expected}) hiện ${p.stubKey}',
           (tester) async {
-        final container = ProviderContainer();
+        // Trang tài khoản chỉ mở khi chưa đăng nhập; trang khác cần đăng nhập (1.4).
+        final container = ProviderContainer(overrides: [
+          authServiceProvider.overrideWithValue(
+              p.path.startsWith(AppPaths.start)
+                  ? FakeAuthService()
+                  : FakeAuthService.signedIn()),
+        ]);
         addTearDown(container.dispose);
 
         await tester.pumpWidget(

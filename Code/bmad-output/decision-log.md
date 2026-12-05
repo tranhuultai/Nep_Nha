@@ -19,6 +19,13 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — Bỏ khảo sát, kiểm thử chấp nhận với người dùng và thử máy thật
+- **Decision:** Không làm 10.3 (5 người thử, 10 phiếu SUS), 10.6 (100 phiếu, 8 phỏng vấn), 10.7 (tổng hợp H1–H7). Phần máy thật 3 hãng của TC16 (story 3.3, 10.4) cũng ngoài phạm vi; TC16 chỉ kiểm trên trình giả lập. NFR-005 và H1–H7 ghi "không đánh giá" trong báo cáo, không điền số liệu.
+- **Rationale:** Giảng viên chấm qua buổi demo trên laptop bằng trình giả lập; ứng dụng chưa đưa cho người dùng thật. Không có người dùng thật thì không có số liệu thật để điền, và không được tự tạo số liệu.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026. **Chờ TV2 xác nhận** qua review PR.
+- **Supersedes:** AC của 10.3, 10.6, 10.7 và phần máy thật của TC16 (2026-11-28).
+
+
 ### 2026-11-28 — Parallel plan: maxParallel = 2, 4 wave theo tuần, kịch bản A/B
 - **Decision:** Mỗi lúc chạy 1 story của TV1 + 1 story của TV2, xếp theo 4 wave tuần (W1–W4). Kịch bản A (S2 đạt) xong 19/12 (TV1) và 21/12 (TV2), dự phòng 20 % để riêng. Kịch bản B (S2 chưa làm) xong 2–4/1/2027, nên phải báo giảng viên trong tuần đầu. Phụ thuộc mềm: 3.2 → 3.1 (dùng bản giả); 6.5–6.10 → 6.1 (soạn trước). 10.1 không chờ 3.4. Merge theo ADR-015 (PR vào main), không dùng nhánh integration/wave-N. Không story nào bị hoãn vì thiếu scope.
 - **Rationale:** Script `plan-parallel-waves.py` của plugin bỏ qua dependencies khai báo và không biết chủ của story (ra 30 wave), nên dùng bộ xếp lịch 2 làn có kiểm scope.
@@ -83,6 +90,13 @@ or delete past entries — supersede them with a new entry that references the o
 - **Supersedes:** chữ ký cũ ở §6.1 (2026-11-28)
 
 
+### 2026-12-05 — Người soạn được tự duyệt nội dung (nhóm 2 người)
+- **Decision:** Thẻ nội dung và mẫu văn khấn do người soạn tự duyệt thì ghi `reviewed_by: <tên> (tự duyệt)`; cổng phát hành chấp nhận dạng này (`PublishGate.selfReviewMark`). Ghi trùng tên mà không có hậu tố vẫn bị loại. Giữ nguyên: người duyệt phải đọc thật toàn bộ thẻ, nguồn bậc A/B kèm vị trí. Hậu tố hiện cùng tên người duyệt nên người xem biết thẻ là tự duyệt.
+- **Rationale:** Nhóm có 2 người; TV1 nhận việc đọc và duyệt nội dung. Sản phẩm chỉ demo trên trình giả lập để chấm, chưa đưa cho người dùng thật. Không đổi `author` để hợp lệ hóa, vì như thế là ghi sai người soạn.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026. **Chờ TV2 xác nhận** qua review PR.
+- **Supersedes:** vế "`reviewed_by` khác `author`" ở AC#3 story 6.1, BR-08 và mục 2026-12-04 "Công cụ soạn nội dung theo chỉ đạo giảng viên".
+
+
 ### 2026-12-04 — Công cụ soạn nội dung theo chỉ đạo giảng viên
 - **Decision:** Bỏ ràng buộc về công cụ soạn ở AC5 của 6.5–6.10 và ở NFR-013. Giữ nguyên các yêu cầu còn lại: lời của nhóm, trích ngắn trong ngoặc kép, nguồn bậc A/B kèm vị trí, ghi khác biệt vùng miền, không xem ngày tốt xấu, `reviewed_by` là người đã đọc thật và khác `author`.
 - **Rationale:** Chỉ đạo của giảng viên ngày 04/12/2026 do TV1 chuyển lại; deadline nộp 23h59 05/12/2026. Căn cứ (tin nhắn của giảng viên) bổ sung khi TV2 xác nhận.
@@ -97,9 +111,21 @@ or delete past entries — supersede them with a new entry that references the o
 - **Supersedes:** owner TV2 của 5 story trên (2026-11-28).
 
 
+### 2026-12-04 — K16: ẩn tên người còn sống trong chữ tự do khi xuất cho họ hàng
+- **Decision:** `ExportPolicy.forRelatives` thay họ tên đầy đủ của người còn sống (từ hai chữ trở lên, không phân biệt hoa thường) bằng "(đã ẩn)" trong tiểu sử, quê, nơi an táng của người đã khuất, ghi chú nguồn ngày và quy tắc riêng. Áp dụng chung cho PDF (8.4) và tệp "Gửi họ hàng" (8.3).
+- **Rationale:** Báo cáo đánh giá 30/11 (K16): chữ tự do có thể nhắc người còn sống, trái NFR-006/ADR-014. Không bắt được biệt danh, tên gọi tắt; người dùng vẫn cần tự đọc lại trước khi gửi.
+- **Made by:** TV1. **Có hiệu lực khi TV2 approve và merge PR này.**
+- **Supersedes:** không.
+
 ### 2026-12-04 — 5.1 AC1: missing_item của câu gợi ý 14, 15
 - **Decision:** Câu 14 ("Anh chị em của ... ai lớn ai nhỏ?") và 15 ("Nhà mình có gia phả viết tay không, ai đang giữ?") gắn `missing_item: homeland`. Câu 7, 8 dùng ô `{{doi_tuong}}` cho "[Ông] bà". Bỏ các dòng `TODO(người soạn)` trong `content/prompts.yaml`.
 - **Rationale:** Bảng C.1 (ThuyetMinhChiTiet, Phụ lục C) ghi mục lấp của câu 14, 15 là "Thứ bậc trong gia phả", "Nguồn của gia phả", không thuộc 6 mục mà AC1 cho phép; bỏ hai câu thì còn 14 câu, dưới mức ≥ 15 của AC1. `homeland` là mục của nhóm "Gia phả, quê gốc, nơi an táng" chứa hai câu này. Lời 16 câu đã đối chiếu với Bảng C.1, khớp nguyên văn.
 - **Made by:** TV1. **Chờ TV2 xác nhận** qua review PR.
 - **Supersedes:** ghi chú TODO trong `content/prompts.yaml` (2026-11-29).
 
+
+### 2026-12-05 — K18: `toLunar` ngoài 1900–2100
+- **Decision:** Giữ `toLunar` ném `RangeError` ngoài 1900–2100 (lỗi lập trình, đã ghi trong doc). Mọi chỗ gọi nhận ngày từ ngoài phải tự chặn trước: `LunarCalendarService` (trả `InvalidLunarDate.outOfSupportedRange`), `gioSchedule`, `RitualService`, lịch nếp nhà (rỗng), màn Lịch (kẹp tháng 1901–2099), Hôm nay (báo "ngoài khoảng năm hỗ trợ"). Test: `today_out_of_range_test.dart`, `family_rules_edge_test.dart`.
+- **Rationale:** Báo cáo đánh giá 30/11 (K18) ghi lệch ADR-006. Đổi chữ ký `toLunar` sang `Result` kéo theo mọi chỗ gọi trong lõi sát hạn nộp; lỗi chỉ xảy ra khi đồng hồ máy sai năm, nên chặn ở ranh giới là đủ để không ném qua ranh giới lớp.
+- **Made by:** TV1. **Có hiệu lực khi TV2 approve và merge PR này.**
+- **Supersedes:** không.

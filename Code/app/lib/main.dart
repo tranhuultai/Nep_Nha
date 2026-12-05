@@ -13,10 +13,12 @@ import 'app/dependency_injection/bootstrap.dart';
 import 'app/failure_messages.dart';
 import 'app/strings_common_vi.dart';
 import 'app/theme.dart';
+import 'services/firebase_bootstrap.dart';
 
-// Không khởi tạo Firebase ở đây: story 1.4 khởi tạo lười trong AuthService.
+// Khởi tạo Firebase trước runApp để biết người đã đăng nhập ngay cả khi không có mạng.
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await initFirebase();
   Result<List<Override>> result;
   try {
     result = await bootstrap(

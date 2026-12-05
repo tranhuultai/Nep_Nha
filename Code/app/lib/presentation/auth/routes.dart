@@ -5,28 +5,32 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../app/paths.dart';
+import 'controller/auth_providers.dart';
+import 'ui/auth_screens.dart';
 
-// Stub story 1.1; story 1.4 thay bằng màn hình đăng nhập thật.
+/// Story 1.4: Khởi động, Đăng nhập, Tạo tài khoản.
 final List<RouteBase> authRoutes = [
-  GoRoute(
-    path: AppPaths.start,
-    builder: (_, _) => const Scaffold(
-        body: Center(child: Text('Nếp Nhà', key: Key('stub-auth-start')))),
-  ),
-  GoRoute(
-    path: AppPaths.signIn,
-    builder: (_, _) => const Scaffold(
-        body: Center(child: Text('Đăng nhập', key: Key('stub-auth-sign-in')))),
-  ),
-  GoRoute(
-    path: AppPaths.signUp,
-    builder: (_, _) => const Scaffold(
-        body: Center(child: Text('Tạo tài khoản', key: Key('stub-auth-sign-up')))),
-  ),
+  GoRoute(path: AppPaths.start, builder: (_, _) => const StartScreen()),
+  GoRoute(path: AppPaths.signIn, builder: (_, _) => const SignInScreen()),
+  GoRoute(path: AppPaths.signUp, builder: (_, _) => const SignUpScreen()),
 ];
 
-/// Seam đăng nhập lần đầu (Q5). 1.4 trả về đường dẫn chuyển hướng khi chưa đăng nhập.
-FutureOr<String?> authRedirect(Ref ref, GoRouterState state) => null;
+/// Lần đầu mở ứng dụng phải đăng nhập (ADR-004). Firebase giữ người đã đăng nhập
+/// trên máy nên lần sau vào thẳng, kể cả khi không có mạng (NFR-003).
+FutureOr<String?> authRedirect(Ref ref, GoRouterState state) {
+  final signedIn = ref.read(authServiceProvider).currentUser != null;
+  final inAuth = state.matchedLocation.startsWith(AppPaths.start);
+  if (!signedIn) return inAuth ? null : AppPaths.start;
+  return inAuth ? AppPaths.today : null;
+}
 
-/// Seam làm mới router khi trạng thái đăng nhập đổi (Q5). 1.4 cài đặt.
-Listenable? authRefresh(Ref ref) => null;
+/// Làm mới router khi đăng nhập/đăng xuất.
+Listenable? authRefresh(Ref ref) {
+  final n = ValueNotifier(0);
+  final sub = ref.read(authServiceProvider).changes().listen((_) => n.value++);
+  ref.onDispose(() {
+    sub.cancel();
+    n.dispose();
+  });
+  return n;
+}

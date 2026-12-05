@@ -419,4 +419,75 @@ void main() {
       expect(out.marriages, equals(base.marriages));
     });
   });
+
+  group('K16 chữ tự do không lộ tên người còn sống', () {
+    FamilySnapshot snap() {
+      final s = sampleFamily();
+      return s.copyWith(
+        persons: [
+          for (final p in s.persons)
+            p.id == khangId
+                ? p.copyWith(
+                    biography:
+                        'Vợ là bà NGUYỄN THỊ HÒA; con trưởng Trần Văn Minh.',
+                    burialPlace: 'Gần nhà Trần Văn Nam',
+                  )
+                : p,
+        ],
+        dateSources: [
+          ...s.dateSources,
+          const DateSource(
+            id: 'ds-k16',
+            personId: khangId,
+            kind: DateSourceKind.oral,
+            note: 'Trần Thị Hạnh kể lại',
+          ),
+        ],
+        customRules: [
+          CustomRule(
+            id: 'cr-k16',
+            householdId: s.household.id,
+            title: 'Giỗ ông',
+            body: 'Trần Văn Minh lo mâm cỗ.',
+          ),
+        ],
+      );
+    }
+
+    test('thay họ tên đầy đủ (không phân biệt hoa thường) bằng (đã ẩn)', () {
+      final out = ExportPolicy.forRelatives(snap());
+      final khang = out.personById(khangId)!;
+      expect(khang.biography, 'Vợ là bà (đã ẩn); con trưởng (đã ẩn).');
+      expect(khang.burialPlace, 'Gần nhà (đã ẩn)');
+      expect(
+        out.dateSources.firstWhere((d) => d.id == 'ds-k16').note,
+        '(đã ẩn) kể lại',
+      );
+      expect(out.customRules.single.body, '(đã ẩn) lo mâm cỗ.');
+      expect(out.customRules.single.title, 'Giỗ ông');
+    });
+
+    test('tên người đã khuất và chữ khác giữ nguyên', () {
+      final src = sampleFamily().copyWith(
+        persons: [
+          for (final p in sampleFamily().persons)
+            p.id == phucId
+                ? p.copyWith(biography: 'Em của Trần Văn Khang, quê Nam Định.')
+                : p,
+        ],
+      );
+      final out = ExportPolicy.forRelatives(src);
+      expect(
+        out.personById(phucId)!.biography,
+        'Em của Trần Văn Khang, quê Nam Định.',
+      );
+      expect(out.personById(locId), src.personById(locId));
+    });
+
+    test('bản gốc không đổi', () {
+      final src = snap();
+      ExportPolicy.forRelatives(src);
+      expect(src, snap());
+    });
+  });
 }

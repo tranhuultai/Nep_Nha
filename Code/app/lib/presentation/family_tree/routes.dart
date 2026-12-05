@@ -1,13 +1,12 @@
 import 'package:go_router/go_router.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../app/paths.dart';
+import 'ui/family_tree_screen.dart';
 
-// Stub story 1.1; story 2.6 thay bằng màn hình Gia phả thật.
+/// Story 2.6: màn Gia phả (thẻ thứ 3 của thanh dưới).
 final List<RouteBase> familyTreeRoutes = [
   GoRoute(
     path: AppPaths.familyTree,
-    builder: (_, _) => const Scaffold(
-        body: Center(child: Text('Gia phả', key: Key('stub-family-tree')))),
+    builder: (_, _) => const FamilyTreeScreen(),
   ),
 ];
