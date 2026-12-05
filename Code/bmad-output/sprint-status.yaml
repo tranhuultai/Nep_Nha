@@ -516,8 +516,8 @@ stories:
   - id: "6.5.cards-tho-cung-to-tien"
     title: "5 thẻ chủ đề Thờ cúng tổ tiên"
     epic_id: "epic-6"
-    status: in-progress
-    note: "6 thẻ đã soạn, chờ người duyệt (reviewed_by trống nên chưa phát hành)."
+    status: done
+    note: "6 thẻ, Trần Hữu Tài tự duyệt 05/12 (#64)."
     file: "bmad-output/stories/6.5.cards-tho-cung-to-tien.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -530,8 +530,8 @@ stories:
   - id: "6.6.cards-van-khan"
     title: "5 thẻ chủ đề Văn khấn"
     epic_id: "epic-6"
-    status: in-progress
-    note: "5 thẻ đã soạn, chờ người duyệt."
+    status: done
+    note: "5 thẻ, Trần Hữu Tài tự duyệt 05/12 (#64)."
     file: "bmad-output/stories/6.6.cards-van-khan.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -544,8 +544,8 @@ stories:
   - id: "6.7.cards-xung-ho"
     title: "5 thẻ chủ đề Cách xưng hô"
     epic_id: "epic-6"
-    status: in-progress
-    note: "6 thẻ đã soạn, chờ người duyệt."
+    status: done
+    note: "6 thẻ, Trần Hữu Tài tự duyệt 05/12 (#64)."
     file: "bmad-output/stories/6.7.cards-xung-ho.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -571,8 +571,8 @@ stories:
   - id: "6.9.cards-ban-tho"
     title: "5 thẻ chủ đề Bàn thờ"
     epic_id: "epic-6"
-    status: in-progress
-    note: "5 thẻ đã soạn, chờ người duyệt."
+    status: done
+    note: "5 thẻ, Trần Hữu Tài tự duyệt 05/12 (#64)."
     file: "bmad-output/stories/6.9.cards-ban-tho.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -598,8 +598,8 @@ stories:
   - id: "6.1.content-pipeline"
     title: "Pipeline nội dung và cổng phát hành"
     epic_id: "epic-6"
-    status: in-progress
-    note: "Pipeline, cổng phát hành, kiểm schema đã merge (#57 tự duyệt). AC4: thẻ ranh giới chờ người duyệt."
+    status: done
+    note: "Pipeline, cổng phát hành, kiểm schema đã merge (#57 tự duyệt); thẻ ranh giới (AC4) duyệt ở #64."
     file: "bmad-output/stories/6.1.content-pipeline.story.md"
     parallel_set: 2
     owner: "TV1"
@@ -639,8 +639,8 @@ stories:
   - id: "6.4.customs-screen"
     title: "Màn hình Phong tục và ContentRepository"
     epic_id: "epic-6"
-    status: in-progress
-    note: "Màn đã merge. Trống cho tới khi có thẻ đã duyệt; AC5 đo p95 trên máy thật bỏ (chỉ demo trình giả lập)."
+    status: done
+    note: "Màn đã merge; có 23 thẻ sau #64. AC5 đo p95 trên máy thật bỏ (chỉ demo trình giả lập)."
     file: "bmad-output/stories/6.4.customs-screen.story.md"
     parallel_set: 4
     owner: "TV1"
