@@ -1,0 +1,36 @@
+# Lời nguyên văn sách, chép từ ảnh trang quét (bản Internet Archive "phongtucthocungcuanguoiviet").
+# Nhóm chỉ thay chỗ trống: "ngày ..., tháng..., năm..." -> {{ngay_am}}, năm {{can_chi}}; "là ..." -> {{tin_chu}};
+# "Hiện ở tại..." -> {{noi_o}}. Chỗ "nguyên quán tại ...." giữ nguyên vì ứng dụng không có trường này.
+id: tet-chinh-dan
+title: Văn khấn lễ Chính đán (mồng một Tết)
+occasion: Sáng mồng một Tết Nguyên đán
+body: |-
+  Hôm nay là {{ngay_am}}, năm {{can_chi}}. Con (hoặc cháu) là {{tin_chu}} nguyên quán tại .... Hiện ở tại {{noi_o}}
+
+  Nay nhân dịp đầu năm, xin dọn dẹp từ đường, sửa soạn lễ nghi, thỉnh tổ tiên liệt vị, kính cẩn thưa rằng:
+
+  Nay theo tuế luật
+  Mồng một đầu xuân
+  Mưa móc thấm nhuần
+  Đón mừng nguyên đán
+  Cháu con tưởng niệm
+  Nội ngoại tổ tiên
+  Kính cẩn dâng lên
+  Lễ nghi vật phẩm
+  Cúi xin chứng giám
+  Biểu lộ lòng thành
+  Thỉnh cáo tiên linh
+  Cùng về âm hưởng
+  Tôn linh tại thượng
+  Phù hộ độ trì
+  Năm mới mọi bề
+  Yên vui khang thái.
+
+  Cẩn cáo
+author: Trần Hữu Tài
+sources:
+  - tier: B
+    title: Phong tục thờ cúng của người Việt (Song Mai, Quỳnh Trang tuyển chọn)
+    publisher: Nhà xuất bản Văn hóa - Thông tin
+    year: 2006
+    locator: tr. 50–51 (7. Lễ Chính đán)

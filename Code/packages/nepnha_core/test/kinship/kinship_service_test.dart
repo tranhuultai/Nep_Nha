@@ -70,10 +70,12 @@ void main() {
       KinshipService(_snapshot(families[family] as YamlMap));
 
   group('AC#4 bộ cặp đáp án', () {
-    test('AC#4 TC-fixture: mọi cặp có nguồn (bảng, mục) và pending_crosscheck: true', () {
+    test('AC#4 TC-fixture: mọi cặp có nguồn (bảng, mục); chỉ bỏ pending_crosscheck khi đối chiếu đủ hai miền', () {
       expect(pairs, isNotEmpty);
       for (final p in pairs) {
-        expect(p['pending_crosscheck'], isTrue, reason: '${p['id']}');
+        final both =
+            p['north_crosscheck'] != null && p['south_crosscheck'] != null;
+        expect(p['pending_crosscheck'], !both, reason: '${p['id']}');
         final src = p['source'] as YamlMap;
         expect(src['doc'], isNotEmpty, reason: '${p['id']}');
         expect(src['table'], isNotEmpty, reason: '${p['id']}');
@@ -81,7 +83,7 @@ void main() {
       }
     });
 
-    test('7.1 AC2: đáp án miền Bắc đã đối chiếu khớp fixture, nguồn bậc B có trong sources.yaml', () {
+    test('7.1 AC2: đáp án đã đối chiếu (Bắc, Nam) khớp fixture, nguồn bậc B có trong sources.yaml', () {
       final registry = {
         for (final s
             in (loadYaml(File('../../content/sources.yaml').readAsStringSync())
@@ -89,24 +91,30 @@ void main() {
                 as YamlList)
           s['id'] as String: s['tier'] as String,
       };
-      var checked = 0;
+      var north = 0, south = 0;
       for (final p in pairs) {
-        final x = p['north_crosscheck'] as YamlMap?;
-        if (x == null) continue;
-        checked++;
-        expect(
-          x['answer'],
-          (p['north'] as YamlMap)['from_calls_to'],
-          reason: '${p['id']}',
-        );
-        final sources = x['sources'] as YamlList;
-        expect(sources, isNotEmpty, reason: '${p['id']}');
-        for (final s in sources.cast<YamlMap>()) {
-          expect(registry[s['id']], 'B', reason: '${p['id']} ${s['id']}');
-          expect(s['locator'], isNotEmpty, reason: '${p['id']}');
+        for (final region in ['north', 'south']) {
+          final x = p['${region}_crosscheck'] as YamlMap?;
+          if (x == null) continue;
+          region == 'north' ? north++ : south++;
+          expect(
+            x['answer'],
+            (p[region] as YamlMap)['from_calls_to'],
+            reason: '${p['id']} $region',
+          );
+          final sources = x['sources'] as YamlList;
+          expect(sources, isNotEmpty, reason: '${p['id']}');
+          for (final s in sources.cast<YamlMap>()) {
+            expect(registry[s['id']], 'B', reason: '${p['id']} ${s['id']}');
+            expect(s['locator'], isNotEmpty, reason: '${p['id']}');
+          }
         }
       }
-      expect(checked, pairs.length);
+      expect(north, pairs.length);
+      expect(
+        south,
+        2,
+      ); // thím Năm, dượng Tư (06/12); mợ Út, dượng Út còn chờ sách
     });
 
     test('AC#4 TC-tỉ-lệ-đúng: 100 % cặp x vùng x chiều khớp fixture', () {
