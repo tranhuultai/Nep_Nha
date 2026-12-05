@@ -25,6 +25,12 @@ or delete past entries — supersede them with a new entry that references the o
 - **Made by:** TV1. **Lệch AC 6.2:** người lập bộ câu không độc lập với người soạn thẻ (TV1); câu được viết lại bằng lời khác, test chặn chép nguyên câu mẫu (trừ câu ví dụ "Cách cúng sao giải hạn?" của AC2). AC này CHƯA đạt: 6.2 giữ ở review cho tới khi TV2 thêm câu do mình viết vào cùng tệp (test tự kiểm) hoặc chủ dự án duyệt miễn trừ trong PR #69.
 - **Supersedes:** ghi chú "AC3, AC4 hiệu chỉnh ngưỡng chờ bộ câu 6.2" ở sprint-status (2026-12-05).
 
+### 2026-12-05 — 10.1 AC1: cấu hình ký viết trong build.gradle.kts thay cho signing.gradle.kts
+- **Decision:** Khối `signingConfigs` đọc khóa upload từ biến môi trường `NEPNHA_UPLOAD_*` nằm thẳng trong `Code/app/android/app/build.gradle.kts`, không tách ra `signing.gradle.kts` như câu chữ AC1. Hành vi AC1 yêu cầu giữ nguyên: khóa chỉ đọc từ biến môi trường, không commit khóa, `release.yml` kiểm AAB không ký bằng khóa debug. Không sửa văn bản story (LOCKED).
+- **Rationale:** Khi có script `.kts` thứ hai trong module app, lint của AGP lỗi nội bộ (`findFirCompiledSymbol`) và làm hỏng `bundleRelease`. Lỗi này ghi ở chú thích ngay trên khối `signingConfigs`. Cách khác là tắt lint bản release, nhưng như vậy mất một bước kiểm.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026, theo review PR #72 của TV2. **Chờ chủ dự án duyệt.** Tới lúc đó 10.1 giữ `in-progress` và AC1 chưa tính là đạt.
+- **Supersedes:** chỉ tên tệp `signing.gradle.kts` trong 10.1 AC1 và Dev Notes (2026-11-28), khi được duyệt.
+
 ### 2026-12-05 — 5.2 AC4 (TC10 trên máy thật) thử trên trình giả lập
 - **Decision:** AC4 của 5.2 kiểm trên trình giả lập Android (micro ảo của emulator): xin quyền lúc bấm Ghi, từ chối thì hiện hướng dẫn, ghi, dừng, lưu vào `files/media`, xóa tệp tạm, nghe lại. Không ghi "đạt trên máy thật". Story 5.2 không lên done chỉ nhờ mục này; người duyệt PR #67 (TV2) xác nhận hoặc bác.
 - **Rationale:** Áp dụng mục "Bỏ … thử máy thật" (05/12, bên dưới) cho TC10: buổi chấm là demo trên laptop với trình giả lập, nhóm không có máy thật để thử. Các nhánh lỗi (gián đoạn, rời màn giữa lúc ghi, chép tệp lỗi, lưu lỗi) có test tự động với micro giả.

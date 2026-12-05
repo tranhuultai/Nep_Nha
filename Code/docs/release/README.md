@@ -14,7 +14,9 @@
 | AC | Việc còn lại | Vì sao chưa làm |
 |---|---|---|
 | 1.5 AC1 | Tài khoản Play Console | Cần trả phí và xác minh danh tính. |
-| 9.2 AC4, Firebase thật | Tạo dự án Firebase thật | Chưa có. Không có secret `FIREBASE_*` thì AAB nối vào Emulator `10.0.2.2`, chỉ dùng để demo. |
+| 9.2 AC4, Firebase thật | Tạo dự án Firebase thật | Chưa có. Thiếu secret `FIREBASE_*` thì `release.yml` dừng, không dựng AAB. Bản demo dựng trên máy (`flutter build apk --debug`), nối vào Emulator `10.0.2.2`. |
+| 10.1 | Tạo environment `release` có người duyệt và luật bảo vệ tag `v1.0.*` | Cài đặt repo, chỉ chủ repo làm được (mục "Bảo vệ khóa ký" dưới đây). |
+| 1.5 AC2, AC3 | Đăng `Code/site` lên một địa chỉ công khai; điền email hỗ trợ trên Play | Cần Play Console và chọn nơi đăng trang. |
 | 10.1 AC2–AC4 | Kênh internal, closed testing, mời 20 người | Ngoài phạm vi theo quyết định 05/12 (demo bằng trình giả lập). |
 
 ## Biến môi trường ký bản
@@ -55,7 +57,17 @@ keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab   #
 | `NEPNHA_UPLOAD_STORE_PASSWORD` | Mật khẩu kho khóa |
 | `NEPNHA_UPLOAD_KEY_ALIAS` | Bí danh khóa |
 | `NEPNHA_UPLOAD_KEY_PASSWORD` | Mật khẩu khóa |
-| `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID` | Cấu hình dự án Firebase thật (tùy chọn khi còn demo) |
+| `FIREBASE_API_KEY`, `FIREBASE_APP_ID`, `FIREBASE_SENDER_ID`, `FIREBASE_PROJECT_ID` | Cấu hình dự án Firebase thật. Bắt buộc: thiếu một secret, hoặc `FIREBASE_PROJECT_ID` là `demo-nepnha`, thì `release.yml` dừng. |
+
+### Bảo vệ khóa ký
+
+Workflow chạy theo bản `release.yml` nằm ở commit được gắn tag. Nếu secret để ở mức repo, ai đẩy được một tag `v1.0.*` cũng đọc được khóa upload. Vì vậy:
+
+1. **Settings > Environments > New environment** tên `release`. Bật **Required reviewers** (chủ dự án) và tắt **Allow administrators to bypass**. Ở **Deployment branches and tags** chọn **Selected branches and tags**, thêm luật tag `v1.0.*`.
+2. Tạo 8 secret trong bảng trên ở mục **Environment secrets** của `release`, không tạo ở mức repo.
+3. **Settings > Rules > Rulesets > New tag ruleset**: nhắm `v1.0.*`, bật **Restrict creations**, **Restrict updates** và **Restrict deletions**. Chỉ chủ dự án nằm trong **Bypass list**.
+
+Job `aab` khai báo `environment: release`, nên mỗi lần chạy phải chờ người duyệt bấm **Approve** rồi mới đọc được secret.
 
 ## Ra một bản
 
