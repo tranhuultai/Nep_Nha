@@ -339,8 +339,8 @@ stories:
   - id: "2.8.death-date-entry"
     title: "Màn hình nhập ngày mất"
     epic_id: "epic-2"
-    status: review
-    note: "TV1 làm thay trong #67 (TC08, TC09)."
+    status: done
+    note: "TV1 làm thay trong #67 (TC08, TC09). Chủ dự án duyệt 06/12."
     file: "bmad-output/stories/2.8.death-date-entry.story.md"
     parallel_set: 5
     owner: "TV2"
@@ -492,8 +492,8 @@ stories:
   - id: "5.2.recording-screen"
     title: "Ghi âm lời kể có lời đồng ý"
     epic_id: "epic-5"
-    status: review
-    note: "TV1 làm thay trong #67; AC4 (TC10 máy thật) ngoài phạm vi, chỉ thử trên trình giả lập."
+    status: done
+    note: "TV1 làm thay trong #67; AC4 (TC10) thử trên trình giả lập, không thử máy thật; chủ dự án duyệt 06/12 (decision-log)."
     file: "bmad-output/stories/5.2.recording-screen.story.md"
     parallel_set: 5
     owner: "TV2"
@@ -509,8 +509,8 @@ stories:
   - id: "6.2.qa-test-question-set"
     title: "Bộ ≥ 60 câu hỏi thử có đáp án"
     epic_id: "epic-6"
-    status: review
-    note: "TV1 lập thay (61 câu). AC độc lập CHƯA đạt: chờ TV2 thêm câu hoặc duyệt miễn trừ (decision-log 05/12)."
+    status: done
+    note: "TV1 lập thay (61 câu). AC độc lập không đạt; chủ dự án duyệt miễn trừ 06/12 (decision-log)."
     file: "bmad-output/stories/6.2.qa-test-question-set.story.md"
     parallel_set: 1
     owner: "TV2"
@@ -592,7 +592,8 @@ stories:
   - id: "6.10.cards-le-tet"
     title: "5 thẻ chủ đề Lễ tết"
     epic_id: "epic-6"
-    status: ready-for-dev
+    status: in-progress
+    note: "TV1 soạn thay 5 thẻ (chủ dự án duyệt chuyển việc 06/12); chờ người đọc duyệt (reviewed_by) rồi mới vào content.db."
     file: "bmad-output/stories/6.10.cards-le-tet.story.md"
     parallel_set: 1
     owner: "TV2"
@@ -628,8 +629,8 @@ stories:
   - id: "6.3.qa-service"
     title: "QaService: chuẩn hóa, từ chối, khớp, gợi ý"
     epic_id: "epic-6"
-    status: review
-    note: "Mã đã merge (gồm K1). AC3, AC4: hiệu chỉnh trên bộ 6.2, giữ 0,6/0,34 (decision-log 05/12)."
+    status: done
+    note: "Mã đã merge (gồm K1). AC3, AC4: hiệu chỉnh trên bộ 6.2, giữ 0,6/0,34 (decision-log 05/12); bộ 6.2 được duyệt miễn trừ 06/12."
     file: "bmad-output/stories/6.3.qa-service.story.md"
     parallel_set: 3
     owner: "TV1"
@@ -875,8 +876,8 @@ stories:
   - id: "10.9.docs-app-readme"
     title: "README và tài liệu mô-đun ứng dụng"
     epic_id: "epic-10"
-    status: review
-    note: "TV1 làm thay: README thêm mục chạy trên trình giả lập và phát hành; 3 tài liệu docs/modules/app-*.md."
+    status: done
+    note: "Chủ dự án duyệt 06/12. TV1 làm thay: README thêm mục chạy trên trình giả lập và phát hành; 3 tài liệu docs/modules/app-*.md."
     file: "bmad-output/stories/10.9.docs-app-readme.story.md"
     parallel_set: 6
     owner: "TV2"
@@ -899,7 +900,7 @@ stories:
     title: "Pipeline phát hành và kênh thử nghiệm kín"
     epic_id: "epic-10"
     status: in-progress
-    note: "TV1 làm thay: AC1 (release.yml, ký bằng biến môi trường, đã thử AAB ký bằng khóa thử) và AC5 (docs/release/README.md). AC2-4 cần Play Console, ngoài phạm vi demo."
+    note: "TV1 làm thay: AC1 (release.yml, ký bằng biến môi trường, đã thử AAB ký bằng khóa thử) và AC5 (docs/release/README.md); chủ dự án duyệt lệch AC1 06/12. AC2-4 cần Play Console, ngoài phạm vi demo."
     file: "bmad-output/stories/10.1.release-closed-testing.story.md"
     parallel_set: 7
     owner: "TV2"
