@@ -93,7 +93,11 @@ class AccountController extends _$AccountController {
       // replaceAll không dọn media/ (khôi phục bản sao lưu cần giữ tệp), nên xóa ở đây.
       var filesGone = true;
       for (final path in mediaPathsOf(s)) {
-        if (await media.delete(path) is Err) filesGone = false;
+        try {
+          if (await media.delete(path) is Err) filesGone = false;
+        } on Object {
+          filesGone = false; // một tệp lỗi vẫn xóa tiếp các tệp còn lại
+        }
       }
       return filesGone
           ? DeleteAccountOutcome.deleted
