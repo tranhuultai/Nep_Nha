@@ -1,16 +1,20 @@
 // Story 9.1 (màn Sao lưu), 9.3 (màn Tài khoản), TC21 (không mạng báo cần mạng).
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
+import 'package:nepnha/presentation/account/controller/account_controller.dart';
 import 'package:nepnha/presentation/account/ui/strings_vi.dart';
+import 'package:nepnha/presentation/auth/controller/auth_providers.dart';
 import 'package:nepnha/presentation/backup/controller/backup_controller.dart';
 import 'package:nepnha/presentation/backup/ui/strings_vi.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 
 import '../../features/today/today_harness.dart';
+import '../../support/failing_family_repository.dart';
 import '../../support/fake_auth.dart';
 import '../../support/fake_backup_store.dart';
 
@@ -23,13 +27,16 @@ void main() {
     auth = FakeAuthService.signedIn();
   });
 
-  Future<ProviderContainer> open(WidgetTester tester, String location) =>
-      pumpNepNha(
-        tester,
-        location: location,
-        auth: auth,
-        overrides: [backupStoreProvider.overrideWithValue(store)],
-      );
+  Future<ProviderContainer> open(
+    WidgetTester tester,
+    String location, {
+    List<Override> extra = const [],
+  }) => pumpNepNha(
+    tester,
+    location: location,
+    auth: auth,
+    overrides: [backupStoreProvider.overrideWithValue(store), ...extra],
+  );
 
   Future<void> tapKey(WidgetTester tester, String key) async {
     await tester.ensureVisible(find.byKey(Key(key)).first);
@@ -162,4 +169,248 @@ void main() {
       expect(find.byKey(const Key('stub-auth-start')), findsOneWidget);
     },
   );
+
+  // ---------------------------------------------------------------------
+  // 9.3 fix PR #58: deleteAccount phải kiểm tra kết quả xóa dữ liệu máy.
+  // Hợp đồng: deleted | deletedLocalKept | failed (DeleteAccountOutcome).
+  // ---------------------------------------------------------------------
+
+  /// Dữ liệu máy thật (không qua exportSnapshot vì có thể đang bị cho ném).
+  FamilySnapshot real(ProviderContainer c, FailingFamilyRepository f) {
+    c.read(familyRepositoryProvider); // bảo đảm f.inner đã được gán
+    return f.inner.snapshot();
+  }
+
+  /// Mở Tài khoản, xóa theo luồng UI thật: Tiếp tục → mật khẩu → (tick) → Xóa.
+  Future<void> deleteFlow(
+    WidgetTester tester, {
+    required String password,
+    required bool wipe,
+  }) async {
+    await tapKey(tester, 'account-delete');
+    await tapKey(tester, 'account-delete-next');
+    await tester.enterText(
+      find.byKey(const Key('account-delete-password')),
+      password,
+    );
+    if (wipe) await tapKey(tester, 'account-delete-local');
+    await tapKey(tester, 'account-delete-confirm');
+  }
+
+  // Mỗi ca: tài khoản server ĐÃ xóa nhưng xóa dữ liệu máy hỏng ở 1 trong 3 cách.
+  final localWipeFailures =
+      <({String name, FailingFamilyRepository Function() make, int calls})>[
+        (
+          name: 'replaceAll trả Err',
+          make: () => FailingFamilyRepository(
+            replaceAllMode: ReplaceAllMode.returnsErr,
+          ),
+          calls: 1,
+        ),
+        (
+          name: 'replaceAll ném exception',
+          make: () => FailingFamilyRepository(
+            replaceAllMode: ReplaceAllMode.throwsError,
+          ),
+          calls: 1,
+        ),
+        (
+          name: 'exportSnapshot ném exception khi xóa máy',
+          make: () => FailingFamilyRepository(exportThrows: true),
+          calls: 0,
+        ),
+      ];
+
+  for (final f in localWipeFailures) {
+    testWidgets(
+      '9.3 fix PR #58 AC4 ${f.name}: tài khoản đã xóa, dữ liệu máy còn, '
+      'báo deletedLocalKept, không báo "Đã xóa tài khoản."',
+      (tester) async {
+        final repo = f.make();
+        final c = await open(
+          tester,
+          AppPaths.account,
+          extra: [repo.providerOverride],
+        );
+        await store.markPending('u1', 'x', name: 'An');
+        final before = real(c, repo);
+        expect(before.persons, isNotEmpty);
+
+        await deleteFlow(tester, password: 'matkhau123', wipe: true);
+
+        // Phía server: tài khoản và dữ liệu đã xóa thật.
+        expect(auth.deleted, 1);
+        expect(store.under('u1'), isEmpty);
+        // Phía máy: KHÔNG được mất dữ liệu khi xóa máy thất bại.
+        expect(repo.replaceAllCalls, f.calls);
+        expect(real(c, repo).persons, isNotEmpty);
+        expect(real(c, repo), before);
+        // UI: thông báo trung thực qua SnackBar gốc, vẫn thấy ở màn đăng nhập.
+        expect(find.byKey(const Key('stub-auth-start')), findsOneWidget);
+        expect(find.text(AccountStrings.deletedLocalKept), findsOneWidget);
+        expect(find.text(AccountStrings.deleted), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  testWidgets('9.3 fix PR #58 AC4 xóa máy thành công: báo "Đã xóa tài khoản.", '
+      'dữ liệu máy trống, không báo deletedLocalKept', (tester) async {
+    final repo = FailingFamilyRepository(); // passThrough = kho thật
+    final c = await open(
+      tester,
+      AppPaths.account,
+      extra: [repo.providerOverride],
+    );
+    expect(real(c, repo).persons, isNotEmpty);
+
+    await deleteFlow(tester, password: 'matkhau123', wipe: true);
+
+    expect(auth.deleted, 1);
+    expect(repo.replaceAllCalls, 1);
+    expect(real(c, repo).persons, isEmpty);
+    expect(find.byKey(const Key('stub-auth-start')), findsOneWidget);
+    expect(find.text(AccountStrings.deleted), findsOneWidget);
+    expect(find.text(AccountStrings.deletedLocalKept), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('9.3 fix PR #58 AC4 không tick xóa máy: không gọi replaceAll, '
+      'báo "Đã xóa tài khoản.", dữ liệu máy còn nguyên có chủ đích', (
+    tester,
+  ) async {
+    final repo = FailingFamilyRepository();
+    final c = await open(
+      tester,
+      AppPaths.account,
+      extra: [repo.providerOverride],
+    );
+    final before = real(c, repo);
+    expect(before.persons, isNotEmpty);
+
+    await deleteFlow(tester, password: 'matkhau123', wipe: false);
+
+    expect(auth.deleted, 1);
+    expect(repo.replaceAllCalls, 0);
+    expect(real(c, repo), before);
+    expect(find.byKey(const Key('stub-auth-start')), findsOneWidget);
+    expect(find.text(AccountStrings.deleted), findsOneWidget);
+    expect(find.text(AccountStrings.deletedLocalKept), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    '9.3 fix PR #58 AC1 sai mật khẩu dù đã tick xóa máy: không xóa gì, '
+    'không đụng dữ liệu máy, không thông báo xóa',
+    (tester) async {
+      final repo = FailingFamilyRepository();
+      final c = await open(
+        tester,
+        AppPaths.account,
+        extra: [repo.providerOverride],
+      );
+      await store.markPending('u1', 'x', name: 'An');
+      final before = real(c, repo);
+
+      await deleteFlow(tester, password: 'sai', wipe: true);
+
+      expect(auth.deleted, 0);
+      expect(repo.replaceAllCalls, 0);
+      expect(real(c, repo), before);
+      expect(real(c, repo).persons, isNotEmpty);
+      expect(store.under('u1'), isNotEmpty);
+      expect(find.byKey(const Key('account-error')), findsOneWidget);
+      expect(find.byKey(const Key('stub-account')), findsOneWidget);
+      expect(find.text(AccountStrings.deleted), findsNothing);
+      expect(find.text(AccountStrings.deletedLocalKept), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  // ---- Mức controller (không qua UI): giá trị DeleteAccountOutcome ----
+
+  ProviderContainer controllerEnv(FailingFamilyRepository repo) {
+    final c = makeFamilyContainer(
+      clock: defaultClock(),
+      extra: [
+        authServiceProvider.overrideWithValue(auth),
+        backupStoreProvider.overrideWithValue(store),
+        repo.providerOverride,
+      ],
+    );
+    // Giữ controller autoDispose sống suốt lời gọi.
+    c.listen(accountControllerProvider, (_, _) {});
+    return c;
+  }
+
+  test(
+    '9.3 fix PR #58 controller: sai mật khẩu → failed, không động máy',
+    () async {
+      final repo = FailingFamilyRepository();
+      final c = controllerEnv(repo);
+      final before = real(c, repo);
+
+      final out = await c
+          .read(accountControllerProvider.notifier)
+          .deleteAccount('sai', wipeLocal: true);
+
+      expect(out, DeleteAccountOutcome.failed);
+      expect(auth.deleted, 0);
+      expect(repo.replaceAllCalls, 0);
+      expect(real(c, repo), before);
+      expect(c.read(accountControllerProvider).error, isA<WrongPassword>());
+    },
+  );
+
+  test('9.3 fix PR #58 controller: xóa máy Ok → deleted, máy trống', () async {
+    final repo = FailingFamilyRepository();
+    final c = controllerEnv(repo);
+
+    final out = await c
+        .read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: true);
+
+    expect(out, DeleteAccountOutcome.deleted);
+    expect(auth.deleted, 1);
+    expect(repo.replaceAllCalls, 1);
+    expect(real(c, repo).persons, isEmpty);
+  });
+
+  test(
+    '9.3 fix PR #58 controller: không xóa máy → deleted, 0 lần replaceAll',
+    () async {
+      final repo = FailingFamilyRepository();
+      final c = controllerEnv(repo);
+      final before = real(c, repo);
+
+      final out = await c
+          .read(accountControllerProvider.notifier)
+          .deleteAccount('matkhau123', wipeLocal: false);
+
+      expect(out, DeleteAccountOutcome.deleted);
+      expect(auth.deleted, 1);
+      expect(repo.replaceAllCalls, 0);
+      expect(real(c, repo), before);
+    },
+  );
+
+  for (final f in localWipeFailures) {
+    test(
+      '9.3 fix PR #58 controller: ${f.name} → deletedLocalKept, máy còn',
+      () async {
+        final repo = f.make();
+        final c = controllerEnv(repo);
+        final before = real(c, repo);
+
+        final out = await c
+            .read(accountControllerProvider.notifier)
+            .deleteAccount('matkhau123', wipeLocal: true);
+
+        expect(out, DeleteAccountOutcome.deletedLocalKept);
+        expect(auth.deleted, 1);
+        expect(repo.replaceAllCalls, f.calls);
+        expect(real(c, repo), before);
+      },
+    );
+  }
 }
