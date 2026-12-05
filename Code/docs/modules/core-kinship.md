@@ -52,7 +52,7 @@ Result<KinshipAddress> a = s.address(fromId, toId, Region.south);
 
 ## Giới hạn và việc chờ người xác nhận
 
-- Chỉ thím, mợ, chú, dượng (vợ/chồng của anh chị em cha mẹ) có đáp án trong thuyết minh Bảng 5.2. TODO(người soạn): đáp án cho bác, cô, dì, cậu, trực hệ, dâu rể, anh chị em họ; hiện dùng từ thông dụng tạm (ghi trong chú thích `KinshipService`).
+- Thím, mợ, chú, dượng (vợ/chồng của anh chị em cha mẹ) lấy đáp án từ thuyết minh Bảng 5.2. Miền Bắc: bác, chú, cô, cậu, dì, trực hệ (cha mẹ, ông bà, cụ, kỵ), dâu rể, anh chị em họ đã đối chiếu Nguyễn Văn Khang 2014 (`nnds-228-2014`, tr. 40). TODO(người soạn): miền Nam ngoài Bảng 5.2 chưa có nguồn bậc B, đang dùng từ của miền Bắc (riêng cụ, kỵ tạm gọi ông, bà).
 - Bộ cặp đáp án `test/kinship/fixtures/kinship_pairs.yaml` mang cờ `pending_crosscheck: true`: chờ đối chiếu chéo với thuyết minh.
 
 ## Chạy test

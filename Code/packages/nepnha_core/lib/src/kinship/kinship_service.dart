@@ -28,8 +28,11 @@ final class KinshipAddress {
 typedef _Route = List<(KinshipStep, String)>;
 
 /// Xưng hô theo vùng dựa trên đường quan hệ của [KinshipPathFinder].
-/// Chỉ thím, mợ, chú, dượng (vợ/chồng của anh chị em cha mẹ) có đáp án trong thuyết minh Bảng 5.2.
-/// TODO(người soạn): đáp án cho bác, cô, dì, cậu, trực hệ, dâu rể, anh chị em họ; các từ khác là từ thông dụng tạm.
+/// Thím, mợ, chú, dượng (vợ/chồng của anh chị em cha mẹ) theo thuyết minh Bảng 5.2.
+/// Miền Bắc: bác, chú, cô, cậu, dì, trực hệ (cha mẹ, ông bà, cụ, kỵ), dâu rể, anh chị em họ
+/// đã đối chiếu Nguyễn Văn Khang 2014 (`nnds-228-2014`, tr. 40).
+/// TODO(người soạn): miền Nam ngoài Bảng 5.2 chưa có nguồn bậc B; đang dùng từ của miền Bắc
+/// (riêng cụ, kỵ tạm gọi ông, bà).
 final class KinshipService {
   KinshipService(this._snapshot) : _finder = KinshipPathFinder(_snapshot);
 
@@ -106,8 +109,16 @@ final class KinshipService {
     switch (shape) {
       case 'U':
         return (_by(to.gender, 'cha', 'mẹ'), 'con');
-      case 'UU' || 'UUU' || 'UUUU':
+      case 'UU':
         return (_by(to.gender, 'ông', 'bà'), 'cháu');
+      case 'UUU' || 'UUUU':
+        // Bắc: "cụ", "kỵ" dùng chung cho nam và nữ (nnds-228-2014 tr. 40).
+        final term = !north
+            ? _by(to.gender, 'ông', 'bà')
+            : shape == 'UUU'
+            ? 'cụ'
+            : 'kỵ';
+        return (term, 'cháu');
       case 'P':
         return (_by(to.gender, 'chồng', 'vợ'), _by(from.gender, 'chồng', 'vợ'));
       case 'PU':
