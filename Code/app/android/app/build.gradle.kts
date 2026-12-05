@@ -28,18 +28,30 @@ android {
         versionName = flutter.versionName
     }
 
-    buildTypes {
-        release {
-            // Mặc định ký debug để build cục bộ chạy được. Khóa phát hành
-            // nằm trong signing.gradle.kts (story 10.1, đọc từ biến môi trường).
-            signingConfig = signingConfigs.getByName("debug")
+    // Story 10.1: khóa upload đọc từ biến môi trường (CI lấy từ GitHub Secrets), không commit khóa.
+    // Viết thẳng ở đây thay cho signing.gradle.kts: lint của AGP lỗi nội bộ khi phân tích một
+    // script .kts thứ hai trong module (findFirCompiledSymbol), làm hỏng bundleRelease.
+    val upload = listOf(
+        "NEPNHA_UPLOAD_STORE_FILE",
+        "NEPNHA_UPLOAD_STORE_PASSWORD",
+        "NEPNHA_UPLOAD_KEY_ALIAS",
+        "NEPNHA_UPLOAD_KEY_PASSWORD",
+    ).map { System.getenv(it).orEmpty() }
+    if (upload.all { it.isNotEmpty() }) {
+        signingConfigs.create("upload") {
+            storeFile = file(upload[0])
+            storePassword = upload[1]
+            keyAlias = upload[2]
+            keyPassword = upload[3]
         }
     }
-}
 
-// Story 10.1: cấu hình ký bản phát hành, chỉ áp dụng khi file tồn tại.
-if (file("signing.gradle.kts").exists()) {
-    apply(from = "signing.gradle.kts")
+    buildTypes {
+        release {
+            // Thiếu biến NEPNHA_UPLOAD_* thì ký debug để build cục bộ chạy được.
+            signingConfig = signingConfigs.findByName("upload") ?: signingConfigs.getByName("debug")
+        }
+    }
 }
 
 // Firebase (story 1.4): google-services.json do người dùng đặt, không commit.

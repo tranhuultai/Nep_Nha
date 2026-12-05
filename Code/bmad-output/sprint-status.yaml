@@ -164,7 +164,8 @@ stories:
   - id: "1.5.play-console-policy-site"
     title: "Tài khoản Play Console, trang chính sách và xóa tài khoản"
     epic_id: "epic-1"
-    status: ready-for-dev
+    status: in-progress
+    note: "TV1 làm thay: AC2-4 (site/, store-listing.md). AC1 cần tài khoản Play Console có phí, ngoài phạm vi demo trên trình giả lập; trang chưa đăng GitHub Pages."
     file: "bmad-output/stories/1.5.play-console-policy-site.story.md"
     parallel_set: 1
     owner: "TV2"
@@ -869,7 +870,8 @@ stories:
   - id: "10.9.docs-app-readme"
     title: "README và tài liệu mô-đun ứng dụng"
     epic_id: "epic-10"
-    status: backlog
+    status: review
+    note: "TV1 làm thay: README thêm mục chạy trên trình giả lập và phát hành; 3 tài liệu docs/modules/app-*.md."
     file: "bmad-output/stories/10.9.docs-app-readme.story.md"
     parallel_set: 6
     owner: "TV2"
@@ -891,7 +893,8 @@ stories:
   - id: "10.1.release-closed-testing"
     title: "Pipeline phát hành và kênh thử nghiệm kín"
     epic_id: "epic-10"
-    status: backlog
+    status: in-progress
+    note: "TV1 làm thay: AC1 (release.yml, ký bằng biến môi trường, đã thử AAB ký bằng khóa thử) và AC5 (docs/release/README.md). AC2-4 cần Play Console, ngoài phạm vi demo."
     file: "bmad-output/stories/10.1.release-closed-testing.story.md"
     parallel_set: 7
     owner: "TV2"

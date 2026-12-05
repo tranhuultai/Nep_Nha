@@ -12,11 +12,13 @@
 │   ├── packages/nepnha_core/   lõi Dart thuần: lịch âm, giỗ, gia phả, xưng hô, hỏi đáp, văn khấn, xuất sổ
 │   ├── tools/                  công cụ dựng content.db từ YAML, kiểm định dạng và cổng phát hành
 │   ├── content/                thẻ phong tục, mẫu văn khấn, nguồn, câu gợi ý ghi âm (người soạn)
-│   ├── app/                    ứng dụng Flutter: app shell, router, theme (story 1.1); màn hình theo từng story
-│   ├── docs/                   tài liệu module, nghiên cứu, kiểm thử
+│   ├── app/                    ứng dụng Flutter: app shell, router, theme, dữ liệu, dịch vụ, màn hình
+│   ├── firebase/               luật Firestore, cấu hình và test trên Firebase Emulator
+│   ├── site/                   trang chính sách quyền riêng tư, xóa tài khoản (GitHub Pages)
+│   ├── docs/                   tài liệu module (core-*, app-*), phát hành, kiểm thử
 │   └── bmad-output/            kế hoạch: PRD, kiến trúc (ADR-001…018), epics, 51 story, decision-log
 ├── .claude/                    agent Claude Code của TV1 (tv1-*) và TV2 (tv2-*), guard, audit
-├── .github/                    CI (ci.yml, core.yml, content.yml), CODEOWNERS, mẫu PR
+├── .github/                    CI (ci.yml, core.yml, content.yml, firestore-rules.yml), release.yml, CODEOWNERS, mẫu PR
 ├── Doc/  Slides/  Extra/       tài liệu nộp giảng viên, slide, tài liệu phụ
 └── requirements.txt            yêu cầu môi trường
 ```
@@ -65,6 +67,38 @@ flutter run        # cần máy Android hoặc emulator
 
 Chưa cần cấu hình Firebase để dựng app shell: plugin google-services chỉ bật khi có `Code/app/android/app/google-services.json` (story 1.4). Tệp này của riêng nhóm, không commit.
 
+## Chạy trên trình giả lập (demo)
+
+1. **Trình giả lập Android**: tạo một AVD (Android Studio, Device Manager; API 34 trở lên) rồi mở nó, hoặc chạy:
+
+   ```bash
+   emulator -avd <tên_avd>
+   flutter devices          # phải thấy emulator-5554
+   ```
+
+2. **Firebase Emulator** (đăng nhập, sao lưu), giữ cửa sổ này mở suốt buổi demo:
+   - cần Node 20 trở lên và Java 21;
+   - chạy lệnh:
+
+     ```bash
+     cd Code/firebase
+     npm ci
+     npm run emulators       # Auth 9099, Firestore 8080, giao diện http://127.0.0.1:4000
+     ```
+
+3. **App**:
+   - chạy lệnh:
+
+     ```bash
+     cd Code/app
+     flutter run
+     ```
+
+   - Không truyền `--dart-define=FIREBASE_*` thì app dùng dự án `demo-nepnha` và tự nối tới `10.0.2.2` (máy chủ nhìn từ trình giả lập).
+   - Thư xác minh, thư đặt lại mật khẩu không gửi thật; lấy liên kết ở giao diện Emulator. Chi tiết ở [Code/firebase/README.md](Code/firebase/README.md).
+
+Bản debug nạp sẵn một gia đình mẫu hư cấu; bản release bắt đầu với gia phả trống.
+
 ## Kiểm tra trước khi mở PR
 
 Trong `Code/packages/nepnha_core` và `Code/tools`:
@@ -88,9 +122,21 @@ CI trên GitHub:
 - `core.yml`: các bước của lõi, chạy khi đổi `Code/packages/nepnha_core/**`; test lõi gồm bài quét 146.828 lượt đổi lịch.
 - `content.yml`: định dạng, phân tích, test của `tools` và dựng lại `content.db`, chạy khi đổi nội dung, công cụ hoặc `lib/src/qa`.
 
+## Phát hành
+
+Đẩy tag `v1.0.N` thì `.github/workflows/release.yml` dựng AAB đã ký bằng khóa upload (lấy từ GitHub Secrets) và để ở mục Artifacts.
+
+Phần còn lại ở [Code/docs/release/README.md](Code/docs/release/README.md):
+- tạo khóa upload, các biến môi trường và secret;
+- ký thử trên máy;
+- nhịp cập nhật hằng tuần và sửa lỗi chặn trong 48 giờ;
+- bật GitHub Pages cho `Code/site/`.
+
+Hồ sơ cửa hàng nằm ở [store-listing.md](Code/docs/release/store-listing.md).
+
 ## Soạn nội dung
 
-Thẻ phong tục nằm ở `Code/content/cards/<chủ-đề>/`, mẫu văn khấn ở `Code/content/rituals/`, nguồn ở `Code/content/sources/`; schema trong `Code/content/schema/`. Mỗi thẻ cần:
+Thẻ phong tục nằm ở `Code/content/cards/<chủ-đề>/`, mẫu văn khấn ở `Code/content/rituals/`, nguồn ở `Code/content/sources.yaml` (và `Code/content/sources/` nếu tách theo chủ đề); schema trong `Code/content/schema/`. Mỗi thẻ cần:
 
 - câu trả lời viết bằng lời của nhóm, trích nguyên văn thì ngắn và đặt trong ngoặc kép;
 - ít nhất 3 câu hỏi mẫu và ghi chú khác biệt vùng miền (tối thiểu Bắc, Nam);
@@ -114,4 +160,5 @@ Nội dung do người soạn, không dùng AI để soạn. Không có nội du
 - Epics và story: [epics.md](Code/bmad-output/epics.md), [stories/](Code/bmad-output/stories/)
 - Quyết định: [decision-log.md](Code/bmad-output/decision-log.md)
 - Tiến độ: [sprint-status.yaml](Code/bmad-output/sprint-status.yaml)
-- Module lõi: [Code/docs/modules/](Code/docs/modules/)
+- Module lõi (`core-*.md`) và app (`app-data.md`, `app-services.md`, `app-features.md`): [Code/docs/modules/](Code/docs/modules/)
+- Phát hành: [Code/docs/release/](Code/docs/release/)

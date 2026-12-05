@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xóa tài khoản — Nếp Nhà</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Xóa tài khoản Nếp Nhà và dữ liệu</h1>
+<p>Cập nhật: 05/12/2026. Ứng dụng: <strong>Nếp Nhà</strong> (<code>vn.nepnha.app</code>).</p>
+
+<h2>Cách 1: Xóa ngay trong ứng dụng</h2>
+<ol>
+<li>Mở Nếp Nhà, ở thẻ <strong>Hôm nay</strong> bấm nút menu (dấu ba chấm) ở góc trên.</li>
+<li>Chọn <strong>Tài khoản, sao lưu</strong>.</li>
+<li>Bấm <strong>Xóa tài khoản</strong>, đọc thông báo rồi bấm <strong>Tiếp tục</strong>.</li>
+<li>Trong hộp <strong>Nhập mật khẩu để xác nhận</strong>: nhập mật khẩu; nếu muốn, đánh dấu <strong>Xóa luôn gia phả, ngày giỗ trên máy này</strong>; rồi bấm <strong>Xóa vĩnh viễn</strong>.</li>
+</ol>
+
+<h2>Những gì bị xóa</h2>
+<table>
+<tr><th>Dữ liệu</th><th>Kết quả</th></tr>
+<tr><td>Tài khoản (email, họ tên)</td><td>Xóa ngay khỏi Firebase Authentication.</td></tr>
+<tr><td>Mọi bản sao lưu trên máy chủ</td><td>Xóa ngay khỏi Cloud Firestore, trước khi xóa tài khoản.</td></tr>
+<tr><td>Gia phả, ngày giỗ, nếp nhà riêng, danh mục lời kể trên điện thoại</td><td>Xóa nếu bạn đánh dấu ô ở bước 4. Nếu không, chúng vẫn ở trên máy.</td></tr>
+<tr><td>Tệp ảnh và tệp ghi âm trên điện thoại</td><td>Nằm trong thư mục riêng của ứng dụng, ứng dụng khác không đọc được. Để xóa hẳn: Cài đặt &gt; Ứng dụng &gt; Nếp Nhà &gt; Xóa dữ liệu, hoặc gỡ ứng dụng. Cách này cũng xóa mọi dữ liệu còn lại trên máy.</td></tr>
+<tr><td>Tệp PDF, <code>.nepnha</code> bạn đã gửi cho người khác</td><td>Không xóa được từ ứng dụng, vì chúng nằm ở nơi bạn đã gửi.</td></tr>
+</table>
+<p>Chúng tôi không giữ lại bản sao nào sau khi xóa.</p>
+
+<h2>Cách 2: Gửi yêu cầu xóa (khi không mở được ứng dụng)</h2>
+<p>Mở một yêu cầu tại <a href="https://github.com/tranhuultai/Nep_Nha/issues/new?title=Y%C3%AAu%20c%E1%BA%A7u%20x%C3%B3a%20t%C3%A0i%20kho%E1%BA%A3n">trang Issues của dự án</a> với tiêu đề "Yêu cầu xóa tài khoản". Trong nội dung, chỉ ghi email đã đăng ký; không ghi mật khẩu.</p>
+<p>Chúng tôi sẽ trả lời trong yêu cầu đó và xóa tài khoản cùng các bản sao lưu trong vòng 30 ngày.</p>
+
+<p><a href="privacy.html">Xem chính sách quyền riêng tư</a></p>
+</main>
+</body>
+</html>
