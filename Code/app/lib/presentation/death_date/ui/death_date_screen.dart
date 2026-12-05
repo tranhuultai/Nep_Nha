@@ -35,6 +35,10 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
   bool _variant = false;
   bool _saving = false;
 
+  /// Đã sửa ngày từ lần nạp hoặc lần lưu gần nhất: nguồn đã ghi không còn
+  /// làm chứng cho ngày mới.
+  bool _dirty = false;
+
   @override
   void initState() {
     super.initState();
@@ -61,6 +65,7 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
   void _load(DeathDate? d) {
     if (_loadedFor == _personId) return;
     _loadedFor = _personId;
+    _dirty = false;
     _chosen = null;
     _source = null;
     _variant = d?.status == DateStatus.variant;
@@ -91,7 +96,10 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
     }
   }
 
-  void _changed() => setState(() => _chosen = null);
+  void _changed() => setState(() {
+    _chosen = null;
+    _dirty = true;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -165,6 +173,11 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
     final sources =
         ref.watch(deathDateSourcesProvider(_personId!)).value ??
         const <DateSource>[];
+    // Ngày đã xác nhận (có nguồn) mà chưa sửa thì lưu lại vẫn giữ Đã xác nhận.
+    final sourceOnFile =
+        !_dirty &&
+        (existing?.status == DateStatus.confirmed ||
+            existing?.status == DateStatus.variant);
 
     Widget num(String key, String label, TextEditingController c) => Expanded(
       child: TextField(
@@ -227,6 +240,7 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
           onSelectionChanged: (v) => setState(() {
             _input = v.first;
             _chosen = null;
+            _dirty = true;
           }),
         ),
         const SizedBox(height: 8),
@@ -249,6 +263,7 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
             onChanged: (v) => setState(() {
               _leap = v ?? false;
               _chosen = null;
+              _dirty = true;
             }),
           ),
         if (needsRegion(_input, year)) ...[
@@ -275,6 +290,7 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
             onSelectionChanged: (v) => setState(() {
               _where = v.first;
               _chosen = null;
+              _dirty = true;
             }),
           ),
         ],
@@ -345,13 +361,15 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
           const SizedBox(height: 8),
           Text(
             key: const Key('death-status-preview'),
-            '${DeathDateStrings.statusOnSave}: ${DeathDateStrings.status(statusFor(outcome: outcome, chosen: chosen, source: _source, variant: _variant))}',
+            '${DeathDateStrings.statusOnSave}: ${DeathDateStrings.status(statusFor(outcome: outcome, chosen: chosen, source: _source, sourceOnFile: sourceOnFile, variant: _variant))}',
             style: theme.textTheme.titleMedium,
           ),
           const SizedBox(height: 12),
           FilledButton(
             key: const Key('death-save'),
-            onPressed: _saving ? null : () => _save(s, outcome, chosen, year!),
+            onPressed: _saving
+                ? null
+                : () => _save(outcome, chosen, year!, sourceOnFile),
             child: const Text(DeathDateStrings.save),
           ),
         ],
@@ -411,10 +429,10 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
   }
 
   Future<void> _save(
-    FamilySnapshot s,
     ConversionOutcome outcome,
     ConversionOption? chosen,
     int year,
+    bool sourceOnFile,
   ) async {
     setState(() => _saving = true);
     final r = await ref
@@ -430,6 +448,7 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
           region: _region,
           chosen: chosen,
           source: _source,
+          sourceOnFile: sourceOnFile,
           note: _note.text,
           confirmerId: _confirmer,
           variant: _variant,
@@ -438,8 +457,9 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
     setState(() {
       _saving = false;
       if (r is Ok) {
-        _source = null;
+        _source = null; // đã ghi; lần lưu sau dựa vào nguồn đã có
         _note.clear();
+        _dirty = false;
       }
     });
     ScaffoldMessenger.of(context).showSnackBar(

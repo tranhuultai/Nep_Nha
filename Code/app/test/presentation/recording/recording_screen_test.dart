@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
 import 'package:nepnha/app/paths.dart';
+import 'package:nepnha/app/router.dart';
 import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';
 import 'package:nepnha/presentation/recording/controller/recording_controller.dart';
 import 'package:nepnha/presentation/recording/ui/strings_vi.dart';
@@ -231,6 +232,35 @@ void main() {
     await t.pumpAndSettle();
     expect(find.byKey(const Key('rec-active')), findsNothing);
     expect(find.textContaining('bị gián đoạn'), findsOneWidget);
+  });
+
+  testWidgets('Rời màn giữa lúc ghi: phần đã ghi vẫn được lưu', (t) async {
+    final (c, _, _) = await _open(t, location: AppPaths.familyRules);
+    final before = _recordings(c).length;
+    await _tap(t, find.byKey(const Key('rules-record')));
+    await _pickTeller(t, 'Nguyễn Thị Hòa');
+    await _tap(t, find.byKey(const Key('rec-subject')));
+    await t.tap(find.text('Trần Văn Khang').last);
+    await t.pumpAndSettle();
+    await _tap(
+      t,
+      find
+          .byWidgetPredicate(
+            (w) => w is OutlinedButton && '${w.key}'.contains('rec-record-'),
+          )
+          .first,
+    );
+    await _tap(t, find.byKey(const Key('rec-consent-ok')));
+    expect(find.byKey(const Key('rec-active')), findsOneWidget);
+    c.read(routerProvider).pop();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('rec-active')), findsNothing);
+    final added = _recordings(c).skip(before).toList();
+    expect(added, hasLength(1));
+    expect(
+      (added.single.tellerId, added.single.consentRecorded),
+      (hoaId, true),
+    );
   });
 
   testWidgets('AC5: thẻ Nếp nhà liệt kê lời kể đã ghi', (t) async {

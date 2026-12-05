@@ -221,10 +221,23 @@ void main() {
     expect(_dd(c, locId)!.status, DateStatus.confirmed);
     expect(_dd(c, locId)!.lunarDate, const LunarDate(1980, 3, 5));
 
+    // Lưu lại khi chưa sửa ngày: nguồn đã ghi vẫn làm chứng.
+    expect(_preview(t), contains('Đã xác nhận'));
+    await _tap(t, find.byKey(const Key('death-save')));
+    expect(_dd(c, locId)!.status, DateStatus.confirmed);
+
     await _tap(t, find.byKey(const Key('death-variant')));
     expect(_preview(t), contains('Có dị bản'));
     await _tap(t, find.byKey(const Key('death-save')));
     expect(_dd(c, locId)!.status, DateStatus.variant);
+
+    // Sửa ngày thì nguồn cũ không còn làm chứng cho ngày mới.
+    await _tap(t, find.byKey(const Key('death-variant')));
+    await _date(t, day: 6, month: 3, year: 1980);
+    expect(_preview(t), contains('Cần xác nhận'));
+    await _tap(t, find.byKey(const Key('death-save')));
+    expect(_dd(c, locId)!.status, DateStatus.needsConfirmation);
+    expect(_preview(t), contains('Cần xác nhận'));
   });
 
   test('statusFor theo Hình 3.4', () {
@@ -244,5 +257,6 @@ void main() {
       statusFor(outcome: one, source: DateSourceKind.document, variant: true),
       DateStatus.variant,
     );
+    expect(statusFor(outcome: one, sourceOnFile: true), DateStatus.confirmed);
   });
 }

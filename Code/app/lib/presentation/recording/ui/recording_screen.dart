@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/failure_messages.dart';
@@ -30,18 +32,44 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
   bool _consentDone = false;
   bool _consentThis = false;
   bool _busy = false;
+  late final RecordingActions _actions;
 
   @override
   void initState() {
     super.initState();
+    _actions = ref.read(recordingActionsProvider);
     WidgetsBinding.instance.addObserver(this);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    if (_recordingPrompt != null) ref.read(recordingActionsProvider).stop();
+    // Rời màn giữa lúc ghi: vẫn lưu phần đã ghi, không để mất lời kể.
+    if (_recordingPrompt != null) unawaited(_finish());
     super.dispose();
+  }
+
+  /// Dừng ghi và lưu; null khi không có gì được ghi. Không đụng tới giao diện.
+  Future<Result<void>?> _finish() async {
+    final prompt = _recordingPrompt!;
+    final teller = _teller!;
+    final subject = _subject!;
+    final consent = _consentThis;
+    _watch.stop();
+    final seconds = _watch.elapsed.inSeconds;
+    final path = switch (await _actions.stop()) {
+      Ok(:final value) => value,
+      Err() => null,
+    };
+    if (path == null) return null;
+    return _actions.save(
+      tellerId: teller,
+      subjectId: subject,
+      promptId: prompt.isEmpty ? null : prompt,
+      tempPath: path,
+      consentRecorded: consent,
+      durationSeconds: seconds,
+    );
   }
 
   /// Có cuộc gọi hay rời ứng dụng giữa lúc ghi: dừng và giữ phần đã ghi.
@@ -83,7 +111,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
       if (ok != true) return;
     }
     setState(() => _busy = true);
-    final started = await ref.read(recordingActionsProvider).start();
+    final started = await _actions.start();
     if (!mounted) return;
     setState(() => _busy = false);
     switch (started) {
@@ -103,37 +131,18 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
   }
 
   Future<void> _stop({bool interrupted = false}) async {
-    final prompt = _recordingPrompt;
-    final teller = _teller;
-    final subject = _subject;
-    if (prompt == null || teller == null || subject == null) return;
-    _watch.stop();
+    if (_recordingPrompt == null) return;
+    final pending = _finish();
     setState(() {
       _recordingPrompt = null;
       _busy = true;
     });
-    final actions = ref.read(recordingActionsProvider);
-    final stopped = await actions.stop();
-    final path = switch (stopped) {
-      Ok(:final value) => value,
-      Err() => null,
-    };
-    if (path == null) {
-      if (mounted) setState(() => _busy = false);
-      _say(RecordingStrings.nothingRecorded);
-      return;
-    }
-    final saved = await actions.save(
-      tellerId: teller,
-      subjectId: subject,
-      promptId: prompt.isEmpty ? null : prompt,
-      tempPath: path,
-      consentRecorded: _consentThis,
-      durationSeconds: _watch.elapsed.inSeconds,
-    );
+    final saved = await pending;
     if (!mounted) return;
     setState(() => _busy = false);
     switch (saved) {
+      case null:
+        _say(RecordingStrings.nothingRecorded);
       case Ok():
         if (_consentThis) setState(() => _consentDone = true);
         _say(

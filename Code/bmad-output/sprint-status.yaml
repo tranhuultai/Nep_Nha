@@ -336,7 +336,8 @@ stories:
   - id: "2.8.death-date-entry"
     title: "Màn hình nhập ngày mất"
     epic_id: "epic-2"
-    status: backlog
+    status: review
+    note: "TV1 làm thay trong #67 (TC08, TC09)."
     file: "bmad-output/stories/2.8.death-date-entry.story.md"
     parallel_set: 5
     owner: "TV2"
@@ -488,7 +489,8 @@ stories:
   - id: "5.2.recording-screen"
     title: "Ghi âm lời kể có lời đồng ý"
     epic_id: "epic-5"
-    status: backlog
+    status: review
+    note: "TV1 làm thay trong #67; AC4 (TC10 máy thật) ngoài phạm vi, chỉ thử trên trình giả lập."
     file: "bmad-output/stories/5.2.recording-screen.story.md"
     parallel_set: 5
     owner: "TV2"

@@ -96,10 +96,12 @@ DeathDateCheck checkDeathDate({
 
 /// Trạng thái sẽ lưu (Hình 3.4): chỉ năm → Ước lượng; chưa chọn phương án hoặc
 /// chưa có nguồn → Cần xác nhận; có dị bản → Có dị bản; đủ → Đã xác nhận.
+/// [sourceOnFile]: đã ghi nguồn cho đúng ngày này từ lần lưu trước.
 DateStatus statusFor({
   required ConversionOutcome outcome,
   ConversionOption? chosen,
   DateSourceKind? source,
+  bool sourceOnFile = false,
   bool variant = false,
 }) {
   if (outcome.estimated) return DateStatus.estimated;
@@ -107,7 +109,9 @@ DateStatus statusFor({
       chosen ?? (outcome.options.length == 1 ? outcome.options.first : null);
   if (pick == null) return DateStatus.needsConfirmation;
   if (variant) return DateStatus.variant;
-  return source == null ? DateStatus.needsConfirmation : DateStatus.confirmed;
+  return source == null && !sourceOnFile
+      ? DateStatus.needsConfirmation
+      : DateStatus.confirmed;
 }
 
 /// Gia phả hiện tại cho màn ngày mất.
@@ -141,6 +145,7 @@ class DeathDateActions {
     Region? region,
     ConversionOption? chosen,
     DateSourceKind? source,
+    bool sourceOnFile = false,
     String? note,
     String? confirmerId,
     bool variant = false,
@@ -149,6 +154,7 @@ class DeathDateActions {
       outcome: outcome,
       chosen: chosen,
       source: source,
+      sourceOnFile: sourceOnFile,
       variant: variant,
     );
     final pick =
