@@ -97,6 +97,12 @@ or delete past entries — supersede them with a new entry that references the o
 - **Supersedes:** owner TV2 của 5 story trên (2026-11-28).
 
 
+### 2026-12-04 — K16: ẩn tên người còn sống trong chữ tự do khi xuất cho họ hàng
+- **Decision:** `ExportPolicy.forRelatives` thay họ tên đầy đủ của người còn sống (từ hai chữ trở lên, không phân biệt hoa thường) bằng "(đã ẩn)" trong tiểu sử, quê, nơi an táng của người đã khuất, ghi chú nguồn ngày và quy tắc riêng. Áp dụng chung cho PDF (8.4) và tệp "Gửi họ hàng" (8.3).
+- **Rationale:** Báo cáo đánh giá 30/11 (K16): chữ tự do có thể nhắc người còn sống, trái NFR-006/ADR-014. Không bắt được biệt danh, tên gọi tắt; người dùng vẫn cần tự đọc lại trước khi gửi.
+- **Made by:** TV1. **Có hiệu lực khi TV2 approve và merge PR này.**
+- **Supersedes:** không.
+
 ### 2026-12-04 — 5.1 AC1: missing_item của câu gợi ý 14, 15
 - **Decision:** Câu 14 ("Anh chị em của ... ai lớn ai nhỏ?") và 15 ("Nhà mình có gia phả viết tay không, ai đang giữ?") gắn `missing_item: homeland`. Câu 7, 8 dùng ô `{{doi_tuong}}` cho "[Ông] bà". Bỏ các dòng `TODO(người soạn)` trong `content/prompts.yaml`.
 - **Rationale:** Bảng C.1 (ThuyetMinhChiTiet, Phụ lục C) ghi mục lấp của câu 14, 15 là "Thứ bậc trong gia phả", "Nguồn của gia phả", không thuộc 6 mục mà AC1 cho phép; bỏ hai câu thì còn 14 câu, dưới mức ≥ 15 của AC1. `homeland` là mục của nhóm "Gia phả, quê gốc, nơi an táng" chứa hai câu này. Lời 16 câu đã đối chiếu với Bảng C.1, khớp nguyên văn.
