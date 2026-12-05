@@ -109,3 +109,9 @@ or delete past entries — supersede them with a new entry that references the o
 - **Made by:** TV1. **Chờ TV2 xác nhận** qua review PR.
 - **Supersedes:** ghi chú TODO trong `content/prompts.yaml` (2026-11-29).
 
+
+### 2026-12-05 — K18: `toLunar` ngoài 1900–2100
+- **Decision:** Giữ `toLunar` ném `RangeError` ngoài 1900–2100 (lỗi lập trình, đã ghi trong doc). Mọi chỗ gọi nhận ngày từ ngoài phải tự chặn trước: `LunarCalendarService` (trả `InvalidLunarDate.outOfSupportedRange`), `gioSchedule`, `RitualService`, lịch nếp nhà (rỗng), màn Lịch (kẹp tháng 1901–2099), Hôm nay (báo "ngoài khoảng năm hỗ trợ"). Test: `today_out_of_range_test.dart`, `family_rules_edge_test.dart`.
+- **Rationale:** Báo cáo đánh giá 30/11 (K18) ghi lệch ADR-006. Đổi chữ ký `toLunar` sang `Result` kéo theo mọi chỗ gọi trong lõi sát hạn nộp; lỗi chỉ xảy ra khi đồng hồ máy sai năm, nên chặn ở ranh giới là đủ để không ném qua ranh giới lớp.
+- **Made by:** TV1. **Có hiệu lực khi TV2 approve và merge PR này.**
+- **Supersedes:** không.

@@ -27,7 +27,9 @@ class TodayScreen extends ConsumerWidget {
         AsyncError(:final error) => Center(
           child: Padding(
             padding: const EdgeInsets.all(16),
-            child: Text(failureMessage(Unknown(error))),
+            child: Text(
+              failureMessage(error is NepNhaFailure ? error : Unknown(error)),
+            ),
           ),
         ),
         _ => const Center(child: CircularProgressIndicator()),

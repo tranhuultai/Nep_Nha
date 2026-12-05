@@ -45,6 +45,10 @@ Future<TodayView> todayController(Ref ref) async {
   final snapshot = await ref.watch(familyRulesSnapshotProvider.future);
   final schedule = await ref.watch(familyScheduleProvider.future);
   final allowed = await ref.watch(notificationsAllowedProvider.future);
+  // toLunar ném RangeError ngoài 1900–2100: báo lỗi có kiểu thay vì lỗi lập trình (K18, ADR-006).
+  if (today.year < 1900 || today.year > 2100) {
+    throw const InvalidLunarDate(InvalidLunarDateReason.outOfSupportedRange);
+  }
   final lunar = toLunar(today, CalendarTz.utc7);
 
   bool fromToday(SolarDate d) => d.compareTo(today) >= 0;
