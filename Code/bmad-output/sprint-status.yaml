@@ -9,7 +9,7 @@
 project_name: "Nếp Nhà"
 track: "Enterprise"
 generated_at: "2026-11-28T14:34:38Z"
-last_updated: "2026-11-28T14:34:38Z"
+last_updated: "2026-12-05T12:00:00Z"
 
 epics:
   - id: "epic-1"
@@ -25,7 +25,7 @@ epics:
   - id: "epic-2"
     title: "Gia phả và ngày mất theo lịch đúng thời kỳ"
     description: "Dựng gia phả nhiều đời và nhập ngày mất được đổi theo lịch của đúng thời kỳ và vùng."
-    status: backlog
+    status: in-progress
     story_ids:
       - "2.1.lunar-converter"
       - "2.2.can-chi-solar-terms"
@@ -38,7 +38,7 @@ epics:
   - id: "epic-3"
     title: "Lịch giỗ, lễ tết, nhắc và nếp nhà"
     description: "Tự sinh lịch giỗ 20 năm, lễ tết, nhắc trước 7/3/1/0 ngày và áp nếp nhà."
-    status: backlog
+    status: done
     story_ids:
       - "3.1.gio-scheduler"
       - "3.2.today-calendar-screens"
@@ -47,7 +47,7 @@ epics:
   - id: "epic-4"
     title: "Xưng hô theo vai vế và vùng miền"
     description: "Tính cách xưng hô hai chiều kèm giải thích, theo miền Bắc hoặc Nam."
-    status: backlog
+    status: in-progress
     story_ids:
       - "4.1.kinship-path-finder"
       - "4.2.kinship-address-rules"
@@ -55,7 +55,7 @@ epics:
   - id: "epic-5"
     title: "Lời kể và lời dặn của ông bà"
     description: "Ghi âm lời kể theo câu hỏi gợi ý, gắn đúng người, có lời đồng ý."
-    status: backlog
+    status: in-progress
     story_ids:
       - "5.1.prompt-service"
       - "5.2.recording-screen"
@@ -77,7 +77,7 @@ epics:
   - id: "epic-7"
     title: "Văn khấn tự điền danh xưng"
     description: "Soạn văn khấn từ mẫu bậc B, tự điền ngày âm, can chi, danh xưng trong phạm vi đã kiểm."
-    status: backlog
+    status: in-progress
     story_ids:
       - "7.1.ritual-templates-crosscheck"
       - "7.2.ritual-service"
@@ -85,7 +85,7 @@ epics:
   - id: "epic-8"
     title: "Xuất sổ gia phả và tệp .nepnha"
     description: "Xuất PDF và .nepnha hai chế độ, ẩn người còn sống khi gửi họ hàng."
-    status: backlog
+    status: done
     story_ids:
       - "8.1.export-policy"
       - "8.2.merge-detector"
@@ -94,7 +94,7 @@ epics:
   - id: "epic-9"
     title: "Sao lưu, bảo mật và xóa tài khoản"
     description: "Sao lưu/khôi phục lên Firestore, luật bảo mật được kiểm thử, xóa tài khoản."
-    status: backlog
+    status: in-progress
     story_ids:
       - "9.1.firestore-backup-restore"
       - "9.2.firestore-rules-tests"
