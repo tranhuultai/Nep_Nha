@@ -6,7 +6,7 @@
 # kind: card (viết thường) | variant (không dấu, sai chính tả nhẹ, câu về gia đình) | fortune | none.
 # topic: 6 chủ đề đăng ký (FR-010): tho-cung-to-tien, le-tet, ban-tho, le-vat, van-khan, xung-ho;
 #   ranh-gioi cho câu về ranh giới nội dung; ngoai-pham-vi cho câu không thuộc chủ đề nào.
-#   Lễ tết, lễ vật chưa có thẻ đã duyệt nên câu của hai chủ đề này mong đợi no_sourced_answer.
+#   Từ 06/12 có 5 thẻ Lễ vật, 5 thẻ Lễ tết đã duyệt; câu về lễ tết chưa có thẻ (Đoan ngọ, Trung thu…) vẫn mong đợi no_sourced_answer.
 questions:
   # --- Bàn thờ
   - {q: "Bàn thờ ông bà thường bày những thứ gì?", expect: ban-tho-01, kind: card, topic: ban-tho}
@@ -24,6 +24,13 @@ questions:
   - {q: "Ngày tiên thường khác chính kỵ thế nào?", expect: tho-cung-to-tien-05, kind: card, topic: tho-cung-to-tien}
   - {q: "Tiểu tường và đại tường là lễ gì?", expect: tho-cung-to-tien-06, kind: card, topic: tho-cung-to-tien}
   - {q: "Giỗ đầu làm vào lúc nào?", expect: tho-cung-to-tien-06, kind: card, topic: tho-cung-to-tien}
+  # --- Lễ vật, lễ tết (thẻ duyệt 06/12)
+  - {q: "Mâm ngũ quả ngày Tết gồm những quả gì?", expect: le-vat-02, kind: card, topic: le-vat}
+  - {q: "Lễ vật cúng Rằm tháng Bảy gồm những gì?", expect: le-tet-05, kind: card, topic: le-vat}
+  - {q: "Đám cưới nhà trai cần mang lễ vật gì?", expect: le-vat-05, kind: card, topic: le-vat}
+  - {q: "Cúng ông Công ông Táo ngày 23 tháng Chạp thế nào?", expect: le-tet-03, kind: card, topic: le-tet}
+  - {q: "Đêm giao thừa cúng ngoài trời hay trong nhà?", expect: le-tet-02, kind: card, topic: le-tet}
+  - {q: "Lễ Vu lan là ngày nào?", expect: le-tet-05, kind: card, topic: le-tet}
   # --- Văn khấn
   - {q: "Cúng gia tiên cần chuẩn bị lễ gì?", expect: van-khan-01, kind: card, topic: van-khan}
   - {q: "Không thuộc văn khấn thì khấn nôm được không?", expect: van-khan-02, kind: card, topic: van-khan}
@@ -69,13 +76,13 @@ questions:
   - {q: "nam nay co phai cung sao giai han khong", expect: refused, kind: fortune, topic: ranh-gioi}
 
   # --- Chưa có thẻ nào phù hợp (AC3): không được trả lời
-  - {q: "Mâm ngũ quả ngày Tết gồm những quả gì?", expect: no_sourced_answer, kind: none, topic: le-vat}
-  - {q: "Lễ vật cúng Rằm tháng Bảy gồm những gì?", expect: no_sourced_answer, kind: none, topic: le-vat}
-  - {q: "Đám cưới nhà trai cần mang lễ vật gì?", expect: no_sourced_answer, kind: none, topic: le-vat}
-  - {q: "Cúng ông Công ông Táo ngày 23 tháng Chạp thế nào?", expect: no_sourced_answer, kind: none, topic: le-tet}
-  - {q: "Đêm giao thừa cúng ngoài trời hay trong nhà?", expect: no_sourced_answer, kind: none, topic: le-tet}
   - {q: "Tết Đoan ngọ cúng những gì?", expect: no_sourced_answer, kind: none, topic: le-tet}
-  - {q: "Lễ Vu lan là ngày nào?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Tết Trung thu bày cỗ trông trăng thế nào?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Tết Đoan ngọ ăn những món gì?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Tết Trùng cửu mồng chín tháng chín là gì?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Cúng tân gia khi về nhà mới cần gì?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
+  - {q: "Lễ thôi nôi cho bé một tuổi làm sao?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
+  - {q: "Lễ cúng đất đai cuối năm làm thế nào?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
   - {q: "Cúng đầy tháng cho em bé thế nào?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
   - {q: "Làm giấy khai sinh cho con ở đâu?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
   - {q: "Hôm nay thời tiết thế nào?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}

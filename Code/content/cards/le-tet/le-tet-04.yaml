@@ -9,6 +9,7 @@ answer: >-
   nhà nhân dịp ấy đi tảo mộ, tức là thăm mộ người trước, "cỏ rậm thì phát cho quang, đất khuyết thì
   đắp bồi lên", rồi về làm cỗ cúng gia tiên.
 author: Trần Hữu Tài
+reviewed_by: Trần Hữu Tài (tự duyệt)
 sources:
   - tier: B
     title: Việt Nam phong tục (Phan Kế Bính)
@@ -28,8 +29,10 @@ revisions:
     summary: Soạn lần đầu
   - date: "2026-12-06"
     summary: Viết lại bằng lời mình các đoạn sát nguyên văn; đối chiếu lại trang với bản Wikisource
+  - date: "2026-12-06"
+    summary: Sửa câu hỏi mẫu sau hiệu chỉnh bộ câu 6.2 (không đổi câu trả lời)
 sample_questions:
   - Tảo mộ vào dịp nào?
   - Tết Hàn thực cúng bánh gì?
   - Thanh minh đi tảo mộ làm những việc gì?
-  - Mồng ba tháng ba là tết gì?
+  - Tết bánh trôi bánh chay là tết nào?
