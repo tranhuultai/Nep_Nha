@@ -19,6 +19,13 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — Bỏ khảo sát, kiểm thử chấp nhận với người dùng và thử máy thật
+- **Decision:** Không làm 10.3 (5 người thử, 10 phiếu SUS), 10.6 (100 phiếu, 8 phỏng vấn), 10.7 (tổng hợp H1–H7). Phần máy thật 3 hãng của TC16 (story 3.3, 10.4) cũng ngoài phạm vi; TC16 chỉ kiểm trên trình giả lập. NFR-005 và H1–H7 ghi "không đánh giá" trong báo cáo, không điền số liệu.
+- **Rationale:** Giảng viên chấm qua buổi demo trên laptop bằng trình giả lập; ứng dụng chưa đưa cho người dùng thật. Không có người dùng thật thì không có số liệu thật để điền, và không được tự tạo số liệu.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026. **Chờ TV2 xác nhận** qua review PR.
+- **Supersedes:** AC của 10.3, 10.6, 10.7 và phần máy thật của TC16 (2026-11-28).
+
+
 ### 2026-11-28 — Parallel plan: maxParallel = 2, 4 wave theo tuần, kịch bản A/B
 - **Decision:** Mỗi lúc chạy 1 story của TV1 + 1 story của TV2, xếp theo 4 wave tuần (W1–W4). Kịch bản A (S2 đạt) xong 19/12 (TV1) và 21/12 (TV2), dự phòng 20 % để riêng. Kịch bản B (S2 chưa làm) xong 2–4/1/2027, nên phải báo giảng viên trong tuần đầu. Phụ thuộc mềm: 3.2 → 3.1 (dùng bản giả); 6.5–6.10 → 6.1 (soạn trước). 10.1 không chờ 3.4. Merge theo ADR-015 (PR vào main), không dùng nhánh integration/wave-N. Không story nào bị hoãn vì thiếu scope.
 - **Rationale:** Script `plan-parallel-waves.py` của plugin bỏ qua dependencies khai báo và không biết chủ của story (ra 30 wave), nên dùng bộ xếp lịch 2 làn có kiểm scope.
