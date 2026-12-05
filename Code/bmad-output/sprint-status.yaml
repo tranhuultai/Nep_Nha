@@ -9,7 +9,7 @@
 project_name: "Nếp Nhà"
 track: "Enterprise"
 generated_at: "2026-11-28T14:34:38Z"
-last_updated: "2026-11-28T14:34:38Z"
+last_updated: "2026-12-05T16:00:00+07:00"
 
 epics:
   - id: "epic-1"
@@ -146,7 +146,8 @@ stories:
   - id: "1.2.core-contracts"
     title: "Hợp đồng lõi: model, ports, Result"
     epic_id: "epic-1"
-    status: ready-for-dev
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/1.2.core-contracts.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -198,7 +199,8 @@ stories:
   - id: "1.4.auth-email"
     title: "Đăng ký, đăng nhập, quên mật khẩu"
     epic_id: "epic-1"
-    status: backlog
+    status: done
+    note: "TV1 làm thay trong #58 (đóng #46, #47); chạy với Firebase Emulator."
     file: "bmad-output/stories/1.4.auth-email.story.md"
     parallel_set: 2
     owner: "TV2"
@@ -217,7 +219,8 @@ stories:
   - id: "2.1.lunar-converter"
     title: "Bộ đổi dương ↔ âm có tham số múi giờ"
     epic_id: "epic-2"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/2.1.lunar-converter.story.md"
     parallel_set: 2
     owner: "TV1"
@@ -234,7 +237,8 @@ stories:
   - id: "2.5.family-graph"
     title: "FamilyGraph: đời, nhánh, thêm nhanh theo quan hệ"
     epic_id: "epic-2"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/2.5.family-graph.story.md"
     parallel_set: 2
     owner: "TV1"
@@ -248,7 +252,8 @@ stories:
   - id: "2.2.can-chi-solar-terms"
     title: "Can chi và tiết khí"
     epic_id: "epic-2"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/2.2.can-chi-solar-terms.story.md"
     parallel_set: 3
     owner: "TV1"
@@ -264,7 +269,8 @@ stories:
   - id: "2.3.era-rules-death-conversion"
     title: "Chọn lịch theo thời kỳ, vùng cho ngày mất"
     epic_id: "epic-2"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh. Nguồn đối chiếu 1900–1975 còn chờ người soạn (docs/modules/core-calendar.md)."
     file: "bmad-output/stories/2.3.era-rules-death-conversion.story.md"
     parallel_set: 3
     owner: "TV1"
@@ -279,7 +285,8 @@ stories:
   - id: "2.6.family-tree-screen"
     title: "Màn hình Gia phả theo đời, theo nhánh"
     epic_id: "epic-2"
-    status: backlog
+    status: done
+    note: "TV1 làm thay trong #58; tên đời theo cửu tộc ở #61."
     file: "bmad-output/stories/2.6.family-tree-screen.story.md"
     parallel_set: 3
     owner: "TV2"
@@ -294,7 +301,8 @@ stories:
   - id: "2.4.calendar-sweep-answer-key"
     title: "Bộ kiểm thử quét 1900–2100 và bộ ca có đáp án"
     epic_id: "epic-2"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/2.4.calendar-sweep-answer-key.story.md"
     parallel_set: 4
     owner: "TV1"
@@ -311,7 +319,8 @@ stories:
   - id: "2.7.person-profile-quick-add"
     title: "Hồ sơ người và thêm nhanh theo quan hệ"
     epic_id: "epic-2"
-    status: backlog
+    status: done
+    note: "TV1 làm thay trong #58 (TC07, #52)."
     file: "bmad-output/stories/2.7.person-profile-quick-add.story.md"
     parallel_set: 4
     owner: "TV2"
@@ -343,7 +352,8 @@ stories:
   - id: "3.1.gio-scheduler"
     title: "GioScheduler, lễ tết và ReminderPlanner"
     epic_id: "epic-3"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/3.1.gio-scheduler.story.md"
     parallel_set: 4
     owner: "TV1"
@@ -359,7 +369,8 @@ stories:
   - id: "3.2.today-calendar-screens"
     title: "Màn hình Hôm nay và Lịch tháng"
     epic_id: "epic-3"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/3.2.today-calendar-screens.story.md"
     parallel_set: 5
     owner: "TV1"
@@ -376,7 +387,8 @@ stories:
   - id: "3.3.reminders-ics-invite"
     title: "Nhắc, thêm vào lịch, lời mời giỗ"
     epic_id: "epic-3"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh. TC16 chỉ kiểm trên trình giả lập (quyết định 05/12, #56)."
     file: "bmad-output/stories/3.3.reminders-ics-invite.story.md"
     parallel_set: 5
     owner: "TV1"
@@ -394,7 +406,8 @@ stories:
   - id: "3.4.family-rules-screen"
     title: "Màn hình Nếp nhà (quy tắc giỗ)"
     epic_id: "epic-3"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/3.4.family-rules-screen.story.md"
     parallel_set: 5
     owner: "TV1"
@@ -409,7 +422,8 @@ stories:
   - id: "4.1.kinship-path-finder"
     title: "Tìm đường quan hệ giữa hai người"
     epic_id: "epic-4"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/4.1.kinship-path-finder.story.md"
     parallel_set: 3
     owner: "TV1"
@@ -424,7 +438,8 @@ stories:
   - id: "4.2.kinship-address-rules"
     title: "Luật xưng hô Bắc/Nam và giải thích"
     epic_id: "epic-4"
-    status: backlog
+    status: in-progress
+    note: "Mã đã merge (gồm K2). Đáp án Bảng 5.2 ngoài thím/mợ/chú/dượng và bộ cặp pending_crosscheck chờ đối chiếu sách bậc B (7.1)."
     file: "bmad-output/stories/4.2.kinship-address-rules.story.md"
     parallel_set: 4
     owner: "TV1"
@@ -441,7 +456,8 @@ stories:
   - id: "4.3.kinship-screen"
     title: "Màn hình Xưng hô"
     epic_id: "epic-4"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/4.3.kinship-screen.story.md"
     parallel_set: 5
     owner: "TV1"
@@ -456,7 +472,8 @@ stories:
   - id: "5.1.prompt-service"
     title: "Câu hỏi gợi ý và thứ tự theo mục còn thiếu"
     epic_id: "epic-5"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh. K10 nối xưng hô, câu 14–15 đã gắn missing_item (#39)."
     file: "bmad-output/stories/5.1.prompt-service.story.md"
     parallel_set: 2
     owner: "TV1"
@@ -499,7 +516,8 @@ stories:
   - id: "6.5.cards-tho-cung-to-tien"
     title: "5 thẻ chủ đề Thờ cúng tổ tiên"
     epic_id: "epic-6"
-    status: ready-for-dev
+    status: in-progress
+    note: "6 thẻ đã soạn, chờ người duyệt (reviewed_by trống nên chưa phát hành)."
     file: "bmad-output/stories/6.5.cards-tho-cung-to-tien.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -512,7 +530,8 @@ stories:
   - id: "6.6.cards-van-khan"
     title: "5 thẻ chủ đề Văn khấn"
     epic_id: "epic-6"
-    status: ready-for-dev
+    status: in-progress
+    note: "5 thẻ đã soạn, chờ người duyệt."
     file: "bmad-output/stories/6.6.cards-van-khan.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -525,7 +544,8 @@ stories:
   - id: "6.7.cards-xung-ho"
     title: "5 thẻ chủ đề Cách xưng hô"
     epic_id: "epic-6"
-    status: ready-for-dev
+    status: in-progress
+    note: "6 thẻ đã soạn, chờ người duyệt."
     file: "bmad-output/stories/6.7.cards-xung-ho.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -551,7 +571,8 @@ stories:
   - id: "6.9.cards-ban-tho"
     title: "5 thẻ chủ đề Bàn thờ"
     epic_id: "epic-6"
-    status: ready-for-dev
+    status: in-progress
+    note: "5 thẻ đã soạn, chờ người duyệt."
     file: "bmad-output/stories/6.9.cards-ban-tho.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -577,7 +598,8 @@ stories:
   - id: "6.1.content-pipeline"
     title: "Pipeline nội dung và cổng phát hành"
     epic_id: "epic-6"
-    status: backlog
+    status: in-progress
+    note: "Pipeline, cổng phát hành, kiểm schema đã merge (#57 tự duyệt). AC4: thẻ ranh giới chờ người duyệt."
     file: "bmad-output/stories/6.1.content-pipeline.story.md"
     parallel_set: 2
     owner: "TV1"
@@ -599,7 +621,8 @@ stories:
   - id: "6.3.qa-service"
     title: "QaService: chuẩn hóa, từ chối, khớp, gợi ý"
     epic_id: "epic-6"
-    status: backlog
+    status: in-progress
+    note: "Mã đã merge (gồm K1). AC3, AC4 hiệu chỉnh ngưỡng chờ bộ câu 6.2 và thẻ đã duyệt."
     file: "bmad-output/stories/6.3.qa-service.story.md"
     parallel_set: 3
     owner: "TV1"
@@ -616,7 +639,8 @@ stories:
   - id: "6.4.customs-screen"
     title: "Màn hình Phong tục và ContentRepository"
     epic_id: "epic-6"
-    status: backlog
+    status: in-progress
+    note: "Màn đã merge. Trống cho tới khi có thẻ đã duyệt; AC5 đo p95 trên máy thật bỏ (chỉ demo trình giả lập)."
     file: "bmad-output/stories/6.4.customs-screen.story.md"
     parallel_set: 4
     owner: "TV1"
@@ -632,6 +656,7 @@ stories:
     title: "3 mẫu văn khấn bậc B và đối chiếu xưng hô"
     epic_id: "epic-7"
     status: backlog
+    note: "Chưa có mẫu văn khấn đối chiếu sách in bậc B."
     file: "bmad-output/stories/7.1.ritual-templates-crosscheck.story.md"
     parallel_set: 5
     owner: "TV1"
@@ -647,7 +672,8 @@ stories:
   - id: "7.2.ritual-service"
     title: "RitualService tự điền danh xưng"
     epic_id: "epic-7"
-    status: backlog
+    status: in-progress
+    note: "Mã đã merge. AC2 chạy lại bảng danh xưng sau 7.1."
     file: "bmad-output/stories/7.2.ritual-service.story.md"
     parallel_set: 6
     owner: "TV1"
@@ -663,7 +689,8 @@ stories:
   - id: "7.3.ritual-screen"
     title: "Màn hình Văn khấn"
     epic_id: "epic-7"
-    status: backlog
+    status: in-progress
+    note: "Màn đã merge; báo chưa có mẫu đã kiểm chứng nguồn cho tới khi có 7.1."
     file: "bmad-output/stories/7.3.ritual-screen.story.md"
     parallel_set: 7
     owner: "TV1"
@@ -677,7 +704,8 @@ stories:
   - id: "8.1.export-policy"
     title: "ExportPolicy ẩn người còn sống"
     epic_id: "epic-8"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh. K16 ẩn tên trong chữ tự do."
     file: "bmad-output/stories/8.1.export-policy.story.md"
     parallel_set: 2
     owner: "TV1"
@@ -691,7 +719,8 @@ stories:
   - id: "8.2.merge-detector"
     title: "Phát hiện người trùng khi nhập"
     epic_id: "epic-8"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/8.2.merge-detector.story.md"
     parallel_set: 3
     owner: "TV1"
@@ -706,7 +735,8 @@ stories:
   - id: "8.3.nepnha-archive"
     title: "Xuất, nhập tệp .nepnha hai chế độ"
     epic_id: "epic-8"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/8.3.nepnha-archive.story.md"
     parallel_set: 4
     owner: "TV1"
@@ -724,7 +754,8 @@ stories:
   - id: "8.4.pdf-book-export"
     title: "Xuất Sổ gia phả – nếp nhà PDF"
     epic_id: "epic-8"
-    status: backlog
+    status: done
+    note: "Đã merge vào main, CI xanh."
     file: "bmad-output/stories/8.4.pdf-book-export.story.md"
     parallel_set: 5
     owner: "TV1"
@@ -742,7 +773,8 @@ stories:
   - id: "9.1.firestore-backup-restore"
     title: "Sao lưu, khôi phục Cloud Firestore"
     epic_id: "epic-9"
-    status: backlog
+    status: done
+    note: "TV1 làm thay trong #58 (TC03, TC04)."
     file: "bmad-output/stories/9.1.firestore-backup-restore.story.md"
     parallel_set: 3
     owner: "TV2"
@@ -760,7 +792,8 @@ stories:
   - id: "9.2.firestore-rules-tests"
     title: "Luật Firestore và kiểm thử trên Emulator"
     epic_id: "epic-9"
-    status: backlog
+    status: in-progress
+    note: "Luật và 10 test Emulator đã merge (#58). AC4 deploy chưa làm vì chưa có dự án Firebase."
     file: "bmad-output/stories/9.2.firestore-rules-tests.story.md"
     parallel_set: 4
     owner: "TV2"
@@ -775,7 +808,8 @@ stories:
   - id: "9.3.delete-account"
     title: "Xóa tài khoản trong ứng dụng"
     epic_id: "epic-9"
-    status: backlog
+    status: done
+    note: "TV1 làm thay trong #58 (TC06)."
     file: "bmad-output/stories/9.3.delete-account.story.md"
     parallel_set: 4
     owner: "TV2"
@@ -790,7 +824,8 @@ stories:
   - id: "10.6.survey-interviews"
     title: "Khảo sát 100 phiếu, phỏng vấn 8 người"
     epic_id: "epic-10"
-    status: ready-for-dev
+    status: backlog
+    note: "Bỏ theo quyết định 05/12 (#56)."
     file: "bmad-output/stories/10.6.survey-interviews.story.md"
     parallel_set: 1
     owner: "TV1"
@@ -815,7 +850,8 @@ stories:
   - id: "10.4.cross-test-tv2-features"
     title: "Kiểm thử chéo phần TV2"
     epic_id: "epic-10"
-    status: backlog
+    status: done
+    note: "Báo cáo 11/11 đạt (#55). TV2 cần chạy lại TC16, TC20, TC22 và các ca của #58."
     file: "bmad-output/stories/10.4.cross-test-tv2-features.story.md"
     parallel_set: 6
     owner: "TV1"
@@ -876,7 +912,8 @@ stories:
   - id: "10.8.docs-core-modules"
     title: "Tài liệu mô-đun lõi"
     epic_id: "epic-10"
-    status: backlog
+    status: done
+    note: "Cập nhật theo mã 05/12 ở #62."
     file: "bmad-output/stories/10.8.docs-core-modules.story.md"
     parallel_set: 7
     owner: "TV1"
@@ -903,6 +940,7 @@ stories:
     title: "Kiểm thử chấp nhận và SUS"
     epic_id: "epic-10"
     status: backlog
+    note: "Bỏ theo quyết định 05/12 (#56): không có người dùng thật, chỉ demo trên trình giả lập."
     file: "bmad-output/stories/10.3.acceptance-sus.story.md"
     parallel_set: 8
     owner: "TV1"
@@ -931,6 +969,7 @@ stories:
     title: "Tổng hợp giả thuyết H1–H7"
     epic_id: "epic-10"
     status: backlog
+    note: "Bỏ theo quyết định 05/12 (#56)."
     file: "bmad-output/stories/10.7.hypotheses-summary.story.md"
     parallel_set: 9
     owner: "TV1"
