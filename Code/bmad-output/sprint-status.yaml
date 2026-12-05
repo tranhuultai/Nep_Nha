@@ -507,7 +507,8 @@ stories:
   - id: "6.2.qa-test-question-set"
     title: "Bộ ≥ 60 câu hỏi thử có đáp án"
     epic_id: "epic-6"
-    status: ready-for-dev
+    status: review
+    note: "TV1 lập thay (61 câu). AC độc lập CHƯA đạt: chờ TV2 thêm câu hoặc duyệt miễn trừ (decision-log 05/12)."
     file: "bmad-output/stories/6.2.qa-test-question-set.story.md"
     parallel_set: 1
     owner: "TV2"
@@ -624,8 +625,8 @@ stories:
   - id: "6.3.qa-service"
     title: "QaService: chuẩn hóa, từ chối, khớp, gợi ý"
     epic_id: "epic-6"
-    status: in-progress
-    note: "Mã đã merge (gồm K1). AC3, AC4 hiệu chỉnh ngưỡng chờ bộ câu 6.2 và thẻ đã duyệt."
+    status: review
+    note: "Mã đã merge (gồm K1). AC3, AC4: hiệu chỉnh trên bộ 6.2, giữ 0,6/0,34 (decision-log 05/12)."
     file: "bmad-output/stories/6.3.qa-service.story.md"
     parallel_set: 3
     owner: "TV1"

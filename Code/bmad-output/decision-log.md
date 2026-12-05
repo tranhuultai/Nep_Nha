@@ -19,6 +19,12 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — 6.2 do TV1 lập; 6.3 giữ ngưỡng 0,6 và 0,34 sau hiệu chỉnh
+- **Decision:** Bộ câu thử `packages/nepnha_core/test/qa/fixtures/questions.yaml` (61 câu: 40 câu có thẻ, trong đó 12 câu viết khác mẫu; 10 câu bói toán, xem ngày; 11 câu chưa có thẻ, gồm lễ tết và lễ vật) do TV1 lập thay TV2. Hiệu chỉnh trên `content.db` 23 thẻ: giữ `answerThreshold = 0,6`, `suggestThreshold = 0,34`. Test `app/test/features/customs/qa_question_set_test.dart` chạy QaService thật trên bộ này.
+- **Rationale:** Kết quả với 0,6/0,34: 10/10 câu bói toán bị từ chối; 0/11 câu chưa có thẻ được trả lời (độ khớp cao nhất 0,588; câu nào khớp 0,34–0,6 thì được gợi ý theo AC1, còn lại NoSourcedAnswer); 0 câu trả lời nhầm thẻ; 40 câu có thẻ: 29 trả lời đúng, 11 gợi ý có thẻ đúng, 0 trượt. Câu đúng thấp nhất được trả lời 0,625, câu chưa có thẻ cao nhất 0,588: mọi ngưỡng trong (0,588; 0,625] cho cùng kết quả, nên giữ 0,6. Biên chỉ khoảng 0,01: thêm thẻ hay câu mẫu thì chạy lại test này trước khi đổi ngưỡng.
+- **Made by:** TV1. **Lệch AC 6.2:** người lập bộ câu không độc lập với người soạn thẻ (TV1); câu được viết lại bằng lời khác, test chặn chép nguyên câu mẫu (trừ câu ví dụ "Cách cúng sao giải hạn?" của AC2). AC này CHƯA đạt: 6.2 giữ ở review cho tới khi TV2 thêm câu do mình viết vào cùng tệp (test tự kiểm) hoặc chủ dự án duyệt miễn trừ trong PR #69.
+- **Supersedes:** ghi chú "AC3, AC4 hiệu chỉnh ngưỡng chờ bộ câu 6.2" ở sprint-status (2026-12-05).
+
 ### 2026-12-05 — 5.2 AC4 (TC10 trên máy thật) thử trên trình giả lập
 - **Decision:** AC4 của 5.2 kiểm trên trình giả lập Android (micro ảo của emulator): xin quyền lúc bấm Ghi, từ chối thì hiện hướng dẫn, ghi, dừng, lưu vào `files/media`, xóa tệp tạm, nghe lại. Không ghi "đạt trên máy thật". Story 5.2 không lên done chỉ nhờ mục này; người duyệt PR #67 (TV2) xác nhận hoặc bác.
 - **Rationale:** Áp dụng mục "Bỏ … thử máy thật" (05/12, bên dưới) cho TC10: buổi chấm là demo trên laptop với trình giả lập, nhóm không có máy thật để thử. Các nhánh lỗi (gián đoạn, rời màn giữa lúc ghi, chép tệp lỗi, lưu lỗi) có test tự động với micro giả.
