@@ -21,7 +21,30 @@ class TodayScreen extends ConsumerWidget {
     final data = ref.watch(todayControllerProvider);
     return Scaffold(
       key: const Key('stub-today'),
-      appBar: AppBar(title: const Text(TodayStrings.title)),
+      appBar: AppBar(
+        title: const Text(TodayStrings.title),
+        actions: [
+          PopupMenuButton<String>(
+            key: const Key('today-menu'),
+            tooltip: TodayStrings.more,
+            onSelected: (path) => context.push(path),
+            itemBuilder: (_) => [
+              for (final (key, path, label) in const [
+                ('reminders', AppPaths.reminders, TodayStrings.menuReminders),
+                ('kinship', AppPaths.kinship, TodayStrings.menuKinship),
+                ('ritual', AppPaths.ritual, TodayStrings.menuRitual),
+                ('export', AppPaths.export, TodayStrings.menuExport),
+                ('account', AppPaths.account, TodayStrings.menuAccount),
+              ])
+                PopupMenuItem(
+                  key: Key('today-menu-$key'),
+                  value: path,
+                  child: Text(label),
+                ),
+            ],
+          ),
+        ],
+      ),
       body: switch (data) {
         AsyncValue(:final value?) => _TodayList(view: value),
         AsyncError(:final error) => Center(

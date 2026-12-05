@@ -7,7 +7,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/app.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
+import 'package:nepnha/presentation/auth/controller/auth_providers.dart';
 import 'package:nepnha/app/strings_common_vi.dart';
+
+import '../support/fake_auth.dart';
 
 /// Thẻ theo đúng thứ tự AC#3: Hôm nay, Lịch, Gia phả, Phong tục, Nếp nhà.
 const _tabs = <({String tabKey, String stubKey, String label})>[
@@ -22,6 +25,7 @@ Future<void> _pumpAppAtToday(WidgetTester tester) async {
   await tester.pumpWidget(
     ProviderScope(
       overrides: [
+        authServiceProvider.overrideWithValue(FakeAuthService.signedIn()),
         routerProvider.overrideWith(
           (ref) => buildRouter(ref: ref, initialLocation: AppPaths.today),
         ),

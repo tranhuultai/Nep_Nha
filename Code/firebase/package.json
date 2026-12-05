@@ -1,0 +1,14 @@
+{
+  "name": "nepnha-firebase",
+  "private": true,
+  "description": "Luật Firestore của Nếp Nhà và test trên Emulator (story 9.2)",
+  "scripts": {
+    "emulators": "firebase emulators:start --project demo-nepnha",
+    "test": "firebase emulators:exec --only firestore --project demo-nepnha \"node --test test/firestore.rules.test.mjs\""
+  },
+  "devDependencies": {
+    "@firebase/rules-unit-testing": "^6.0.0",
+    "firebase": "^13.4.0",
+    "firebase-tools": "^15.38.1"
+  }
+}

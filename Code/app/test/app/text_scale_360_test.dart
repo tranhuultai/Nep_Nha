@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/app.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
+import 'package:nepnha/presentation/auth/controller/auth_providers.dart';
+
+import '../support/fake_auth.dart';
 
 const _tabs = <({String tabKey, String stubKey, String label})>[
   (tabKey: 'tab-today', stubKey: 'stub-today', label: 'Hôm nay'),
@@ -27,6 +30,7 @@ void _useNarrowScreen(WidgetTester tester) {
 Widget _app({required bool wrapMediaQuery}) {
   final Widget app = ProviderScope(
     overrides: [
+      authServiceProvider.overrideWithValue(FakeAuthService.signedIn()),
       routerProvider.overrideWith(
         (ref) => buildRouter(ref: ref, initialLocation: AppPaths.today),
       ),
