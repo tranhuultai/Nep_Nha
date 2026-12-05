@@ -2,9 +2,9 @@ id: le-vat-02
 topic: le-vat
 title: Cỗ cúng ngày Tết và mâm quả gồm những gì?
 answer: >-
-  Việt Nam phong tục ghi cỗ cúng gia tiên sáng mồng một to nhỏ thế nào cũng được, nhưng "phải có bánh
-  chưng, cá kho, giò, chả, dưa hành, thịt bò" mới ra cỗ ngày Tết; có nhà dựng hai cây mía cạnh bàn
-  thờ.
+  Theo Việt Nam phong tục, cỗ cúng gia tiên sáng mồng một không cần to, nhưng "phải có bánh chưng,
+  cá kho, giò, chả, dưa hành, thịt bò mới ra làm cỗ ngày Tết". Sách cũng ghi: "Có nhà dựng hai cây
+  mía cạnh bàn thờ để làm gậy cho ông vải."
 
   Các nguồn nhóm đang dùng không liệt kê mâm ngũ quả phải gồm những quả nào. Bài nghiên cứu về Nam Bộ
   chỉ ghi mỗi dịp đón xuân con cháu dâng lên tổ tiên vật phẩm tự mình làm ra, hoặc sắm "các quả ngon,
@@ -27,6 +27,8 @@ regional_notes: >-
 revisions:
   - date: "2026-12-05"
     summary: Soạn lần đầu
+  - date: "2026-12-05"
+    summary: Sửa theo review PR #70: trích nguyên văn đặt trong ngoặc kép; thêm lý do dựng mía
 sample_questions:
   - Cỗ Tết cúng gia tiên có món gì?
   - Bày mâm quả ngày Tết thế nào?
