@@ -1,0 +1,36 @@
+id: le-vat-01
+topic: le-vat
+title: Mâm cỗ ngày giỗ cần có những gì?
+answer: >-
+  Theo Việt Nam phong tục, giỗ các đời xa như cụ kỵ, ông bà thường chỉ cần gà, xôi hoặc vài mâm cỗ;
+  cúng gia tiên xong thì con cháu quây quần ăn với nhau. Giỗ cha mẹ thì thường làm to hơn. Dù làm
+  lớn hay nhỏ, sách ghi vẫn "phải có một bát cơm úp vào một quả trứng luộc làm đầu"; còn cỗ bàn nhiều
+  ít tùy nhà giàu hay nghèo.
+
+  Sách viết "có thì mâm cao cỗ đầy, chẳng có thì lưng cơm cái trứng, cũng đủ tỏ chút lòng thành", và
+  khuyên nên làm giản tiện, không cần bày vẽ tốn kém. Bài nghiên cứu năm 2021 cũng ghi lễ vật cúng
+  ngày nay theo hướng đơn giản hóa, hợp với cuộc sống hiện đại.
+author: Trần Hữu Tài
+sources:
+  - tier: B
+    title: Việt Nam phong tục (Phan Kế Bính)
+    publisher: Nhà xuất bản Khai Trí, Sài Gòn
+    year: 1973
+    locator: tr. 40–42 (Kỵ nhật)
+  - tier: B
+    title: Thờ cúng tổ tiên của người Việt hiện nay (Lưu Thị Thu Thủy, Bùi Thị Minh Phượng)
+    publisher: Tạp chí Thông tin Khoa học xã hội, số 5-2021
+    year: 2021
+    locator: tr. 40
+regional_notes: >-
+  Bắc: chưa có nguồn ghi riêng. Nam: chưa có nguồn ghi riêng.
+revisions:
+  - date: "2026-12-05"
+    summary: Soạn lần đầu
+  - date: "2026-12-05"
+    summary: Sửa theo review PR #70: đoạn chép gần nguyên văn Việt Nam phong tục nay đặt trong ngoặc kép hoặc viết lại bằng lời mình
+sample_questions:
+  - Đám giỗ phải có món gì?
+  - Cỗ giỗ ông bà làm những gì?
+  - Nhà ít tiền làm giỗ thế nào cho phải?
+  - Bát cơm quả trứng ngày giỗ là gì?

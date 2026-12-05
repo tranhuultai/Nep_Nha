@@ -1,0 +1,28 @@
+id: le-vat-03
+topic: le-vat
+title: Đi ăn giỗ, đi lễ Tết nhà người khác thì mang gì?
+answer: >-
+  Việt Nam phong tục ghi khách đến ăn giỗ "người thì mang trà, cau, rượu, người thì đem vàng hương" đến
+  lễ, lễ xong mới uống rượu.
+
+  Về ngày Tết, sách ghi con thứ khi cha mẹ còn sống thì mang quà biếu cha mẹ; khi cha mẹ đã mất thì
+  mồng hai Tết làm cỗ mang đến nhà con trưởng để cúng, còn "người nghèo thì đem trầu cau vàng hương
+  đến lễ cũng được". Họ hàng và người quen đi lại nhà nhau thì lạy gia tiên rồi chúc mừng năm mới.
+author: Trần Hữu Tài
+sources:
+  - tier: B
+    title: Việt Nam phong tục (Phan Kế Bính)
+    publisher: Nhà xuất bản Khai Trí, Sài Gòn
+    year: 1973
+    locator: tr. 41 (Kỵ nhật), tr. 44–45 (Tết Nguyên đán)
+regional_notes: >-
+  Bắc: chưa có nguồn ghi riêng. Nam: chưa có nguồn ghi riêng.
+revisions:
+  - date: "2026-12-05"
+    summary: Soạn lần đầu
+  - date: "2026-12-05"
+    summary: Sửa theo review PR #70: viết lại bằng lời mình đoạn chép gần nguyên văn Việt Nam phong tục
+sample_questions:
+  - Đi đám giỗ nên mang theo gì?
+  - Con thứ mang gì đến nhà anh trưởng ngày Tết?
+  - Đến lễ gia tiên nhà họ hàng cần gì?

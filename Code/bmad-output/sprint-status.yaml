@@ -563,7 +563,8 @@ stories:
   - id: "6.8.cards-le-vat"
     title: "5 thẻ chủ đề Lễ vật"
     epic_id: "epic-6"
-    status: ready-for-dev
+    status: in-progress
+    note: "TV1 soạn thay 5 thẻ 05/12; chờ người đọc duyệt (reviewed_by) rồi mới vào content.db."
     file: "bmad-output/stories/6.8.cards-le-vat.story.md"
     parallel_set: 1
     owner: "TV2"

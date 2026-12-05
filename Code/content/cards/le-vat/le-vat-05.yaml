@@ -1,0 +1,40 @@
+id: le-vat-05
+topic: le-vat
+title: Lễ vật ăn hỏi, cưới gồm những gì?
+answer: >-
+  Việt Nam phong tục ghi lễ ăn hỏi nhà trai đem "cau trà, lợn xôi" đến nhà gái lễ gia tiên; nhà giản
+  tiện thì "chỉ dùng cau, trà, mứt mà thôi". Trước khi cưới, nhà gái báo cho nhà trai những lễ vật
+  mình muốn, thường là lợn, gạo, trà, cau, rượu, nữ trang, quần áo và một khoản tiền. Nhà gái đòi
+  nặng quá thì nhà trai xin bớt; sách ghi chuyện này có khi làm hai họ thành ra giận nhau.
+
+  Thông tư 04/2011, nay theo văn bản hợp nhất năm 2026, quy định các thủ tục chạm ngõ, ăn hỏi, rước dâu tổ chức theo phong tục, tập quán
+  nhưng "không phô trương hình thức, rườm rà; không nặng về đòi hỏi lễ vật".
+author: Trần Hữu Tài
+sources:
+  - tier: B
+    title: Việt Nam phong tục (Phan Kế Bính)
+    publisher: Nhà xuất bản Khai Trí, Sài Gòn
+    year: 1973
+    locator: tr. 56–57 (Giá thú)
+  - tier: A
+    title: Thông tư 04/2011/TT-BVHTTDL quy định về việc thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội
+    publisher: Bộ Văn hóa, Thể thao và Du lịch
+    year: 2011
+    locator: Điều 6 khoản 1 điểm b (văn bản gốc)
+  - tier: A
+    title: Văn bản hợp nhất 05/2026/VBHN-TT-BVHTTDL Thông tư quy định về việc thực hiện nếp sống văn minh trong việc cưới, việc tang và lễ hội
+    publisher: Bộ Văn hóa, Thể thao và Du lịch
+    year: 2026
+    locator: Điều 6 khoản 1 điểm b
+regional_notes: >-
+  Bắc: chưa có nguồn ghi riêng. Nam: chưa có nguồn ghi riêng. Trung: ở Quảng Nam lễ ăn hỏi thường thêm
+  một đôi hoa tai vàng (Việt Nam phong tục, tr. 56).
+revisions:
+  - date: "2026-12-05"
+    summary: Soạn lần đầu
+  - date: "2026-12-05"
+    summary: Sửa theo review PR #70: viết lại đoạn thách cưới bằng lời mình; thêm văn bản hợp nhất 2026
+sample_questions:
+  - Lễ ăn hỏi nhà trai mang gì sang?
+  - Thách cưới là gì?
+  - Ăn hỏi giản tiện cần những gì?
