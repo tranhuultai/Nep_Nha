@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chính sách quyền riêng tư — Nếp Nhà</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<h1>Chính sách quyền riêng tư của Nếp Nhà</h1>
+<p>Cập nhật: 05/12/2026. Áp dụng cho ứng dụng Android <strong>Nếp Nhà</strong> (mã ứng dụng <code>vn.nepnha.app</code>), một đồ án sinh viên phi thương mại.</p>
+
+<p class="note">Tóm tắt: gia phả, ngày giỗ, ảnh và ghi âm nằm trên điện thoại của bạn. Chỉ khi bạn bấm <em>Sao lưu</em>, phần chữ mới được gửi lên máy chủ. Ảnh và ghi âm không bao giờ rời máy, trừ khi chính bạn xuất tệp để gửi người khác. Ứng dụng không có quảng cáo, không theo dõi, không bán dữ liệu.</p>
+
+<h2>1. Dữ liệu chúng tôi thu thập</h2>
+<table>
+<tr><th>Dữ liệu</th><th>Lưu ở đâu</th><th>Dùng để làm gì</th></tr>
+<tr><td>Email và mật khẩu</td><td>Firebase Authentication (Google). Mật khẩu do Firebase giữ, ứng dụng không đọc được.</td><td>Đăng nhập, xác minh email, đặt lại mật khẩu.</td></tr>
+<tr><td>Họ tên bạn nhập khi tạo tài khoản</td><td>Firebase Authentication; cũng ghi trong hồ sơ sao lưu của bạn trên Cloud Firestore.</td><td>Hiện tên của bạn trong ứng dụng.</td></tr>
+<tr><td>Dữ liệu chữ của gia đình: người trong gia phả, ngày sinh, ngày mất và nguồn của ngày mất, nếp nhà, nhắc giỗ, danh mục lời kể (không gồm tệp âm thanh)</td><td>Trên máy của bạn. Khi bạn bấm <em>Sao lưu</em>: một bản nén gửi lên Cloud Firestore (Google), trong vùng chỉ tài khoản của bạn đọc được.</td><td>Lưu trữ trên máy; khôi phục khi đổi máy.</td></tr>
+<tr><td>Ảnh của người trong gia phả, bản ghi âm lời kể</td><td>Chỉ trên máy của bạn. Không sao lưu lên máy chủ.</td><td>Hiển thị, nghe lại.</td></tr>
+</table>
+<p>Dữ liệu sao lưu được truyền qua kết nối mã hóa (HTTPS). Mỗi tài khoản giữ tối đa 2 bản sao lưu mới nhất; bản cũ hơn tự xóa.</p>
+
+<h2>2. Dữ liệu chúng tôi không thu thập</h2>
+<ul>
+<li>Không có quảng cáo, không có công cụ theo dõi hay phân tích hành vi, không có mã quảng cáo.</li>
+<li>Không đọc danh bạ, vị trí, tin nhắn.</li>
+<li>Không thu thập thông tin sức khỏe.</li>
+<li>Không bán hay chia sẻ dữ liệu cho bên thứ ba. Google (Firebase) chỉ xử lý dữ liệu thay chúng tôi để đăng nhập và sao lưu.</li>
+</ul>
+
+<h2>3. Quyền trên điện thoại</h2>
+<table>
+<tr><th>Quyền</th><th>Khi nào xin</th><th>Để làm gì</th></tr>
+<tr><td>Micro</td><td>Chỉ khi bạn bấm <em>Ghi</em> lần đầu</td><td>Ghi lời kể. Bản ghi lưu trên máy.</td></tr>
+<tr><td>Thông báo, báo thức chính xác, chạy lại sau khi khởi động máy</td><td>Khi bạn bật nhắc giỗ</td><td>Nhắc ngày giỗ đúng giờ.</td></tr>
+<tr><td>Internet</td><td>Khi đăng nhập, sao lưu, khôi phục</td><td>Nói chuyện với Firebase.</td></tr>
+</table>
+<p>Trước khi ghi âm lời kể, ứng dụng nhắc bạn xin lời đồng ý của người kể.</p>
+
+<h2>4. Khi bạn chia sẻ</h2>
+<p>Ứng dụng có thể xuất sổ gia phả (PDF) hoặc tệp <code>.nepnha</code> để bạn tự gửi qua Zalo, email… Bản <em>Gửi họ hàng</em> tự bỏ thông tin nhạy cảm của người còn sống. Bản <em>Sao lưu của tôi</em> bắt buộc đặt mật khẩu và được mã hóa AES-256-GCM. Sau khi bạn gửi đi, tệp nằm ở nơi bạn gửi; chúng tôi không thấy và không giữ bản nào.</p>
+
+<h2>5. Xóa dữ liệu</h2>
+<ul>
+<li>Xóa tài khoản trong ứng dụng: xóa tài khoản và mọi bản sao lưu trên máy chủ. Bạn có thể chọn xóa luôn gia phả, ngày giỗ trên máy. Xem <a href="delete-account.html">hướng dẫn xóa tài khoản</a>.</li>
+<li>Gỡ ứng dụng, hoặc vào Cài đặt &gt; Ứng dụng &gt; Nếp Nhà &gt; Xóa dữ liệu: xóa dữ liệu trên máy (gia phả, ảnh, ghi âm).</li>
+</ul>
+
+<h2>6. Trẻ em</h2>
+<p>Ứng dụng dành cho người lớn quản lý thông tin gia đình, không nhắm tới trẻ em dưới 13 tuổi.</p>
+
+<h2>7. Liên hệ</h2>
+<p>Hỏi đáp về quyền riêng tư: mở một yêu cầu tại <a href="https://github.com/tranhuultai/Nep_Nha/issues/new">trang Issues của dự án</a>. Đừng ghi mật khẩu hay thông tin gia đình vào yêu cầu.</p>
+
+<footer>Nếp Nhà là đồ án sinh viên. Khi chính sách thay đổi, ngày cập nhật ở đầu trang sẽ đổi theo.</footer>
+</main>
+</body>
+</html>
