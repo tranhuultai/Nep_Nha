@@ -1,17 +1,24 @@
-# nepnha
+# nepnha (ứng dụng Flutter)
 
-A new Flutter project.
+Ứng dụng Android của Nếp Nhà: lịch giỗ âm dương, gia phả, xưng hô, phong tục, ghi lời kể, sao lưu.
+Lõi nghiệp vụ nằm ở gói Dart thuần `../packages/nepnha_core`.
 
-## Getting Started
+Cách cài môi trường, chạy trên trình giả lập và phát hành: xem [README ở gốc repo](../../README.md).
 
-This project is a starting point for a Flutter application.
+## Lệnh hay dùng
 
-A few resources to get you started if this is your first Flutter project:
+```
+flutter pub get
+dart run build_runner build --delete-conflicting-outputs   # sinh *.g.dart (không commit)
+flutter analyze
+flutter test
+flutter run                                                 # bản debug nạp gia đình mẫu hư cấu
+```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+## Tài liệu mô-đun
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+| Tài liệu | Nội dung |
+|---|---|
+| [app-data.md](../docs/modules/app-data.md) | Lớp domain, data, infrastructure; `family.db`; media; khởi động |
+| [app-services.md](../docs/modules/app-services.md) | Firebase, tài khoản, sao lưu, `.nepnha`, PDF, nhắc giỗ, `.ics` |
+| [app-features.md](../docs/modules/app-features.md) | Màn hình, điều hướng, giao diện cho người lớn tuổi, test |
