@@ -19,6 +19,20 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — 5.2 AC4 (TC10 trên máy thật) thử trên trình giả lập
+- **Decision:** AC4 của 5.2 kiểm trên trình giả lập Android (micro ảo của emulator): xin quyền lúc bấm Ghi, từ chối thì hiện hướng dẫn, ghi, dừng, lưu vào `files/media`, xóa tệp tạm, nghe lại. Không ghi "đạt trên máy thật". Story 5.2 không lên done chỉ nhờ mục này; người duyệt PR #67 (TV2) xác nhận hoặc bác.
+- **Rationale:** Áp dụng mục "Bỏ … thử máy thật" (05/12, bên dưới) cho TC10: buổi chấm là demo trên laptop với trình giả lập, nhóm không có máy thật để thử. Các nhánh lỗi (gián đoạn, rời màn giữa lúc ghi, chép tệp lỗi, lưu lỗi) có test tự động với micro giả.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026, theo review PR #67. **Chờ TV2 xác nhận.**
+- **Supersedes:** AC4 của story 5.2 (2026-11-28).
+
+### 2026-12-05 — Story 1.3 AC#2: provider đặt tại composition root
+
+- **Decision:** Chấp nhận provider cho năm repository (Person, DeathDate, Recording, FamilyRules, Reminder) được khai báo tập trung tại `app/dependency_injection/*_providers.dart`, thay vì đặt trong từng file repository. CRUD và stream `watch…` của các repository cùng provider graph keepAlive vẫn là yêu cầu; cách bố trí composition-root này là quyết định thay thế cho riêng câu chữ về vị trí khai báo provider trong AC#2/ADR-005. Giữ nguyên văn bản LOCKED; ghi nhận đây là waiver/superseding decision, không sửa AC hoặc Dev Notes.
+- **Rationale:** Kiến trúc 4 lớp đã duyệt tại PR #43 cấm Data import DI/Riverpod. Đặt provider trong file repository sẽ vi phạm ranh giới layer và luật `dependency_rules_test.dart`. Composition root giữ dependency inversion; test `di_providers_test.dart` kiểm provider graph keepAlive.
+- **Made by:** TV1 (Trần Hữu Tài) xác nhận chấp nhận sai khác trong review APPROVED trên PR #66 ngày 05/12/2026; TV2 (Huỳnh Văn Tại) xác nhận ngày 05/12/2026.
+- **Supersedes:** Chỉ phần quy định vị trí provider trong 1.3 AC#2 và ADR-005 (2026-11-28); các yêu cầu CRUD/stream, Riverpod và các phần còn lại của ADR-005 không đổi.
+
+
 ### 2026-12-05 — Bỏ khảo sát, kiểm thử chấp nhận với người dùng và thử máy thật
 - **Decision:** Không làm 10.3 (5 người thử, 10 phiếu SUS), 10.6 (100 phiếu, 8 phỏng vấn), 10.7 (tổng hợp H1–H7). Phần máy thật 3 hãng của TC16 (story 3.3, 10.4) cũng ngoài phạm vi; TC16 chỉ kiểm trên trình giả lập. NFR-005 và H1–H7 ghi "không đánh giá" trong báo cáo, không điền số liệu.
 - **Rationale:** Giảng viên chấm qua buổi demo trên laptop bằng trình giả lập; ứng dụng chưa đưa cho người dùng thật. Không có người dùng thật thì không có số liệu thật để điền, và không được tự tạo số liệu.

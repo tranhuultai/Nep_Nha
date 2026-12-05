@@ -149,17 +149,17 @@ class RecordingActions {
   }) async {
     final media = _ref.read(mediaStorageProvider);
     final stored = await media.importFile(tempPath);
+    try {
+      await _device.discard(tempPath); // chép được hay không cũng bỏ tệp tạm
+    } on Object {
+      // Tệp tạm nằm trong thư mục cache, hệ điều hành tự dọn.
+    }
     final String path;
     switch (stored) {
       case Ok(:final value):
         path = value;
       case Err(:final failure):
         return Err(failure);
-    }
-    try {
-      await _device.discard(tempPath);
-    } on Object {
-      // Tệp tạm nằm trong thư mục cache, hệ điều hành tự dọn.
     }
     final saved = await _ref
         .read(recordingRepositoryProvider)
@@ -175,7 +175,15 @@ class RecordingActions {
             createdAt: _ref.read(familyClockProvider).nowUtc(),
           ),
         );
-    if (saved is Err) await media.delete(path); // không để tệp mồ côi
+    if (saved case Err(:final failure)) {
+      // Không để tệp mồ côi; xóa cũng lỗi thì báo kèm đường dẫn để dọn sau.
+      return switch (await media.delete(path)) {
+        Ok() => Err(failure),
+        Err(failure: final cleanup) => Err(
+          Unknown((save: failure, orphanMedia: path, cleanup: cleanup)),
+        ),
+      };
+    }
     return saved;
   }
 
