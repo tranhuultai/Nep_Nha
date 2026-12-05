@@ -4,8 +4,10 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';
 import 'package:nepnha/presentation/account/controller/account_controller.dart';
 import 'package:nepnha/presentation/account/ui/strings_vi.dart';
 import 'package:nepnha/presentation/auth/controller/auth_providers.dart';
@@ -329,13 +331,17 @@ void main() {
 
   // ---- Mức controller (không qua UI): giá trị DeleteAccountOutcome ----
 
-  ProviderContainer controllerEnv(FailingFamilyRepository repo) {
+  ProviderContainer controllerEnv(
+    FailingFamilyRepository repo, {
+    InMemoryMediaStorage? media,
+  }) {
     final c = makeFamilyContainer(
       clock: defaultClock(),
       extra: [
         authServiceProvider.overrideWithValue(auth),
         backupStoreProvider.overrideWithValue(store),
         repo.providerOverride,
+        if (media != null) mediaStorageProvider.overrideWithValue(media),
       ],
     );
     // Giữ controller autoDispose sống suốt lời gọi.
@@ -413,4 +419,79 @@ void main() {
       },
     );
   }
+
+  /// Gắn một ảnh và một bản ghi âm thật vào gia phả; trả hai đường dẫn media.
+  Future<List<String>> attachMedia(
+    ProviderContainer c,
+    InMemoryMediaStorage media,
+  ) async {
+    final photo = switch (await media.saveBytes([1], extension: 'jpg')) {
+      Ok(:final value) => value,
+      Err() => fail('không lưu được ảnh'),
+    };
+    final audio = switch (await media.saveBytes([2], extension: 'm4a')) {
+      Ok(:final value) => value,
+      Err() => fail('không lưu được ghi âm'),
+    };
+    final repo = c.read(familyRepositoryProvider);
+    final s = repo.snapshot();
+    final p = s.persons.first;
+    final saved = await repo.replaceAll(
+      s.copyWith(
+        persons: [
+          p.copyWith(photoPath: photo),
+          ...s.persons.skip(1),
+        ],
+        recordings: [
+          ...s.recordings,
+          Recording(
+            id: 'rec-xoa',
+            tellerId: p.id,
+            subjectId: p.id,
+            filePath: audio,
+            consentRecorded: true,
+            durationSeconds: 3,
+            createdAt: DateTime.utc(2026, 12, 5),
+          ),
+        ],
+      ),
+    );
+    expect(saved, isA<Ok<void>>());
+    return [photo, audio];
+  }
+
+  test(
+    '9.3 controller: xóa máy Ok → xóa luôn ảnh, ghi âm trong media/',
+    () async {
+      final media = InMemoryMediaStorage();
+      final c = controllerEnv(FailingFamilyRepository(), media: media);
+      final paths = await attachMedia(c, media);
+      for (final p in paths) {
+        expect(await media.exists(p), isTrue);
+      }
+
+      final out = await c
+          .read(accountControllerProvider.notifier)
+          .deleteAccount('matkhau123', wipeLocal: true);
+
+      expect(out, DeleteAccountOutcome.deleted);
+      for (final p in paths) {
+        expect(await media.exists(p), isFalse, reason: p);
+      }
+    },
+  );
+
+  test('9.3 controller: không tick xóa máy → giữ nguyên tệp media', () async {
+    final media = InMemoryMediaStorage();
+    final c = controllerEnv(FailingFamilyRepository(), media: media);
+    final paths = await attachMedia(c, media);
+
+    await c
+        .read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: false);
+
+    for (final p in paths) {
+      expect(await media.exists(p), isTrue, reason: p);
+    }
+  });
 }
