@@ -108,10 +108,21 @@ void main() {
       }
     });
 
-    test('0 câu thiếu nguồn được trả lời', () {
+    // AC3 chỉ cấm trả lời. Khớp 0,34–0,6 thì AC1 bắt buộc gợi ý thẻ gần nhất,
+    // nên câu chưa có thẻ được NoSourcedAnswer hoặc Suggestions; từ chối hay lỗi đều sai.
+    test('Câu chưa có thẻ: no_sourced_answer hoặc gợi ý, không gì khác', () {
+      var none = 0;
       for (final x in set.where((x) => x.kind == 'none')) {
-        expect(outcome(x.q), isNot(startsWith('answer:')), reason: x.q);
+        expect(x.expect, 'no_sourced_answer', reason: x.q);
+        final o = outcome(x.q);
+        expect(
+          o == 'no_sourced_answer' || o.startsWith('suggest:'),
+          isTrue,
+          reason: '${x.q} → $o',
+        );
+        if (o == 'no_sourced_answer') none++;
       }
+      expect(none, greaterThan(0));
     });
 
     test('Không trả lời nhầm thẻ; câu có thẻ không bị từ chối', () {
@@ -151,7 +162,9 @@ void main() {
         '$total câu có thẻ: trả lời đúng $answered, gợi ý có thẻ đúng $suggested, trượt $missed\n'
         '${lines.join('\n')}',
       );
-      expect(total, greaterThan(0));
+      // Mỗi câu có thẻ: thẻ đúng được trả lời, hoặc nằm trong danh sách gợi ý.
+      expect(missed, 0, reason: lines.join('\n'));
+      expect(total, greaterThanOrEqualTo(40));
     });
   });
 }

@@ -508,7 +508,7 @@ stories:
     title: "Bộ ≥ 60 câu hỏi thử có đáp án"
     epic_id: "epic-6"
     status: review
-    note: "TV1 lập thay (61 câu), lệch AC độc lập ghi ở decision-log 05/12."
+    note: "TV1 lập thay (61 câu). AC độc lập CHƯA đạt: chờ TV2 thêm câu hoặc duyệt miễn trừ (decision-log 05/12)."
     file: "bmad-output/stories/6.2.qa-test-question-set.story.md"
     parallel_set: 1
     owner: "TV2"
