@@ -18,7 +18,9 @@ abstract final class KinshipStrings {
       'Ứng dụng chưa hỗ trợ cách xưng hô cho mối quan hệ này.';
   // Bắc: đối chiếu NN&ĐS 183+184 (2011) và 228 (2014), story 7.1 AC2; Nam: chưa có nguồn bậc B.
   static const noteNorth =
-      'Cách gọi miền Bắc đã đối chiếu với bài nghiên cứu về xưng hô. Mỗi nhà, mỗi vùng có thể gọi khác; nên hỏi người lớn trong họ.';
+      'Một số cách gọi miền Bắc (cha mẹ, ông bà, cụ, bác, chú, cô, cậu, dì, thím, mợ, anh chị họ, '
+      'con dâu, cháu) đã đối chiếu với bài nghiên cứu về xưng hô; các cách gọi khác chưa đối chiếu. '
+      'Mỗi nhà, mỗi vùng có thể gọi khác; nên hỏi người lớn trong họ.';
   static const noteSouth =
       'Cách gọi miền Nam chưa được đối chiếu với sách. Mỗi nhà, mỗi vùng có thể gọi khác; nên hỏi người lớn trong họ.';
   static const unknownName = '(chưa rõ tên)';

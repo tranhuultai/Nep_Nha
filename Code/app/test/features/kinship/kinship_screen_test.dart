@@ -234,6 +234,17 @@ void main() {
       expect(_text(tester, 'kinship-note'), KinshipStrings.noteSouth);
     });
 
+    testWidgets(
+      'miền Bắc, cặp ngoài phần đã đối chiếu (vợ chồng): lời nhắc không nói đã đối chiếu hết',
+      (tester) async {
+        await _pump(tester, _tc11(), from: 'cau', to: 'w');
+        final note = _text(tester, 'kinship-note');
+        expect(note, startsWith('Một số cách gọi miền Bắc'));
+        expect(note, contains('các cách gọi khác chưa đối chiếu'));
+        expect(note, isNot(contains('vợ')));
+      },
+    );
+
     testWidgets('nút đổi chiều hoán đổi hai người', (tester) async {
       await _pump(tester, _tc11(), from: 'c', to: 'w');
       final before = _text(tester, 'kinship-from-calls-to');
