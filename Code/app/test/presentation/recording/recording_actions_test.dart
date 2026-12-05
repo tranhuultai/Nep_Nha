@@ -1,4 +1,6 @@
 // Story 5.2, review PR #67: dọn tệp tạm và tệp media ở mọi nhánh lỗi của RecordingActions.save.
+import 'dart:async';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
@@ -17,6 +19,7 @@ const _boom = Unknown('hỏng');
 
 final class _Device implements AudioDevice {
   final discarded = <String>[];
+  Completer<String?>? stopResult;
 
   @override
   Future<void> discard(String tempPath) async => discarded.add(tempPath);
@@ -28,7 +31,7 @@ final class _Device implements AudioDevice {
   Future<bool> start() async => true;
 
   @override
-  Future<String?> stop() async => null;
+  Future<String?> stop() async => stopResult?.future;
 }
 
 /// Kho media trong bộ nhớ, xóa có thể lỗi.
@@ -130,6 +133,32 @@ void main() {
     expect(device.discarded, isEmpty);
     expect(media.inner.files, isEmpty);
     expect(unsaved(c)?.durationSeconds, 3);
+  });
+
+  test('Lần lưu xong muộn không gỡ bản chờ của một lần lưu lỗi khác', () async {
+    final c = open();
+    await save(c, '/tmp/a.m4a'); // lỗi: giữ a
+    media.inner.seedSource('/tmp/b.m4a', [1]);
+    expect(await save(c, '/tmp/b.m4a'), isA<Ok<void>>());
+    expect(unsaved(c)?.tempPath, '/tmp/a.m4a');
+  });
+
+  test('Khóa dùng chung bật suốt lúc dừng và lưu, tắt khi xong', () async {
+    final c = open();
+    device.stopResult = Completer();
+    final done = c
+        .read(recordingActionsProvider)
+        .stopAndSave(
+          tellerId: khangId,
+          subjectId: khangId,
+          consentRecorded: true,
+          durationSeconds: 3,
+        );
+    expect(c.read(recordingSavingProvider), isTrue);
+    media.inner.seedSource('/tmp/c.m4a', [1]);
+    device.stopResult!.complete('/tmp/c.m4a');
+    expect(await done, isA<Ok<void>>());
+    expect(c.read(recordingSavingProvider), isFalse);
   });
 
   test('Bỏ bản ghi chưa lưu: xóa tệp tạm, không còn gì giữ', () async {

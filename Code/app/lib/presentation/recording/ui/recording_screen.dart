@@ -55,8 +55,9 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
     // vẫn lưu phần đã ghi; lưu lỗi thì bản ghi được giữ để lưu lại, và báo ở màn kế tiếp.
     if (_recordingPrompt != null) {
       final messenger = _messenger;
+      // Chạy sau dispose: không đổi provider ngay trong lúc cây widget đang gỡ.
       unawaited(
-        _finish().then((r) {
+        Future.microtask(_finish).then((r) {
           if (r is Err) {
             messenger?.showSnackBar(SnackBar(content: Text(_failText())));
           }
@@ -67,28 +68,15 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
   }
 
   /// Dừng ghi và lưu; null khi không có gì được ghi. Không đụng tới giao diện.
-  Future<Result<void>?> _finish() async {
+  Future<Result<void>?> _finish() {
     final prompt = _recordingPrompt!;
-    final teller = _teller!;
-    final subject = _subject!;
-    final consent = _consentThis;
     _watch.stop();
-    final seconds = _watch.elapsed.inSeconds;
-    final String? path;
-    switch (await _actions.stop()) {
-      case Ok(:final value):
-        path = value;
-      case Err(:final failure):
-        return Err(failure);
-    }
-    if (path == null) return null;
-    return _actions.save(
-      tellerId: teller,
-      subjectId: subject,
+    return _actions.stopAndSave(
+      tellerId: _teller!,
+      subjectId: _subject!,
       promptId: prompt.isEmpty ? null : prompt,
-      tempPath: path,
-      consentRecorded: consent,
-      durationSeconds: seconds,
+      consentRecorded: _consentThis,
+      durationSeconds: _watch.elapsed.inSeconds,
     );
   }
 
@@ -234,16 +222,55 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
     );
   }
 
+  Widget _unsavedCard(bool disabled) => Card(
+    key: const Key('rec-unsaved'),
+    color: Theme.of(context).colorScheme.errorContainer,
+    child: Column(
+      children: [
+        const ListTile(
+          leading: Icon(Icons.warning_amber),
+          title: Text(RecordingStrings.unsaved),
+        ),
+        OverflowBar(
+          alignment: MainAxisAlignment.end,
+          spacing: 8,
+          children: [
+            TextButton(
+              key: const Key('rec-unsaved-discard'),
+              onPressed: disabled ? null : _discardUnsaved,
+              child: const Text(RecordingStrings.discard),
+            ),
+            FilledButton(
+              key: const Key('rec-unsaved-retry'),
+              onPressed: disabled ? null : _retryUnsaved,
+              child: const Text(RecordingStrings.retry),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+
   Widget _body(FamilySnapshot s) {
     final living = s.persons.where((p) => p.isLiving).toList();
+    final unsaved = ref.watch(unsavedRecordingHolderProvider);
+    final saving = ref.watch(recordingSavingProvider);
+    final unsavedCard = unsaved == null ? null : _unsavedCard(_busy || saving);
+    // Không còn ai để kể vẫn phải lưu lại hay bỏ được bản ghi đang chờ.
     if (living.isEmpty) {
-      return const Center(child: Text(RecordingStrings.noTeller));
+      return ListView(
+        padding: const EdgeInsets.all(16),
+        children: [
+          ?unsavedCard,
+          const Center(child: Text(RecordingStrings.noTeller)),
+        ],
+      );
     }
     final teller = s.personById(_teller ?? '');
     final subject = s.personById(_subject ?? '');
-    final unsaved = ref.watch(unsavedRecordingHolderProvider);
-    // Còn bản ghi chưa lưu thì xử lý xong mới ghi tiếp, để không bản nào bị quên.
-    final locked = _recordingPrompt != null || _busy || unsaved != null;
+    // Còn bản ghi chưa lưu, hoặc lần lưu trước chưa xong, thì chưa ghi tiếp.
+    final locked =
+        _recordingPrompt != null || _busy || saving || unsaved != null;
     final done = [
       for (final r in s.recordings)
         if (r.tellerId == teller?.id && r.subjectId == subject?.id) r,
@@ -251,35 +278,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
-        if (unsaved != null)
-          Card(
-            key: const Key('rec-unsaved'),
-            color: Theme.of(context).colorScheme.errorContainer,
-            child: Column(
-              children: [
-                const ListTile(
-                  leading: Icon(Icons.warning_amber),
-                  title: Text(RecordingStrings.unsaved),
-                ),
-                OverflowBar(
-                  alignment: MainAxisAlignment.end,
-                  spacing: 8,
-                  children: [
-                    TextButton(
-                      key: const Key('rec-unsaved-discard'),
-                      onPressed: _busy ? null : _discardUnsaved,
-                      child: const Text(RecordingStrings.discard),
-                    ),
-                    FilledButton(
-                      key: const Key('rec-unsaved-retry'),
-                      onPressed: _busy ? null : _retryUnsaved,
-                      child: const Text(RecordingStrings.retry),
-                    ),
-                  ],
-                ),
-              ],
-            ),
-          ),
+        ?unsavedCard,
         DropdownButtonFormField<String>(
           key: const Key('rec-teller'),
           initialValue: teller?.id,

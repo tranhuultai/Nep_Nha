@@ -1,4 +1,5 @@
 // Story 5.2: ghi lời kể với micro giả (Testing: mock recorder), kho trong bộ nhớ.
+import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,6 +24,9 @@ final class FakeAudioDevice implements AudioDevice {
   bool allowMic = true;
   bool failStop = false;
 
+  /// Có giá trị: dừng micro chờ tới khi hoàn tất (giả lập lưu chậm).
+  Completer<void>? stopGate;
+
   /// false: tệp tạm không có trong kho nguồn, nên chép vào media lỗi.
   bool keepTemp = true;
   int starts = 0;
@@ -38,6 +42,7 @@ final class FakeAudioDevice implements AudioDevice {
   @override
   Future<String?> stop() async {
     if (failStop) throw StateError('micro hỏng');
+    await stopGate?.future;
     final path = '/tmp/loi-ke-${temp++}.m4a';
     if (keepTemp) media.seedSource(path, [1, 2, 3]);
     return path;
@@ -367,6 +372,63 @@ void main() {
       expect(_recordings(c), hasLength(before + 1));
     },
   );
+
+  testWidgets(
+    'Màn bị đóng ngang khi lưu còn chậm: mở lại thì chưa ghi được tới khi lưu xong',
+    (t) async {
+      late FakeAudioDevice device;
+      final c = await startFromRules(t, (d) => device = d);
+      final before = _recordings(c).length;
+      device.stopGate = Completer();
+      c.read(routerProvider).pop();
+      await t.pumpAndSettle();
+      await _tap(t, find.byKey(const Key('rules-record')));
+      bool tellerEnabled() =>
+          t
+              .widget<DropdownButton<String>>(
+                find.descendant(
+                  of: find.byKey(const Key('rec-teller')),
+                  matching: find.byType(DropdownButton<String>),
+                ),
+              )
+              .onChanged !=
+          null;
+      expect(tellerEnabled(), isFalse, reason: 'lần lưu trước chưa xong');
+
+      device.stopGate!.complete();
+      await t.pumpAndSettle();
+      expect(tellerEnabled(), isTrue);
+      expect(_recordings(c), hasLength(before + 1));
+    },
+  );
+
+  testWidgets('Không còn ai còn sống vẫn bỏ được bản ghi đang chờ', (t) async {
+    final (c, _, _) = await _open(t, location: AppPaths.recording);
+    final repo = c.read(familyRepositoryProvider);
+    final s = repo.snapshot();
+    await repo.replaceAll(
+      s.copyWith(
+        persons: const [],
+        marriages: const [],
+        deathDates: const [],
+        dateSources: const [],
+        recordings: const [],
+      ),
+    );
+    c.read(unsavedRecordingHolderProvider.notifier).set((
+      tellerId: 'x',
+      subjectId: 'x',
+      promptId: null,
+      tempPath: '/tmp/x.m4a',
+      consentRecorded: false,
+      durationSeconds: 1,
+    ));
+    await t.pumpAndSettle();
+    expect(find.text(RecordingStrings.noTeller), findsOneWidget);
+    await _tap(t, find.byKey(const Key('rec-unsaved-discard')));
+    await _tap(t, find.byKey(const Key('rec-unsaved-discard-ok')));
+    expect(c.read(unsavedRecordingHolderProvider), isNull);
+  });
 
   testWidgets('AC5: thẻ Nếp nhà liệt kê lời kể đã ghi', (t) async {
     final (_, device, _) = await _open(t, location: AppPaths.familyRules);
