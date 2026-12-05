@@ -111,10 +111,7 @@ void main() {
         }
       }
       expect(north, pairs.length);
-      expect(
-        south,
-        2,
-      ); // thím Năm, dượng Tư (06/12); mợ Út, dượng Út còn chờ sách
+      expect(south, pairs.length);
     });
 
     test('AC#4 TC-tỉ-lệ-đúng: 100 % cặp x vùng x chiều khớp fixture', () {

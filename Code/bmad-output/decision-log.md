@@ -19,6 +19,16 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-06 — Đóng 7.1, 7.3: phát hành 3 mẫu văn khấn, đối chiếu xong xưng hô Nam
+- **Decision:**
+  - **AC1:** 3 mẫu `gio-cha-me`, `tet-chinh-dan`, `soc-vong` có `reviewed_by: Trần Hữu Tài (tự duyệt)` sau khi người soạn đọc đủ 3 mẫu ngày 06/12; `content.db` có 3 mẫu, màn Văn khấn dùng được.
+  - **AC2:** "mợ Út" (TC11), "dượng Út" có `south_crosscheck`, bỏ cờ `pending_crosscheck`; không còn cặp nào chờ. Nguồn mới: *Từ điển Từ ngữ Nam Bộ* (Huỳnh Công Tín biên soạn, NXB Khoa học Xã hội, 2007), tr. 279 mục "Cậu" ("cậu Hai là anh của má tôi, má tôi thứ Ba, rồi tới dì Tư, cậu Út"), tr. 466 mục "Dượng" ("chồng của cô, dì"); đọc trên ảnh trang quét bản Internet Archive. Dâu, rể mang thứ của người ruột thịt vẫn là suy từ ví dụ, như mục dưới. Từ điển cũng ghi có người quen gọi chồng của cô là "cậu"; ghi chú trên màn xưng hô vẫn nhắc mỗi nhà có thể gọi khác.
+  - **AC3, AC4:** không còn cặp phải chuyển "chưa hỗ trợ"; không cần báo trễ.
+  - **AC5:** giảng viên cho nhóm tự phát triển và chỉ chấm sản phẩm; lời mẫu chép nguyên văn từ sách, ghi tên sách, nhà xuất bản, năm, trang. Không cần biên bản riêng.
+- **Rationale:** Chủ dự án báo 06/12 đã đọc 3 mẫu và chuyển ý giảng viên. Nguồn mới là sách của nhà xuất bản (bậc B theo Bảng 2.2).
+- **Made by:** TV1 (Trần Hữu Tài), 06/12/2026.
+- **Supersedes:** phần "Còn mở" của mục 7.1 cùng ngày bên dưới.
+
 ### 2026-12-06 — 7.1: mẫu văn khấn nguyên văn, danh xưng và đáp án Nam theo nguồn bậc B
 - **Decision:**
   - **AC1:** thêm 3 mẫu trong `content/rituals/`: `gio-cha-me` (tr. 172), `tet-chinh-dan` (tr. 50–51), `soc-vong` (tr. 53–54), lời nguyên văn sách *Phong tục thờ cúng của người Việt* (Song Mai, Quỳnh Trang tuyển chọn, NXB Văn hóa - Thông tin, 2006), chép từ ảnh trang quét của bản lưu trên Internet Archive. Nhóm chỉ thay chỗ "..." bằng `{{...}}`; riêng mẫu giỗ, chỗ "hiếu khảo – cha (hiếu tỷ – mẹ)" thay bằng `{{danh_xung}}` vì cùng trang sách ghi "Hiển khảo tức là cha, Hiển tỷ tức là mẹ". Ba mẫu chưa có `reviewed_by` nên chưa vào `content.db`; màn Văn khấn vẫn báo chưa có mẫu cho tới khi có người đọc duyệt.
