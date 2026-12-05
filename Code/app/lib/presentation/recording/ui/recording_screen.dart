@@ -52,15 +52,13 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     // Màn bị thay mà không qua nút quay lại (đổi thẻ, router.pop) giữa lúc ghi:
-    // vẫn lưu phần đã ghi; lưu lỗi thì báo ở màn kế tiếp.
+    // vẫn lưu phần đã ghi; lưu lỗi thì bản ghi được giữ để lưu lại, và báo ở màn kế tiếp.
     if (_recordingPrompt != null) {
       final messenger = _messenger;
       unawaited(
         _finish().then((r) {
           if (r is Err) {
-            messenger?.showSnackBar(
-              const SnackBar(content: Text(RecordingStrings.notSaved)),
-            );
+            messenger?.showSnackBar(SnackBar(content: Text(_failText())));
           }
         }),
       );
@@ -172,9 +170,44 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
           interrupted ? RecordingStrings.interrupted : RecordingStrings.saved,
         );
       case Err():
-        _say(RecordingStrings.notSaved);
+        _say(_failText());
     }
     return saved is! Err;
+  }
+
+  /// Lưu lỗi mà còn giữ tệp tạm thì mời lưu lại; dừng ghi lỗi thì không còn gì để giữ.
+  String _failText() => _actions.hasUnsaved
+      ? RecordingStrings.notSaved
+      : RecordingStrings.stopFailed;
+
+  Future<void> _retryUnsaved() async {
+    setState(() => _busy = true);
+    final r = await _actions.retryUnsaved();
+    if (!mounted) return;
+    setState(() => _busy = false);
+    _say(r is Err ? RecordingStrings.notSaved : RecordingStrings.saved);
+  }
+
+  Future<void> _discardUnsaved() async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text(RecordingStrings.discardTitle),
+        content: const Text(RecordingStrings.discardBody),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: const Text(RecordingStrings.cancel),
+          ),
+          FilledButton(
+            key: const Key('rec-unsaved-discard-ok'),
+            onPressed: () => Navigator.pop(c, true),
+            child: const Text(RecordingStrings.discard),
+          ),
+        ],
+      ),
+    );
+    if (ok == true) await _actions.discardUnsaved();
   }
 
   @override
@@ -208,7 +241,9 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
     }
     final teller = s.personById(_teller ?? '');
     final subject = s.personById(_subject ?? '');
-    final locked = _recordingPrompt != null || _busy;
+    final unsaved = ref.watch(unsavedRecordingHolderProvider);
+    // Còn bản ghi chưa lưu thì xử lý xong mới ghi tiếp, để không bản nào bị quên.
+    final locked = _recordingPrompt != null || _busy || unsaved != null;
     final done = [
       for (final r in s.recordings)
         if (r.tellerId == teller?.id && r.subjectId == subject?.id) r,
@@ -216,6 +251,35 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
     return ListView(
       padding: const EdgeInsets.all(16),
       children: [
+        if (unsaved != null)
+          Card(
+            key: const Key('rec-unsaved'),
+            color: Theme.of(context).colorScheme.errorContainer,
+            child: Column(
+              children: [
+                const ListTile(
+                  leading: Icon(Icons.warning_amber),
+                  title: Text(RecordingStrings.unsaved),
+                ),
+                OverflowBar(
+                  alignment: MainAxisAlignment.end,
+                  spacing: 8,
+                  children: [
+                    TextButton(
+                      key: const Key('rec-unsaved-discard'),
+                      onPressed: _busy ? null : _discardUnsaved,
+                      child: const Text(RecordingStrings.discard),
+                    ),
+                    FilledButton(
+                      key: const Key('rec-unsaved-retry'),
+                      onPressed: _busy ? null : _retryUnsaved,
+                      child: const Text(RecordingStrings.retry),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         DropdownButtonFormField<String>(
           key: const Key('rec-teller'),
           initialValue: teller?.id,

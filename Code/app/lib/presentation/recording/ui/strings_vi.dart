@@ -19,7 +19,15 @@ abstract final class RecordingStrings {
       'Ứng dụng chưa được dùng micro. Hãy cho phép micro trong Cài đặt của máy rồi bấm Ghi lại.';
   static const nothingRecorded = 'Không ghi được gì. Hãy bấm Ghi lại.';
   static const notSaved =
-      'Không lưu được lời kể vừa ghi. Hãy bấm Ghi để ghi lại.';
+      'Chưa lưu được lời kể vừa ghi. Bản ghi vẫn được giữ: mở màn Ghi lời kể, bấm "Lưu lại".';
+  static const stopFailed =
+      'Micro không dừng được nên lời kể vừa ghi không lưu được. Hãy bấm Ghi để ghi lại.';
+  static const unsaved = 'Có một lời kể đã ghi nhưng chưa lưu được.';
+  static const retry = 'Lưu lại';
+  static const discard = 'Bỏ bản ghi';
+  static const discardTitle = 'Bỏ lời kể chưa lưu?';
+  static const discardBody =
+      'Bản ghi này sẽ bị xóa khỏi máy và không lấy lại được.';
   static const interrupted =
       'Ghi âm dừng vì bị gián đoạn (ví dụ có cuộc gọi). Phần đã ghi được lưu.';
   static const saved = 'Đã lưu lời kể';
