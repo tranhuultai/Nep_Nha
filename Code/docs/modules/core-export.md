@@ -26,10 +26,10 @@ List<MergeCandidate> c = MergeDetector.find(localSnapshot, incomingSnapshot);
 
 ExportPolicy:
 - Người còn sống chỉ giữ `id`, `fullName`, `gender`, `fatherId`, `motherId`; `Marriage` giữ nguyên. Person dựng mới từ các trường được giữ (trường thêm sau mặc định bị bỏ, fail-closed).
-- Người đã khuất giữ đủ.
+- Người đã khuất giữ đủ, trừ chữ tự do: họ tên đầy đủ của người còn sống xuất hiện trong tiểu sử, quê quán, nơi an táng (người đã khuất), ghi chú nguồn ngày, tiêu đề và nội dung quy tắc riêng được thay bằng `ExportPolicy.hiddenName` = "(đã ẩn)" (K16), không phân biệt hoa thường.
 - `DeathDate`, `DateSource` của người còn sống luôn bị bỏ, kể cả khi `includeLivingMedia: true`.
 - `Recording` liên quan người còn sống (người kể hoặc người được kể) bị bỏ; `includeLivingMedia: true` giữ mọi `Recording` và thêm `photoPath` của người còn sống.
-- `Household`, `FamilyRules`, `CustomRule` giữ nguyên.
+- `Household`, `FamilyRules` giữ nguyên; `CustomRule` giữ nguyên trừ phần ẩn tên ở trên.
 
 MergeDetector:
 - `sameId`: cùng id (kể cả người chưa rõ tên).
@@ -38,6 +38,7 @@ MergeDetector:
 
 ## Giới hạn
 
+- Ẩn tên chỉ bắt đúng họ tên đầy đủ đã nhập (có ít nhất 2 chữ); tên gọi tắt, biệt danh hay chữ khác dạng chuẩn hóa Unicode không bị bắt.
 - Độ so khớp là heuristic theo tên, năm sinh, tên cha mẹ; không dùng quê quán hay ngày mất. Việc ghép thật và giao diện xác nhận thuộc tầng ứng dụng.
 - So sánh từng cặp O(n*m); đủ cho gia phả cỡ gia đình.
 

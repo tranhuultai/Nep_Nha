@@ -13,6 +13,7 @@ Dựng gia phả nhiều đời và tính đúng đời, nhánh; thêm "ông n�
 | `family/family_graph.dart` | Dựng đồ thị gia phả từ `FamilySnapshot`: đời, nhánh, cờ cần bổ sung; lập kế hoạch thêm người thân |
 | `kinship/path_finder.dart` | Tìm đường quan hệ ngắn nhất giữa hai người (thuyết minh §4.6.1) |
 | `kinship/kinship_service.dart` | Cách gọi hai chiều theo vùng, kèm câu giải thích |
+| `kinship/kinship_prompt_resolver.dart` | `KinshipPromptResolver`: cài `PromptAddressResolver` (story 5.1) bằng `KinshipService` |
 | `kinship/rules_north.dart`, `rules_south.dart` | Luật tên theo miền (Bảng 5.2): Bắc không kèm thứ, chồng cô/dì là "chú"; Nam kèm thứ, chồng cô/dì là "dượng" |
 
 ## API
@@ -44,6 +45,7 @@ Result<KinshipAddress> a = s.address(fromId, toId, Region.south);
 - Đường quan hệ: BFS, ưu tiên huyết thống (cùng độ dài thì ít bước vợ chồng nhất). Tối đa 9 bước, tối đa 2 bước vợ chồng.
 - Phạm vi đã kiểm (AC3 story 4.1): trực hệ lên/xuống 4 đời, anh chị em, chú/bác/cô/dì/cậu, kèm vợ/chồng của họ, anh chị em họ, vợ chồng, cha mẹ vợ/chồng, dâu rể, và chiều ngược cháu ruột, cháu của vợ/chồng. Ngoài đó trả `Err(OutOfScopeKinship())` ("chưa hỗ trợ").
 - Vai vế theo nhánh, không theo tuổi: thứ bậc lấy từ `birthOrder`; thiếu `birthOrder` thì bước là `sibling`, không đoán theo năm sinh.
+- Thiếu thứ sinh hoặc giới tính thì nêu đủ khả năng thay vì đoán (K2): "bác/chú", "bác/thím", "chú/cô".
 - Xưng hô chiều xuống (con cháu, cháu ruột, dâu rể) lấy từ chiều lên rồi đảo.
 - Thứ miền Nam: `birthOrder` n thành "thứ n+1"; lớn nhất trong anh chị em ruột (từ 2 người) là "Út"; thiếu `birthOrder` của ai trong nhóm thì bỏ thứ.
 - Hai người trùng nhau hoặc id không có: `Err(Unknown)`.
