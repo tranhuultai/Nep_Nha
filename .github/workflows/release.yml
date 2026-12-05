@@ -12,6 +12,9 @@ permissions:
 jobs:
   aab:
     name: aab
+    # Secret ký và Firebase nằm trong environment "release" có người duyệt
+    # (docs/release/README.md): tag do ai đẩy thì job vẫn chờ duyệt mới đọc được khóa.
+    environment: release
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
@@ -49,12 +52,21 @@ jobs:
           fi
           printf '%s' "$STORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
 
-      - name: Báo khi chưa có dự án Firebase thật
+      - name: Dừng khi chưa có dự án Firebase thật
         env:
-          PROJECT: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_API_KEY: ${{ secrets.FIREBASE_API_KEY }}
+          FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
+          FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
         run: |
-          if [ -z "$PROJECT" ]; then
-            echo "::warning::Chưa có secret FIREBASE_*: AAB dùng dự án demo-nepnha trên Emulator (10.0.2.2), chỉ để demo, không đưa lên Play."
+          # Thiếu cấu hình thì app nối vào Emulator demo-nepnha (10.0.2.2), máy người dùng không dùng được.
+          for v in FIREBASE_API_KEY FIREBASE_APP_ID FIREBASE_SENDER_ID FIREBASE_PROJECT_ID; do
+            if [ -z "${!v}" ]; then
+              echo "::error::Thiếu secret $v: không dựng bản phát hành nối vào Emulator demo (xem docs/release/README.md)"; exit 1
+            fi
+          done
+          if [ "$FIREBASE_PROJECT_ID" = "demo-nepnha" ]; then
+            echo "::error::FIREBASE_PROJECT_ID là dự án demo"; exit 1
           fi
 
       - run: flutter pub get
