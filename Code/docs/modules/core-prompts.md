@@ -42,9 +42,9 @@ Result<List<PromptSuggestion>> out = svc.promptsFor(tellerId, subjectId);
 
 ## Giới hạn và việc chờ người xác nhận
 
-- Lõi chưa có lớp nối `PromptAddressResolver` với `KinshipService`; bước nối thuộc tầng ứng dụng.
+- `PromptAddressResolver` có bản cài `KinshipPromptResolver` (lib/src/kinship/, K10) lấy cách gọi từ `KinshipService` theo miền; không suy được thì trả null để dùng họ tên.
 - Lõi không đọc tệp (ADR-002): tầng ứng dụng parse YAML rồi gọi `fromMap`.
-- TODO(người soạn): đối chiếu từng câu với Bảng C.1; quyết định `missing_item` cho câu 14, 15 (Bảng C.1 ghi "Thứ bậc trong gia phả", "Nguồn của gia phả", không thuộc 6 mục) và câu 7, 8 (gốc "[Ông] bà"). Các TODO nằm trong `content/prompts.yaml`.
+- `missing_item` của câu 14, 15 đã gắn theo Bảng C.1 (#39); `content/prompts.yaml` không còn TODO.
 
 ## Chạy test
 

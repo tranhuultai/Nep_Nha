@@ -55,7 +55,7 @@ canChiOfYear(1968);                                     // Mậu Thân
   - 1/1/1968 đến trước 30/4/1975: miền Bắc UTC+7, miền Nam UTC+8, chưa rõ miền thì hỏi (`tzs` = [utc7, utc8]);
   - 30/4-31/12/1975: miền Bắc UTC+7, còn lại hỏi;
   - trước 1976 luôn `verified: false`.
-- `convertDeathDate`: đúng một trong `solar`, `lunar`, `year`, sai thì ném `ArgumentError` (lỗi lập trình). Chỉ có `year` -> `estimated: true`, không có phương án. Hai phương án khác nhau -> `needsFamilyChoice: true`, không tự chọn (BR-02). Hai lịch ra cùng ngày âm thì gộp một. Dương ngoài 1900-2100 -> `Err(InvalidLunarDate(outOfSupportedRange))`. Âm -> dương kiểm hợp lệ trên mọi lịch áp dụng cho năm đó; `verified` khi năm âm >= 1976.
+- `convertDeathDate`: đúng một trong `solar`, `lunar`, `year`, sai thì ném `ArgumentError` (lỗi lập trình). Chỉ có `year` -> `estimated: true`, không có phương án. Hai phương án khác nhau -> `needsFamilyChoice: true`, không tự chọn (BR-02). Hai lịch ra cùng ngày âm thì gộp một. Dương ngoài 1900-2100 -> `Err(InvalidLunarDate(outOfSupportedRange))`. Âm -> dương kiểm hợp lệ trên mọi lịch áp dụng cho năm đó và gắn nhãn lịch đầu tiên hợp lệ: năm âm 1968-1975 thì miền Nam thử UTC+8 trước, miền khác UTC+7 trước (K15); `verified` khi năm âm >= 1976.
 - Can chi: năm (năm-4) mod 10/12; tháng 1 chi Dần, can theo can năm; ngày theo chu kỳ 60 từ số ngày Julian.
 
 ## Giới hạn và việc chờ xác nhận
