@@ -4,11 +4,12 @@
 // `domain/repositories/media_storage.dart` (ADR-003: chỉ đường dẫn tương đối `media/...`, chặn traversal) và
 // luật `domain/services/media_path_rules.dart`.
 //
-// Bổ sung cho test CP1 `test/data/media_storage_test.dart` (giữ import cũ, KHÔNG nhân bản ở đây): chứng minh
-// cùng hành vi ở đường canonical, thêm ca chưa có (UUID v4, phần mở rộng biên, độc lập instance, bản sao
-// phòng thủ, importFile với đường dẫn Windows có dấu, `files` bất biến...).
+// Bổ sung cho test CP1 `test/data/media_storage_test.dart` (KHÔNG nhân bản ở đây; sau M7-04 test đó cũng
+// dùng đường canonical, không còn import `lib/data/media_storage.dart`): chứng minh hành vi ở đường
+// canonical, thêm ca chưa có (UUID v4, phần mở rộng biên, độc lập instance, bản sao phòng thủ,
+// importFile với đường dẫn Windows có dấu, `files` bất biến...).
 //
-// RED hợp lệ ở baseline f66f69c: file không biên dịch được vì
+// Lịch sử RED (đã lấp ở M3): baseline f66f69c không biên dịch được vì
 // `package:nepnha/infrastructure/storage/in_memory_media_storage.dart` chưa tồn tại.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nepnha/domain/repositories/media_storage.dart';

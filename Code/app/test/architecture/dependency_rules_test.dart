@@ -7,21 +7,18 @@
 // (1) tự kiểm bằng dữ liệu ảo (nhóm "bộ quét tự kiểm") để chứng minh nó THỰC SỰ
 // bắt vi phạm và báo tên file, rồi (2) chạy trên lib/ thật (cwd = Code/app).
 //
-// RED hợp lệ ở baseline 0138369 (contract chưa tách):
-//   - lib/domain/ chưa có 10 file hợp đồng M1;
-//   - 13 symbol cần dời vẫn khai báo ở data/ (không ở domain/);
-//   - còn `_mediaPrefix`/`_mediaPathsOf` private (chưa một nguồn luật);
-//   - còn chu trình import data/family_repository ↔ data/reminder_repository (F5).
-// Các nhóm tự kiểm và luật "import nội bộ phân giải được" PASS ngay ở baseline
-// (không giả lập thất bại).
+// Lịch sử RED (đã được lấp ở các mốc M1–M7; giữ làm ngữ cảnh): baseline 0138369 từng đỏ vì lib/domain/
+// thiếu 10 file hợp đồng M1, 13 symbol còn khai báo ở data/, còn `_mediaPrefix`/`_mediaPathsOf` private
+// và còn chu trình import data/family_repository ↔ data/reminder_repository (F5). Các nhóm tự kiểm và luật
+// "import nội bộ phân giải được" PASS ngay ở baseline (không giả lập thất bại). Hiện toàn bộ bộ xanh.
 //
 // M7 (PR-3, story 1.3): 7 compat shim `lib/data/{family,person,death_date,recording,
-// family_rules,reminder}_repository.dart` + `lib/data/media_storage.dart` bị GỠ. Các luật từng
+// family_rules,reminder}_repository.dart` + `lib/data/media_storage.dart` đã GỠ. Các luật từng
 // YÊU CẦU shim (export-only, `show` đúng tập CP1, ngoại lệ Data→DI = 7 shim, ...) được thay bằng
-// luật CẤM: 7 tệp không được tồn tại và không directive import/export/part nào (lib/ và test/)
-// được trỏ tới đường dẫn cũ (nhóm "M7"). Mọi luật phụ thuộc giữa các layer giữ nguyên, nay không
-// còn ngoại lệ shim. Các luật layer trên lib/ thật chạy trên `_loadLib()` = lib/ trừ 7 tệp đó
-// ("nhìn sau khi gỡ"); sự tồn tại của chính 7 tệp do nhóm "M7" kiểm trên `_loadLibRaw()`.
+// luật CẤM: 7 tệp không được tồn tại và không directive import/export/part nào (lib/ và test/, kể cả
+// tệp này) được trỏ tới đường dẫn cũ (nhóm "M7"). Mọi luật phụ thuộc giữa các layer giữ nguyên, nay
+// không còn ngoại lệ shim. Luật layer và nhóm "M7" cùng chạy trên lib/ thật (`_loadLib()` = `_loadLibRaw()`,
+// không lọc tệp nào). Luật Data thuần quét mọi tệp dưới lib/data/ (không chỉ 5 thư mục con).
 import 'dart:io';
 import 'dart:math' as math;
 
@@ -436,13 +433,10 @@ Map<String, String> _loadLibRaw() {
   return files;
 }
 
-/// lib/ thật "nhìn sau khi gỡ": trừ 7 tệp compat của [_removedShimPaths]. Mọi luật layer chạy trên
-/// đây để một tệp sắp bị xóa không bị tính hai lần (sự tồn tại của chúng là việc của nhóm "M7").
-/// Sau M7-04 (xóa tệp) hàm này trùng [_loadLibRaw].
-Map<String, String> _loadLib() => {
-  for (final e in _loadLibRaw().entries)
-    if (!_removedShimPaths.contains(e.key)) e.key: e.value,
-};
+/// lib/ thật, KHÔNG lọc tệp nào (M7-05b: 7 shim đã xóa ở M7-04 nên không còn gì để loại; nếu ai tạo lại
+/// một shim, tệp đó phải bị MỌI luật layer thấy, không chỉ luật tồn tại của nhóm "M7"). Mọi luật layer và
+/// nhóm "M7" dùng chung [_loadLibRaw].
+Map<String, String> _loadLib() => _loadLibRaw();
 
 /// lib/ và test/ của app, khóa tính từ gốc app (`lib/...`, `test/...`); cwd = Code/app.
 Map<String, String> _loadAppSources() {
@@ -462,8 +456,9 @@ Map<String, String> _loadAppSources() {
   return files;
 }
 
-/// Khóa của chính tệp này trong [_loadAppSources]: chứa chuỗi fixture `import '.../data/x.dart'` nên
-/// loại khỏi quét test/ (các tệp test khác KHÔNG được loại).
+/// Khóa của chính tệp này trong [_loadAppSources]. Tệp này KHÔNG bị loại khỏi quét test/ (M7-05b): chuỗi
+/// fixture `import '.../data/x.dart'` nằm trong thân hàm nên `_headerDirectives` không bắt; khóa chỉ dùng
+/// để khẳng định tệp luật nằm trong phạm vi quét.
 const _thisTestKey = 'test/architecture/dependency_rules_test.dart';
 
 /// 10 file hợp đồng M1 (active-story.json, assignments.tv2-data-backend).
@@ -514,9 +509,10 @@ const _dataCanonicalPrefixes = <String>[
   'data/models/',
 ];
 
-/// Phạm vi luật Data (`dataViolations`): thêm datasources/ (cổng nguồn dữ liệu cục bộ) và mappers/ theo
-/// cấu trúc canonical của CP2-C (CLEAN-ARCHITECTURE-MVVM-PLAN :264). Chỉ đổi PHẠM VI luật Data;
-/// luật DI (M4) vẫn dùng `_dataCanonicalPrefixes` (DI không được import datasources/mappers).
+/// Thư mục Data canonical làm ĐÍCH import hợp lệ của luật Data (`_isDataCanonical`): thêm datasources/ (cổng
+/// nguồn dữ liệu cục bộ) và mappers/ theo cấu trúc CP2-C (CLEAN-ARCHITECTURE-MVVM-PLAN :264). Phạm vi QUÉT
+/// của `dataViolations` là toàn bộ `data/` (M7-05b); luật DI (M4) vẫn dùng `_dataCanonicalPrefixes`
+/// (DI không được import datasources/mappers).
 const _dataScopePrefixes = <String>[
   ..._dataCanonicalPrefixes,
   'data/datasources/',
@@ -631,12 +627,14 @@ String? _dataUriProblem(String from, String uri) {
       'package:nepnha_core/nepnha_core.dart, Domain và Data canonical)';
 }
 
-/// Vi phạm trực tiếp trong lib/data/{repositories,stores,models}/ (mỗi dòng có tên file và số dòng).
+/// Vi phạm trực tiếp trong MỌI tệp dưới lib/data/ (M7-05b: toàn cây `data/`, gồm tệp ở data/ gốc và thư
+/// mục mới; không theo danh sách thư mục con). Mỗi dòng có tên file và số dòng. [_dataScopePrefixes] chỉ
+/// còn là tập ĐÍCH import hợp lệ (xem [_isDataCanonical]), không phải phạm vi quét.
 List<String> dataViolations(Map<String, String> libFiles) {
   final out = <String>[];
   for (final entry in libFiles.entries) {
     final path = entry.key;
-    if (!_dataScopePrefixes.any(path.startsWith)) continue;
+    if (!path.startsWith('data/')) continue;
     final where = 'lib/$path';
     if (_isGenerated(path)) {
       out.add('$where: file sinh mã không được có trong Data canonical');
@@ -1502,13 +1500,23 @@ export 'family_store.dart' show FamilyStore;
       expect(scan("// import 'package:flutter/material.dart';\n/* @riverpod */\n"), isEmpty);
     });
 
-    test('M2 chỉ xét data/{repositories,stores,models,datasources,mappers}/: data/*.dart gốc và domain không bị quét luật Data', () {
-      final problems = dataViolations({
-        'data/family_repository.dart': "import 'package:flutter_riverpod/flutter_riverpod.dart';",
-        'domain/x.dart': "import 'package:flutter/material.dart';",
-      });
-
-      expect(problems, isEmpty);
+    // M7-05b (F1): luật Data quét MỌI .dart dưới lib/data/ (không theo danh sách thư mục con), kể cả tệp ở
+    // data/ gốc và thư mục data/<mới>/ — lý do miễn trừ cũ (7 shim) đã mất. domain/ vẫn ngoài luật Data.
+    test('M7 luật Data quét mọi tệp dưới data/ (gốc và thư mục mới): import Flutter/Riverpod bị bắt; domain/ không thuộc luật Data', () {
+      for (final file in const ['data/x.dart', 'data/family_repository.dart', 'data/newdir/x.dart', 'data/newdir/sub/y.dart']) {
+        final flutter = dataViolations({file: "import 'package:flutter/material.dart';"});
+        expect(flutter, hasLength(1), reason: '$file import Flutter phải bị bắt');
+        expect(flutter.single, contains('lib/$file:1'));
+        final riverpod = dataViolations({file: "import 'package:flutter_riverpod/flutter_riverpod.dart';"});
+        expect(riverpod, hasLength(1), reason: '$file import Riverpod phải bị bắt');
+        expect(riverpod.single, allOf(contains('lib/$file:1'), contains('flutter_riverpod')));
+        expect(dataViolations({file: "import 'package:nepnha/features/x/y.dart';"}), hasLength(1), reason: '$file import features');
+        expect(dataViolations({file: "import 'dart:async';\nimport 'package:nepnha_core/nepnha_core.dart';\n"}), isEmpty, reason: '$file sạch');
+      }
+      expect(dataViolations({'data/x.g.dart': ''}), [contains('lib/data/x.g.dart')]);
+      expect(dataViolations({'database/x.dart': "import 'package:flutter/material.dart';"}), isEmpty,
+          reason: 'chỉ tiền tố đúng "data/", không phải "database/"');
+      expect(dataViolations({'domain/x.dart': "import 'package:flutter/material.dart';"}), isEmpty);
     });
 
     test('CP2-C datasources/mappers: chỉ Domain, data/models, nepnha_core, dart:*; stores import được cả hai', () {
@@ -2759,9 +2767,9 @@ import 'package:nepnha/data/family_repository.dart';
     });
   });
 
-  // Luật cấm trên lib/ và test/ THẬT. Trạng thái hiện tại của nhánh (M7-03, trước M7-04):
-  //  - 7 test "lib/<x> không tồn tại" ĐỎ HỢP LỆ đến khi M7-04 xóa 7 tệp;
-  //  - test "không file test/ nào import" ĐỎ HỢP LỆ đến khi PR #60 (H-010, TV1) đổi các import trong test/features.
+  // Luật cấm trên lib/ và test/ THẬT. Trạng thái hiện tại (sau M7-04): 7 tệp compat đã xóa và không
+  // directive nào trong lib/ hay test/ còn trỏ đường dẫn cũ, nên cả nhóm xanh; nhóm này giữ vai trò
+  // chốt chống tái phát (tạo lại shim hoặc import đường cũ → đỏ).
   group('M7 7 compat shim đã gỡ (lib/ và test/ thật)', () {
     for (final shim in _removedShimPaths.toList()..sort()) {
       test('M7 lib/$shim không tồn tại (compat shim đã gỡ)', () {
@@ -2781,15 +2789,19 @@ import 'package:nepnha/data/family_repository.dart';
       expect(removedShimPathViolations(lib), isEmpty);
     });
 
-    test('M7 không file test/ nào (trừ dependency_rules_test.dart, chứa chuỗi fixture) import/export/part '
+    // M7-05b (F3): quét CẢ dependency_rules_test.dart (không loại trừ). `removedShimPathViolations` chỉ đọc
+    // directive ở phần đầu tệp (`_headerDirectives`), nên chuỗi fixture `import '.../data/x.dart'` trong thân
+    // hàm không bị bắt; tệp này vẫn phải tuân luật như mọi tệp test khác.
+    test('M7 không file test/ nào (kể cả dependency_rules_test.dart) import/export/part '
         '7 đường dẫn compat cũ', () {
       final sources = _loadAppSources();
       final tests = {
         for (final e in sources.entries)
-          if (e.key.startsWith('test/') && e.key != _thisTestKey) e.key: e.value,
+          if (e.key.startsWith('test/')) e.key: e.value,
       };
 
       expect(sources, contains(_thisTestKey), reason: 'khóa tệp này đổi? cập nhật _thisTestKey');
+      expect(tests, contains(_thisTestKey), reason: 'tệp luật phải nằm trong phạm vi quét (không tự miễn nhiễm)');
       expect(tests, isNotEmpty, reason: 'phải quét test/ (không pass rỗng)');
       expect(
         tests.keys.any((k) => k.startsWith('test/features/')),
@@ -2804,10 +2816,7 @@ import 'package:nepnha/data/family_repository.dart';
     test('M7 mô phỏng "không còn shim" (bộ nhớ): lib/ bỏ 7 tệp + test/ đổi import sang canonical → '
         'mọi luật cấm và luật layer đều xanh', () {
       final sources = _loadAppSources();
-      final scanned = {
-        for (final e in sources.entries)
-          if (e.key != _thisTestKey) e.key: e.value,
-      };
+      final scanned = sources;
       final legacyOnly = removedShimPathViolations(scanned);
       final rewrite = <String, String>{
         for (final p in _removedShimPaths)
@@ -2825,9 +2834,9 @@ import 'package:nepnha/data/family_repository.dart';
       };
 
       expect(
-        legacyOnly.every((v) => v.startsWith('test/')),
-        isTrue,
-        reason: 'hiện chỉ test/ (TV1) còn trỏ đường cũ; lib/ đã sạch: $legacyOnly',
+        legacyOnly,
+        isEmpty,
+        reason: 'sau M7-04/PR #60 cả lib/ lẫn test/ đã hết import đường dẫn compat cũ',
       );
       expect(removedShimFilesPresent(simulatedLib), isEmpty);
       expect(removedShimPathViolations(simulated), isEmpty);

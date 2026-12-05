@@ -2,7 +2,8 @@
 // "Vòng sửa 1" (PKG-D1.cp1.contracts.md) trước khi sửa mã sản phẩm (RED).
 // Lỗi dọn media phải đi qua Result: Err(Unknown(MediaCleanupIncomplete(failedPaths))); bản ghi
 // đã bị xóa (không rollback), stream phát đúng một thay đổi, các tệp khác vẫn được dọn.
-// File riêng vì dùng kiểu mới MediaCleanupIncomplete (lib/data/media_storage.dart).
+// File riêng vì dùng kiểu MediaCleanupIncomplete (lib/domain/entities/media_cleanup_incomplete.dart; từ M7-04
+// không còn đường dẫn compat lib/data/media_storage.dart).
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nepnha/data/repositories/store_family_repository.dart';
 import 'package:nepnha/data/repositories/store_person_repository.dart';
