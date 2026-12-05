@@ -126,11 +126,13 @@ CI trên GitHub:
 
 Đẩy tag `v1.0.N` thì `.github/workflows/release.yml` dựng AAB đã ký bằng khóa upload (lấy từ GitHub Secrets) và để ở mục Artifacts.
 
+Bản demo chạy trên trình giả lập (APK debug, dùng Firebase Emulator, chưa phải bản phát hành): [GitHub Release `demo-2026-12-05`](https://github.com/tranhuultai/Nep_Nha/releases/tag/demo-2026-12-05). Cách chạy xem mục "Chạy trên trình giả lập (demo)" ở trên.
+
 Phần còn lại ở [Code/docs/release/README.md](Code/docs/release/README.md):
 - tạo khóa upload, các biến môi trường và secret;
 - ký thử trên máy;
 - nhịp cập nhật hằng tuần và sửa lỗi chặn trong 48 giờ;
-- bật GitHub Pages cho `Code/site/`.
+- bật GitHub Pages: chọn Source là GitHub Actions, workflow `pages.yml` đăng `Code/site/` mỗi khi `main` đổi thư mục này.
 
 Hồ sơ cửa hàng nằm ở [store-listing.md](Code/docs/release/store-listing.md).
 
