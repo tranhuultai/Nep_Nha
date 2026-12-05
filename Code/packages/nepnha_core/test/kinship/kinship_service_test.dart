@@ -1,7 +1,8 @@
 // Story 4.2 (RED): KinshipService.address, luật xưng hô Bắc/Nam.
 // Nguồn đáp án: ThuyetMinhChiTiet_2 Bảng 5.2, §5.1.2, §4.6.1, Bảng 5.5 TC11 (chi tiết trong fixtures/kinship_pairs.yaml).
-// Đáp án CHƯA đối chiếu sách bậc B (pending_crosscheck, story 7.1). Test không tự đặt đáp án ngoài tài liệu:
-// các ca trực hệ / dâu rể chỉ kiểm "có trả lời, không rỗng", chờ TODO(người soạn) cung cấp đáp án.
+// Đáp án miền Nam trong fixture CHƯA đối chiếu sách bậc B (pending_crosscheck, story 7.1).
+// Từ thân tộc miền Bắc ngoài Bảng 5.2 kiểm theo Nguyễn Văn Khang 2014 tr. 40 (nhóm "7.1 AC2 … tr. 40");
+// miền Nam ngoài Bảng 5.2 chỉ kiểm "có trả lời, không rỗng", chờ TODO(người soạn) cung cấp nguồn.
 //
 // API dev phải cài (export trong lib/nepnha_core.dart):
 //   lib/src/kinship/kinship_service.dart
@@ -78,6 +79,34 @@ void main() {
         expect(src['table'], isNotEmpty, reason: '${p['id']}');
         expect(src['section'], isNotEmpty, reason: '${p['id']}');
       }
+    });
+
+    test('7.1 AC2: đáp án miền Bắc đã đối chiếu khớp fixture, nguồn bậc B có trong sources.yaml', () {
+      final registry = {
+        for (final s
+            in (loadYaml(File('../../content/sources.yaml').readAsStringSync())
+                    as YamlMap)['sources']
+                as YamlList)
+          s['id'] as String: s['tier'] as String,
+      };
+      var checked = 0;
+      for (final p in pairs) {
+        final x = p['north_crosscheck'] as YamlMap?;
+        if (x == null) continue;
+        checked++;
+        expect(
+          x['answer'],
+          (p['north'] as YamlMap)['from_calls_to'],
+          reason: '${p['id']}',
+        );
+        final sources = x['sources'] as YamlList;
+        expect(sources, isNotEmpty, reason: '${p['id']}');
+        for (final s in sources.cast<YamlMap>()) {
+          expect(registry[s['id']], 'B', reason: '${p['id']} ${s['id']}');
+          expect(s['locator'], isNotEmpty, reason: '${p['id']}');
+        }
+      }
+      expect(checked, pairs.length);
     });
 
     test('AC#4 TC-tỉ-lệ-đúng: 100 % cặp x vùng x chiều khớp fixture', () {
@@ -422,5 +451,99 @@ void main() {
       expect(calls(co, 'c', 'h', Region.north), 'chú');
       expect(calls(co, 'c', 'h', Region.south), 'dượng');
     });
+  });
+
+  group('7.1 AC2: từ thân tộc miền Bắc theo nnds-228-2014 tr. 40', () {
+    // Nguyễn Văn Khang, "Giao tiếp xưng hô tiếng Việt bằng từ thân tộc…", Ngôn ngữ & Đời sống
+    // số 10 (228), 2014, tr. 40: "trên tôi có bố, mẹ, ông…, bà…, cụ…, kị"; "cùng đời với bố mẹ có
+    // bác, chú, cô (đằng bố), cậu, gì (đằng mẹ)"; "bậc trên và bậc dưới, ví dụ: bác / chú";
+    // "anh họ, chị họ, em họ"; "con dâu, con rể"; "cháu". Phần từ dùng để xưng hô cùng trang:
+    // "Từ kị (trên cụ) và chắt (dưới cháu) không dùng để xưng hô mà gộp vào, cụ thể, thay vì
+    // xưng hô bằng kị gộp vào cụ; chắt gộp vào cháu." Cây là của test, không lấy từ bài.
+    const source = 'nnds-228-2014';
+    Person p(String id, Gender g, {String? f, String? m, int? o}) => Person(
+      id: id,
+      fullName: id,
+      gender: g,
+      fatherId: f,
+      motherId: m,
+      birthOrder: o,
+    );
+    const male = Gender.male, female = Gender.female;
+    final snap = sampleFamily().copyWith(
+      persons: [
+        p('ky', male),
+        p('cu', female, f: 'ky'),
+        p('ong', male, m: 'cu'),
+        p('bac', male, f: 'ong', o: 1),
+        p('bo', male, f: 'ong', o: 2),
+        p('chu', male, f: 'ong', o: 3),
+        p('co', female, f: 'ong', o: 4),
+        p('anhHo', male, f: 'bac'),
+        p('ongNgoai', male),
+        p('me', female, f: 'ongNgoai', o: 1),
+        p('cau', male, f: 'ongNgoai', o: 2),
+        p('di', female, f: 'ongNgoai', o: 3),
+        p('toi', male, f: 'bo', m: 'me'),
+        p('vo', female),
+      ],
+      marriages: const [
+        Marriage(id: 'm0', personAId: 'bo', personBId: 'me', orderIndex: 1),
+        Marriage(id: 'm1', personAId: 'toi', personBId: 'vo', orderIndex: 1),
+      ],
+      deathDates: const [],
+      dateSources: const [],
+      recordings: const [],
+    );
+    final svc = KinshipService(snap);
+
+    test('nguồn $source có trong sources.yaml, bậc B', () {
+      final tiers = {
+        for (final s
+            in (loadYaml(File('../../content/sources.yaml').readAsStringSync())
+                    as YamlMap)['sources']
+                as YamlList)
+          s['id'] as String: s['tier'] as String,
+      };
+      expect(tiers[source], 'B');
+    });
+
+    for (final (from, to, want) in [
+      ('toi', 'bo', 'cha'),
+      ('toi', 'ong', 'ông'),
+      ('toi', 'ongNgoai', 'ông'),
+      ('toi', 'cu', 'cụ'),
+      ('toi', 'ky', 'cụ'), // kị gộp vào cụ khi xưng hô
+      ('toi', 'bac', 'bác'),
+      ('toi', 'chu', 'chú'),
+      ('toi', 'co', 'cô'),
+      ('toi', 'cau', 'cậu'),
+      ('toi', 'di', 'dì'),
+      ('toi', 'anhHo', 'anh họ'),
+      ('vo', 'bo', 'bố'),
+      ('bo', 'vo', 'con dâu'),
+      ('bac', 'toi', 'cháu'),
+    ]) {
+      test('$from gọi $to là "$want"', () {
+        expect(
+          _ok(svc.address(from, to, Region.north), '$from->$to').fromCallsTo,
+          want,
+        );
+      });
+    }
+
+    test(
+      'miền Nam chưa có nguồn cho cụ, kỵ: giữ ông/bà, không dùng từ miền Bắc',
+      () {
+        expect(
+          _ok(svc.address('toi', 'cu', Region.south), 'cu').fromCallsTo,
+          'bà',
+        );
+        expect(
+          _ok(svc.address('toi', 'ky', Region.south), 'ky').fromCallsTo,
+          'ông',
+        );
+      },
+    );
   });
 }

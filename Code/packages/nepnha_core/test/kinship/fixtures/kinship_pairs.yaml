@@ -1,5 +1,8 @@
 # Story 4.2 AC4: bộ cặp đáp án xưng hô. Đáp án CHỈ lấy từ ThuyetMinhChiTiet_2 (Bảng 5.2, §5.1.2, TC11 ở Bảng 5.5).
 # Mọi cặp: pending_crosscheck: true cho tới khi story 7.1 đối chiếu sách bậc B (thuyết minh §5.1.2).
+# 05/12 (7.1 AC2): đáp án miền Bắc đã đối chiếu, ghi ở north_crosscheck (mã nguồn trong content/sources.yaml).
+#   Cờ còn true vì đáp án miền Nam kèm thứ (thím Năm, mợ Út, dượng Tư, dượng Út) và "dượng" cho chồng cô/dì
+#   ở Nam chưa tìm được sách bậc B; "mợ" có ở Nam-kỳ (Việt Nam phong tục tr. 17) nhưng không nói gọi kèm thứ.
 # Cây gia đình là tổng hợp của QA: Bảng 5.2 ghi "theo gia đình mẫu" nhưng không nêu cây, nên thứ sinh được chọn để ra
 # đúng đáp án của bảng (quy ước thứ: birthOrder 1 = thứ Hai, 2 = Ba, 3 = Tư, 4 = Năm; người cuối = Út).
 # Câu giải thích: chỉ "vợ của em trai mẹ" có trong tài liệu (AC1, TC11); các câu còn lại theo cùng mẫu, QA suy ra,
@@ -58,6 +61,7 @@ pairs:
   - id: bang52-vo-chu
     source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2", row: "Vợ của chú", section: "5.1.2"}
     pending_crosscheck: true
+    north_crosscheck: {sources: [{id: nnds-183-184-2011, locator: "tr. 11, bảng mục 2.2"}, {id: nnds-228-2014, locator: "tr. 40"}], answer: "thím"}
     family: chu
     from: c
     to: w
@@ -67,6 +71,7 @@ pairs:
   - id: bang52-vo-cau-TC11
     source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2; Bảng 5.5 TC11", row: "Vợ của cậu", section: "5.1.2"}
     pending_crosscheck: true
+    north_crosscheck: {sources: [{id: nnds-183-184-2011, locator: "tr. 11, bảng mục 2.2"}, {id: nnds-228-2014, locator: "tr. 40"}], answer: "mợ"}
     family: cau
     from: c
     to: w
@@ -76,6 +81,7 @@ pairs:
   - id: bang52-chong-di
     source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2", row: "Chồng của dì", section: "5.1.2"}
     pending_crosscheck: true
+    north_crosscheck: {sources: [{id: nnds-183-184-2011, locator: "tr. 11, bảng mục 2.2, dòng 19 dượng (chồng dì): chú, dượng"}], answer: "chú"}
     family: di
     from: c
     to: h
@@ -85,6 +91,7 @@ pairs:
   - id: bang52-chong-co
     source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2", row: "Chồng của cô", section: "5.1.2"}
     pending_crosscheck: true
+    north_crosscheck: {sources: [{id: nnds-183-184-2011, locator: "tr. 11, bảng mục 2.2"}, {id: nnds-228-2014, locator: "tr. 40"}], answer: "chú"}
     family: co
     from: c
     to: h

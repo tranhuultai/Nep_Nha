@@ -19,6 +19,20 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — 7.1 AC2: đối chiếu xưng hô phần Bắc; phần còn lại chờ sách
+- **Decision:** 4 cặp trong `kinship_pairs.yaml` có đáp án miền Bắc đã đối chiếu sách bậc B, ghi ở `north_crosscheck` (test kiểm khớp đáp án, nguồn có trong `content/sources.yaml`). Chi tiết: thím (vợ chú), mợ (vợ cậu), chú (chồng cô) theo Phạm Văn Hảo (NN&ĐS 183+184, tr. 11) và Nguyễn Văn Khang (NN&ĐS 228, tr. 40); chú (chồng dì) theo Phạm Văn Hảo tr. 11. Cờ `pending_crosscheck` vẫn để true vì ba việc chưa có nguồn bậc B:
+  - đáp án Nam kèm thứ (thím Năm, mợ Út, dượng Tư, dượng Út), và tiếng "dượng" cho chồng cô, chồng dì ở Nam;
+  - bảng danh xưng Hiển khảo, Hiển tỷ…: *Việt Nam phong tục* chỉ có thứ bậc "cao, tằng, tổ, khảo" (tr. 20), không có chữ "Hiển" và "tỷ";
+  - AC1 mẫu văn khấn nguyên văn: chưa có sách bậc B nào có lời khấn trong tay.
+- **Bổ sung (cùng ngày):** Các từ thân tộc miền Bắc ngoài Bảng 5.2 đối chiếu Nguyễn Văn Khang (NN&ĐS 228, tr. 40), test ở nhóm "7.1 AC2 … tr. 40" của `kinship_service_test.dart`. Gồm:
+  - bác, chú, cô, cậu, dì;
+  - cha, ông, bà; cụ. Người đời kỵ cũng gọi "cụ": bài ghi "kị" (trên cụ) không dùng để xưng hô mà gộp vào "cụ" (cùng trang). Trước đây trả "ông", "bà" cho cả hai đời, nay đã sửa;
+  - anh họ; bố, con dâu; cháu.
+  Miền Nam giữ "ông", "bà" cho cụ, kỵ vì chưa có nguồn bậc B.
+- **Rationale:** Không đặt đáp án hay nguồn khi chưa đọc được sách. Không đổi luật Nam sang "chưa hỗ trợ" ngay (AC3), vì TC11 (mợ Út, cháu) là ca nghiệm thu của Bảng 5.5; theo AC4 của 7.1, nếu đến 13/12 vẫn chưa có sách bậc B thì báo giảng viên và quyết định giữ TC11 hay chuyển phần Nam sang "chưa hỗ trợ".
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026.
+- **Supersedes:** không.
+
 ### 2026-12-05 — 6.2 do TV1 lập; 6.3 giữ ngưỡng 0,6 và 0,34 sau hiệu chỉnh
 - **Decision:** Bộ câu thử `packages/nepnha_core/test/qa/fixtures/questions.yaml` (61 câu: 40 câu có thẻ, trong đó 12 câu viết khác mẫu; 10 câu bói toán, xem ngày; 11 câu chưa có thẻ, gồm lễ tết và lễ vật) do TV1 lập thay TV2. Hiệu chỉnh trên `content.db` 23 thẻ: giữ `answerThreshold = 0,6`, `suggestThreshold = 0,34`. Test `app/test/features/customs/qa_question_set_test.dart` chạy QaService thật trên bộ này.
 - **Rationale:** Kết quả với 0,6/0,34: 10/10 câu bói toán bị từ chối; 0/11 câu chưa có thẻ được trả lời (độ khớp cao nhất 0,588; câu nào khớp 0,34–0,6 thì được gợi ý theo AC1, còn lại NoSourcedAnswer); 0 câu trả lời nhầm thẻ; 40 câu có thẻ: 29 trả lời đúng, 11 gợi ý có thẻ đúng, 0 trượt. Câu đúng thấp nhất được trả lời 0,625, câu chưa có thẻ cao nhất 0,588: mọi ngưỡng trong (0,588; 0,625] cho cùng kết quả, nên giữ 0,6. Biên chỉ khoảng 0,01: thêm thẻ hay câu mẫu thì chạy lại test này trước khi đổi ngưỡng.
