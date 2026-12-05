@@ -16,8 +16,11 @@ abstract final class KinshipStrings {
       'Hai ô đang chọn cùng một người. Hãy chọn hai người khác nhau.';
   static const unsupported =
       'Ứng dụng chưa hỗ trợ cách xưng hô cho mối quan hệ này.';
-  static const note =
-      'Cách gọi chưa được đối chiếu với sách. Mỗi nhà, mỗi vùng có thể gọi khác; nên hỏi người lớn trong họ.';
+  // Bắc: đối chiếu NN&ĐS 183+184 (2011) và 228 (2014), story 7.1 AC2; Nam: chưa có nguồn bậc B.
+  static const noteNorth =
+      'Cách gọi miền Bắc đã đối chiếu với bài nghiên cứu về xưng hô. Mỗi nhà, mỗi vùng có thể gọi khác; nên hỏi người lớn trong họ.';
+  static const noteSouth =
+      'Cách gọi miền Nam chưa được đối chiếu với sách. Mỗi nhà, mỗi vùng có thể gọi khác; nên hỏi người lớn trong họ.';
   static const unknownName = '(chưa rõ tên)';
   static String calls(String a, String b, String term) => '$a gọi $b là: $term';
   static String relation(String b, String a, String text) =>

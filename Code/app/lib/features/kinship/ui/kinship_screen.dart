@@ -133,7 +133,9 @@ class _KinshipScreenState extends ConsumerState<KinshipScreen> {
           _result(snapshot, from, to, region, text),
           const SizedBox(height: 24),
           Text(
-            KinshipStrings.note,
+            region == Region.north
+                ? KinshipStrings.noteNorth
+                : KinshipStrings.noteSouth,
             key: const Key('kinship-note'),
             style: text.bodyMedium,
           ),

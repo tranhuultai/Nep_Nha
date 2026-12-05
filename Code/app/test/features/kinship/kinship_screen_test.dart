@@ -8,6 +8,7 @@ import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/theme.dart';
 import 'package:nepnha/features/kinship/routes.dart';
 import 'package:nepnha/features/kinship/ui/kinship_screen.dart';
+import 'package:nepnha/features/kinship/ui/strings_vi.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/fakes.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
@@ -221,6 +222,16 @@ void main() {
         _text(tester, 'kinship-from-calls-to'),
         contains(south.fromCallsTo),
       );
+    });
+
+    testWidgets('lời nhắc nguồn theo miền: Bắc đã đối chiếu, Nam chưa', (
+      tester,
+    ) async {
+      await _pump(tester, _tc11(), from: 'c', to: 'w');
+      expect(_text(tester, 'kinship-note'), KinshipStrings.noteNorth);
+      await tester.tap(find.byKey(const Key('kinship-region-south')));
+      await tester.pumpAndSettle();
+      expect(_text(tester, 'kinship-note'), KinshipStrings.noteSouth);
     });
 
     testWidgets('nút đổi chiều hoán đổi hai người', (tester) async {
