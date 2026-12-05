@@ -19,6 +19,12 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — 5.2 AC4 (TC10 trên máy thật) thử trên trình giả lập
+- **Decision:** AC4 của 5.2 kiểm trên trình giả lập Android (micro ảo của emulator): xin quyền lúc bấm Ghi, từ chối thì hiện hướng dẫn, ghi, dừng, lưu vào `files/media`, xóa tệp tạm, nghe lại. Không ghi "đạt trên máy thật". Story 5.2 không lên done chỉ nhờ mục này; người duyệt PR #67 (TV2) xác nhận hoặc bác.
+- **Rationale:** Áp dụng mục "Bỏ … thử máy thật" (05/12, bên dưới) cho TC10: buổi chấm là demo trên laptop với trình giả lập, nhóm không có máy thật để thử. Các nhánh lỗi (gián đoạn, rời màn giữa lúc ghi, chép tệp lỗi, lưu lỗi) có test tự động với micro giả.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026, theo review PR #67. **Chờ TV2 xác nhận.**
+- **Supersedes:** AC4 của story 5.2 (2026-11-28).
+
 ### 2026-12-05 — Story 1.3 AC#2: provider đặt tại composition root
 
 - **Decision:** Chấp nhận provider cho năm repository (Person, DeathDate, Recording, FamilyRules, Reminder) được khai báo tập trung tại `app/dependency_injection/*_providers.dart`, thay vì đặt trong từng file repository. CRUD và stream `watch…` của các repository cùng provider graph keepAlive vẫn là yêu cầu; cách bố trí composition-root này là quyết định thay thế cho riêng câu chữ về vị trí khai báo provider trong AC#2/ADR-005. Giữ nguyên văn bản LOCKED; ghi nhận đây là waiver/superseding decision, không sửa AC hoặc Dev Notes.
