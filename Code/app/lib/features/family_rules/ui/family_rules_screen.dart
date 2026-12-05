@@ -1,6 +1,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/failure_messages.dart';
+import 'package:nepnha/app/paths.dart';
+import 'package:nepnha/presentation/recording/ui/recording_tile.dart';
+import 'package:nepnha/presentation/recording/ui/strings_vi.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 
 import '../controller/family_rules_controller.dart';
@@ -179,6 +183,23 @@ class _RulesList extends ConsumerWidget {
             onPressed: addCustom,
             icon: const Icon(Icons.add),
             label: const Text(FamilyRulesStrings.customAdd),
+          ),
+        ),
+        // 5.2 AC5: lời kể đã ghi.
+        const _Heading(RecordingStrings.recorded),
+        if (snapshot.recordings.isEmpty)
+          const ListTile(title: Text(RecordingStrings.noneRecorded)),
+        for (final r in [
+          ...snapshot.recordings,
+        ]..sort((a, b) => b.createdAt.compareTo(a.createdAt)))
+          RecordingTile(recording: r, snapshot: snapshot),
+        Padding(
+          padding: const EdgeInsets.all(16),
+          child: OutlinedButton.icon(
+            key: const Key('rules-record'),
+            onPressed: () => context.push(AppPaths.recording),
+            icon: const Icon(Icons.mic_none),
+            label: const Text(RecordingStrings.title),
           ),
         ),
       ],
