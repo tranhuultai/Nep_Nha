@@ -18,6 +18,8 @@ abstract final class RecordingStrings {
   static const micDenied =
       'Ứng dụng chưa được dùng micro. Hãy cho phép micro trong Cài đặt của máy rồi bấm Ghi lại.';
   static const nothingRecorded = 'Không ghi được gì. Hãy bấm Ghi lại.';
+  static const notSaved =
+      'Không lưu được lời kể vừa ghi. Hãy bấm Ghi để ghi lại.';
   static const interrupted =
       'Ghi âm dừng vì bị gián đoạn (ví dụ có cuộc gọi). Phần đã ghi được lưu.';
   static const saved = 'Đã lưu lời kể';
