@@ -1,7 +1,8 @@
 // PKG-D1 checkpoint 1 · Story 1.3 AC#4 (media storage helper: đường dẫn tương đối media/...,
 // chặn path traversal). Viết từ AC + hợp đồng PKG-D1.cp1 trước khi có mã sản phẩm (RED).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/media_storage.dart';
+import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 
 import 'data_test_helpers.dart';

@@ -7,10 +7,11 @@
 // Vòng sửa 3 (D1-09): stream chờ bằng StreamProbe (event/done); "không event" khẳng định bằng chuỗi
 // đầy đủ tới done sau dispose (cleanup đã bắt đầu vẫn chạy tới hết theo hợp đồng); không dùng flush().
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/media_storage.dart';
-import 'package:nepnha/data/person_repository.dart';
-import 'package:nepnha/data/recording_repository.dart';
+import 'package:nepnha/data/repositories/store_family_repository.dart';
+import 'package:nepnha/data/repositories/store_person_repository.dart';
+import 'package:nepnha/data/repositories/store_recording_repository.dart';
+import 'package:nepnha/data/stores/in_memory_family_store.dart';
+import 'package:nepnha/domain/entities/media_cleanup_incomplete.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

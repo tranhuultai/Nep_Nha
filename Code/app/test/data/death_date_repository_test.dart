@@ -1,8 +1,8 @@
 // PKG-D1 checkpoint 1 · Story 1.3 AC#2 (CRUD + stream phát giá trị mới) cho DeathDateRepository
 // (death_date + date_source). Viết từ AC + hợp đồng PKG-D1.cp1 trước khi có mã sản phẩm (RED).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/death_date_repository.dart';
-import 'package:nepnha/data/family_repository.dart';
+import 'package:nepnha/app/dependency_injection/death_date_providers.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

@@ -4,13 +4,16 @@
 // - save sai tham chiếu → Err, không phát.
 // - MediaStorage: seedSource → importFile thành công; extension không hợp lệ → Err, số tệp giữ nguyên.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/death_date_repository.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/family_rules_repository.dart';
-import 'package:nepnha/data/media_storage.dart';
-import 'package:nepnha/data/person_repository.dart';
-import 'package:nepnha/data/recording_repository.dart';
-import 'package:nepnha/data/reminder_repository.dart';
+import 'package:nepnha/data/repositories/store_death_date_repository.dart';
+import 'package:nepnha/data/repositories/store_family_repository.dart';
+import 'package:nepnha/data/repositories/store_family_rules_repository.dart';
+import 'package:nepnha/data/repositories/store_person_repository.dart';
+import 'package:nepnha/data/repositories/store_recording_repository.dart';
+import 'package:nepnha/data/repositories/store_reminder_repository.dart';
+import 'package:nepnha/data/stores/in_memory_family_store.dart';
+import 'package:nepnha/domain/entities/stored_reminder.dart';
+import 'package:nepnha/domain/services/media_path_rules.dart';
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

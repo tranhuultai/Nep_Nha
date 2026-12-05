@@ -1,9 +1,9 @@
 // PKG-D1 checkpoint 1 · Story 1.3 AC#2 (CRUD + stream), AC#4 (xóa ghi âm xóa tệp media).
 // Viết từ AC + hợp đồng PKG-D1.cp1 trước khi có mã sản phẩm (RED).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/media_storage.dart';
-import 'package:nepnha/data/recording_repository.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
+import 'package:nepnha/app/dependency_injection/recording_providers.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

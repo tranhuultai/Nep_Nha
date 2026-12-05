@@ -7,8 +7,8 @@
 // nhả từng path trong finally; lỗi chuẩn bị → Err(Unknown(cause)), không đặt chỗ, không gọi delete;
 // sau dispose → Err, không gọi media.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/media_storage.dart';
+import 'package:nepnha/data/stores/in_memory_family_store.dart';
+import 'package:nepnha/domain/entities/media_cleanup_incomplete.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

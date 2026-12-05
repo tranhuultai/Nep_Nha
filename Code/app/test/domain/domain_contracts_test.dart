@@ -20,24 +20,34 @@ import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/death_date_repository.dart'
-    show InMemoryDeathDateRepository, deathDateRepositoryProvider;
-import 'package:nepnha/data/family_repository.dart'
-    show
-        InMemoryFamilyRepository,
-        InMemoryFamilyStore,
-        familyReaderProvider,
-        familyRepositoryProvider;
-import 'package:nepnha/data/family_rules_repository.dart'
-    show InMemoryFamilyRulesRepository, familyRulesRepositoryProvider;
-import 'package:nepnha/data/media_storage.dart'
-    show InMemoryMediaStorage, mediaStorageProvider;
-import 'package:nepnha/data/person_repository.dart'
-    show InMemoryPersonRepository, personRepositoryProvider;
-import 'package:nepnha/data/recording_repository.dart'
-    show InMemoryRecordingRepository, recordingRepositoryProvider;
-import 'package:nepnha/data/reminder_repository.dart'
-    show InMemoryReminderRepository, reminderRepositoryProvider;
+import 'package:nepnha/app/dependency_injection/death_date_providers.dart'
+    show deathDateRepositoryProvider;
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart'
+    show familyReaderProvider, familyRepositoryProvider;
+import 'package:nepnha/app/dependency_injection/family_rules_providers.dart'
+    show familyRulesRepositoryProvider;
+import 'package:nepnha/app/dependency_injection/media_storage_providers.dart'
+    show mediaStorageProvider;
+import 'package:nepnha/app/dependency_injection/person_providers.dart'
+    show personRepositoryProvider;
+import 'package:nepnha/app/dependency_injection/recording_providers.dart'
+    show recordingRepositoryProvider;
+import 'package:nepnha/app/dependency_injection/reminder_providers.dart'
+    show reminderRepositoryProvider;
+import 'package:nepnha/data/repositories/store_death_date_repository.dart'
+    show InMemoryDeathDateRepository;
+import 'package:nepnha/data/repositories/store_family_repository.dart'
+    show InMemoryFamilyRepository;
+import 'package:nepnha/data/repositories/store_family_rules_repository.dart'
+    show InMemoryFamilyRulesRepository;
+import 'package:nepnha/data/repositories/store_person_repository.dart'
+    show InMemoryPersonRepository;
+import 'package:nepnha/data/repositories/store_recording_repository.dart'
+    show InMemoryRecordingRepository;
+import 'package:nepnha/data/repositories/store_reminder_repository.dart'
+    show InMemoryReminderRepository;
+import 'package:nepnha/data/stores/in_memory_family_store.dart'
+    show InMemoryFamilyStore;
 import 'package:nepnha/domain/entities/media_cleanup_incomplete.dart';
 import 'package:nepnha/domain/entities/stored_reminder.dart';
 import 'package:nepnha/domain/repositories/death_date_repository.dart';
@@ -47,6 +57,8 @@ import 'package:nepnha/domain/repositories/media_storage.dart';
 import 'package:nepnha/domain/repositories/person_repository.dart';
 import 'package:nepnha/domain/repositories/recording_repository.dart';
 import 'package:nepnha/domain/repositories/reminder_repository.dart';
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart'
+    show InMemoryMediaStorage;
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

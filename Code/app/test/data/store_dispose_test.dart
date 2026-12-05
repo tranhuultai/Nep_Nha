@@ -3,10 +3,12 @@
 // Sau InMemoryFamilyStore.dispose(): mọi ghi → Err, dữ liệu nguyên, không phát, không gọi media delete;
 // dispose nhiều lần an toàn; watch sau dispose phát giá trị hiện tại một lần rồi done.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/person_repository.dart';
-import 'package:nepnha/data/recording_repository.dart';
-import 'package:nepnha/data/reminder_repository.dart';
+import 'package:nepnha/data/repositories/store_family_repository.dart';
+import 'package:nepnha/data/repositories/store_person_repository.dart';
+import 'package:nepnha/data/repositories/store_recording_repository.dart';
+import 'package:nepnha/data/repositories/store_reminder_repository.dart';
+import 'package:nepnha/data/stores/in_memory_family_store.dart';
+import 'package:nepnha/domain/entities/stored_reminder.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

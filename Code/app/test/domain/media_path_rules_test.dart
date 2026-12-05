@@ -14,8 +14,9 @@
 // RED hợp lệ ở baseline: biên dịch lỗi vì
 // `package:nepnha/domain/services/media_path_rules.dart` chưa tồn tại.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/media_storage.dart' show InMemoryMediaStorage;
 import 'package:nepnha/domain/services/media_path_rules.dart';
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart'
+    show InMemoryMediaStorage;
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

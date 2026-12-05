@@ -1,8 +1,8 @@
 // PKG-D1 checkpoint 1 · Story 1.3 AC#2 (CRUD + stream phát giá trị mới) cho household,
 // family_rules, custom_rule. Viết từ AC + hợp đồng PKG-D1.cp1 trước khi có mã sản phẩm (RED).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/family_rules_repository.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/app/dependency_injection/family_rules_providers.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 
