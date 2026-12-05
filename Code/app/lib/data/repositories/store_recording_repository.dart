@@ -47,24 +47,28 @@ final class StoreRecordingRepository implements RecordingRepository {
   );
 
   @override
-  Future<Result<void>> delete(String id) {
-    if (_find(_store.snapshot, id) == null) {
-      return Future.value(const Ok(null));
-    }
-    // Bản ghi xóa trước, tệp sau (chỉ khi không còn ai tham chiếu); đặt chỗ xóa
-    // tệp ngay sau commit, không await giữa hai bước.
-    return _store.commitThenCleanUpMedia(
-      (c) => _find(c.snapshot, id) == null
-          ? null
-          : FamilyState(
-              c.snapshot.copyWith(
-                recordings: c.snapshot.recordings
-                    .where((r) => r.id != id)
-                    .toList(),
+  Future<Result<void>> delete(String id) async {
+    // `async`: phần kiểm đồng bộ ném cũng thành Err (ADR-006, FIND-M2-03); phần
+    // đồng bộ trước `await` vẫn chạy ngay lúc gọi nên thời điểm áp dụng không đổi.
+    try {
+      if (_find(_store.snapshot, id) == null) return const Ok(null);
+      // Bản ghi xóa trước, tệp sau (chỉ khi không còn ai tham chiếu); đặt chỗ xóa
+      // tệp ngay sau commit, không await giữa hai bước.
+      return await _store.commitThenCleanUpMedia(
+        (c) => _find(c.snapshot, id) == null
+            ? null
+            : FamilyState(
+                c.snapshot.copyWith(
+                  recordings: c.snapshot.recordings
+                      .where((r) => r.id != id)
+                      .toList(),
+                ),
+                c.reminders,
               ),
-              c.reminders,
-            ),
-      _media,
-    );
+        _media,
+      );
+    } catch (e) {
+      return Err(Unknown(e));
+    }
   }
 }
