@@ -159,13 +159,14 @@ class _TodayList extends StatelessWidget {
               key: Key('today-review-date-${r.personId}'),
               title: Text(TodayStrings.confirmDate(r.name)),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(AppPaths.deathDate),
+              onTap: () =>
+                  context.push('${AppPaths.deathDate}?id=${r.personId}'),
             ),
             ReviewKind.personInfo => ListTile(
               key: Key('today-review-person-${r.personId}'),
               title: Text(TodayStrings.personInfo(r.name)),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => context.push(AppPaths.person),
+              onTap: () => context.push('${AppPaths.person}?id=${r.personId}'),
             ),
             ReviewKind.familyRule => ListTile(
               key: Key('today-review-familyRule-${r.personId}'),

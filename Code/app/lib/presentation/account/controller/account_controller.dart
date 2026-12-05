@@ -1,4 +1,6 @@
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
+import 'package:nepnha/domain/services/media_path_rules.dart';
 import 'package:nepnha/presentation/auth/controller/auth_providers.dart';
 import 'package:nepnha/presentation/backup/controller/backup_controller.dart';
 import 'package:nepnha_core/nepnha_core.dart';
@@ -53,7 +55,8 @@ class AccountController extends _$AccountController {
   Future<void> signOut() => ref.read(authServiceProvider).signOut();
 
   /// AC2: hỏi lại mật khẩu → các phần → mô tả → `users/{uid}` → tài khoản Auth.
-  /// AC4: [wipeLocal] xóa luôn gia phả, ngày giỗ trên máy; bước này hỏng thì trả
+  /// AC4: [wipeLocal] xóa luôn gia phả, ngày giỗ trên máy cùng tệp ảnh, ghi âm
+  /// mà gia phả tham chiếu; bước này hỏng thì trả
   /// [DeleteAccountOutcome.deletedLocalKept] (tài khoản đã xóa, máy còn dữ liệu).
   ///
   /// Router có thể đã chuyển màn (controller bị hủy) khi xóa xong, nên mọi phụ
@@ -65,6 +68,7 @@ class AccountController extends _$AccountController {
     final auth = ref.read(authServiceProvider);
     final backup = ref.read(backupServiceProvider);
     final repo = ref.read(familyRepositoryProvider);
+    final media = ref.read(mediaStorageProvider);
     final r = await _run(
       () => auth.deleteAccount(password, backup.deleteAllBackups),
       null,
@@ -85,7 +89,13 @@ class AccountController extends _$AccountController {
           customRules: const [],
         ),
       );
-      return wiped is Ok
+      if (wiped is Err) return DeleteAccountOutcome.deletedLocalKept;
+      // replaceAll không dọn media/ (khôi phục bản sao lưu cần giữ tệp), nên xóa ở đây.
+      var filesGone = true;
+      for (final path in mediaPathsOf(s)) {
+        if (await media.delete(path) is Err) filesGone = false;
+      }
+      return filesGone
           ? DeleteAccountOutcome.deleted
           : DeleteAccountOutcome.deletedLocalKept;
     } on Object {

@@ -26,12 +26,24 @@ or delete past entries — supersede them with a new entry that references the o
   - AC1 mẫu văn khấn nguyên văn: chưa có sách bậc B nào có lời khấn trong tay.
 - **Bổ sung (cùng ngày):** Các từ thân tộc miền Bắc ngoài Bảng 5.2 đối chiếu Nguyễn Văn Khang (NN&ĐS 228, tr. 40), test ở nhóm "7.1 AC2 … tr. 40" của `kinship_service_test.dart`. Gồm:
   - bác, chú, cô, cậu, dì;
-  - cha, ông, bà; cụ, kỵ (trước đây trả "ông", "bà" cho cụ, kỵ, nay đã sửa);
+  - cha, ông, bà; cụ. Người đời kỵ cũng gọi "cụ": bài ghi "kị" (trên cụ) không dùng để xưng hô mà gộp vào "cụ" (cùng trang). Trước đây trả "ông", "bà" cho cả hai đời, nay đã sửa;
   - anh họ; bố, con dâu; cháu.
   Miền Nam giữ "ông", "bà" cho cụ, kỵ vì chưa có nguồn bậc B.
 - **Rationale:** Không đặt đáp án hay nguồn khi chưa đọc được sách. Không đổi luật Nam sang "chưa hỗ trợ" ngay (AC3), vì TC11 (mợ Út, cháu) là ca nghiệm thu của Bảng 5.5; theo AC4 của 7.1, nếu đến 13/12 vẫn chưa có sách bậc B thì báo giảng viên và quyết định giữ TC11 hay chuyển phần Nam sang "chưa hỗ trợ".
 - **Made by:** TV1 (Trần Hữu Tài), 05/12/2026.
 - **Supersedes:** không.
+
+### 2026-12-05 — 6.2 do TV1 lập; 6.3 giữ ngưỡng 0,6 và 0,34 sau hiệu chỉnh
+- **Decision:** Bộ câu thử `packages/nepnha_core/test/qa/fixtures/questions.yaml` (61 câu: 40 câu có thẻ, trong đó 12 câu viết khác mẫu; 10 câu bói toán, xem ngày; 11 câu chưa có thẻ, gồm lễ tết và lễ vật) do TV1 lập thay TV2. Hiệu chỉnh trên `content.db` 23 thẻ: giữ `answerThreshold = 0,6`, `suggestThreshold = 0,34`. Test `app/test/features/customs/qa_question_set_test.dart` chạy QaService thật trên bộ này.
+- **Rationale:** Kết quả với 0,6/0,34: 10/10 câu bói toán bị từ chối; 0/11 câu chưa có thẻ được trả lời (độ khớp cao nhất 0,588; câu nào khớp 0,34–0,6 thì được gợi ý theo AC1, còn lại NoSourcedAnswer); 0 câu trả lời nhầm thẻ; 40 câu có thẻ: 29 trả lời đúng, 11 gợi ý có thẻ đúng, 0 trượt. Câu đúng thấp nhất được trả lời 0,625, câu chưa có thẻ cao nhất 0,588: mọi ngưỡng trong (0,588; 0,625] cho cùng kết quả, nên giữ 0,6. Biên chỉ khoảng 0,01: thêm thẻ hay câu mẫu thì chạy lại test này trước khi đổi ngưỡng.
+- **Made by:** TV1. **Lệch AC 6.2:** người lập bộ câu không độc lập với người soạn thẻ (TV1); câu được viết lại bằng lời khác, test chặn chép nguyên câu mẫu (trừ câu ví dụ "Cách cúng sao giải hạn?" của AC2). AC này CHƯA đạt: 6.2 giữ ở review cho tới khi TV2 thêm câu do mình viết vào cùng tệp (test tự kiểm) hoặc chủ dự án duyệt miễn trừ trong PR #69.
+- **Supersedes:** ghi chú "AC3, AC4 hiệu chỉnh ngưỡng chờ bộ câu 6.2" ở sprint-status (2026-12-05).
+
+### 2026-12-05 — 5.2 AC4 (TC10 trên máy thật) thử trên trình giả lập
+- **Decision:** AC4 của 5.2 kiểm trên trình giả lập Android (micro ảo của emulator): xin quyền lúc bấm Ghi, từ chối thì hiện hướng dẫn, ghi, dừng, lưu vào `files/media`, xóa tệp tạm, nghe lại. Không ghi "đạt trên máy thật". Story 5.2 không lên done chỉ nhờ mục này; người duyệt PR #67 (TV2) xác nhận hoặc bác.
+- **Rationale:** Áp dụng mục "Bỏ … thử máy thật" (05/12, bên dưới) cho TC10: buổi chấm là demo trên laptop với trình giả lập, nhóm không có máy thật để thử. Các nhánh lỗi (gián đoạn, rời màn giữa lúc ghi, chép tệp lỗi, lưu lỗi) có test tự động với micro giả.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026, theo review PR #67. **Chờ TV2 xác nhận.**
+- **Supersedes:** AC4 của story 5.2 (2026-11-28).
 
 ### 2026-12-05 — Story 1.3 AC#2: provider đặt tại composition root
 
