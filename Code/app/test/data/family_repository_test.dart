@@ -2,8 +2,10 @@
 // snapshot khớp sample_family.dart, replaceAll lỗi thì dữ liệu cũ còn nguyên), AC#5 (test in-memory
 // 25 người). Viết từ AC + hợp đồng PKG-D1.cp1 trước khi có mã sản phẩm (RED).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/person_repository.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
+import 'package:nepnha/app/dependency_injection/person_providers.dart';
+import 'package:nepnha/data/repositories/store_family_repository.dart';
+import 'package:nepnha/data/stores/in_memory_family_store.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 

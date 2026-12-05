@@ -4,7 +4,8 @@
 // Không phải file test (không có hậu tố _test), chỉ được import.
 import 'dart:async';
 
-import 'package:nepnha/data/media_storage.dart';
+import 'package:nepnha/domain/repositories/media_storage.dart';
+import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 
 /// Cổng chặn `delete(path)` của [FakeMediaStorage].

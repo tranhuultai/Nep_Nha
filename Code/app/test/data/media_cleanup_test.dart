@@ -4,10 +4,12 @@
 // đã bị xóa (không rollback), stream phát đúng một thay đổi, các tệp khác vẫn được dọn.
 // File riêng vì dùng kiểu mới MediaCleanupIncomplete (lib/data/media_storage.dart).
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/media_storage.dart';
-import 'package:nepnha/data/person_repository.dart';
-import 'package:nepnha/data/recording_repository.dart';
+import 'package:nepnha/data/repositories/store_family_repository.dart';
+import 'package:nepnha/data/repositories/store_person_repository.dart';
+import 'package:nepnha/data/repositories/store_recording_repository.dart';
+import 'package:nepnha/data/stores/in_memory_family_store.dart';
+import 'package:nepnha/data/stores/media_cleanup.dart';
+import 'package:nepnha/domain/entities/media_cleanup_incomplete.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
 
