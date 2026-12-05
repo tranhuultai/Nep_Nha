@@ -112,6 +112,9 @@ class AccountScreen extends ConsumerWidget {
 
   /// AC1: xác nhận hai bước, bước hai hỏi lại mật khẩu.
   Future<void> _delete(BuildContext context, WidgetRef ref) async {
+    // Lấy trước mọi await: messenger gốc của MaterialApp còn sống sau khi router
+    // chuyển sang màn đăng nhập, còn context của màn này thì không.
+    final messenger = ScaffoldMessenger.of(context);
     final go = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
@@ -136,9 +139,24 @@ class AccountScreen extends ConsumerWidget {
       builder: (_) => const _PasswordDialog(),
     );
     if (answer == null) return;
-    await ref
+    final outcome = await ref
         .read(accountControllerProvider.notifier)
         .deleteAccount(answer.password, wipeLocal: answer.wipe);
+    switch (outcome) {
+      case DeleteAccountOutcome.deleted:
+        messenger.showSnackBar(
+          const SnackBar(content: Text(AccountStrings.deleted)),
+        );
+      case DeleteAccountOutcome.deletedLocalKept:
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(AccountStrings.deletedLocalKept),
+            duration: Duration(seconds: 15),
+          ),
+        );
+      case DeleteAccountOutcome.failed:
+        break;
+    }
   }
 }
 
