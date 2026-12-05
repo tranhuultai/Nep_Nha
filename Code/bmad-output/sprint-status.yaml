@@ -47,7 +47,7 @@ epics:
   - id: "epic-4"
     title: "Xưng hô theo vai vế và vùng miền"
     description: "Tính cách xưng hô hai chiều kèm giải thích, theo miền Bắc hoặc Nam."
-    status: in-progress
+    status: done
     story_ids:
       - "4.1.kinship-path-finder"
       - "4.2.kinship-address-rules"
@@ -77,7 +77,7 @@ epics:
   - id: "epic-7"
     title: "Văn khấn tự điền danh xưng"
     description: "Soạn văn khấn từ mẫu bậc B, tự điền ngày âm, can chi, danh xưng trong phạm vi đã kiểm."
-    status: in-progress
+    status: done
     story_ids:
       - "7.1.ritual-templates-crosscheck"
       - "7.2.ritual-service"
@@ -442,8 +442,8 @@ stories:
   - id: "4.2.kinship-address-rules"
     title: "Luật xưng hô Bắc/Nam và giải thích"
     epic_id: "epic-4"
-    status: in-progress
-    note: "Mã đã merge (gồm K2). Đáp án Bắc 4 cặp đối chiếu 05/12; Nam: thím Năm, dượng Tư đối chiếu 06/12; mợ Út, dượng Út còn pending_crosscheck (7.1)."
+    status: done
+    note: "Mã đã merge (gồm K2). Đáp án Bắc đối chiếu 05/12; Nam (thím Năm, dượng Tư, mợ Út, dượng Út) đối chiếu 06/12 (7.1); không còn cặp pending_crosscheck."
     file: "bmad-output/stories/4.2.kinship-address-rules.story.md"
     parallel_set: 4
     owner: "TV1"
@@ -663,8 +663,8 @@ stories:
   - id: "7.1.ritual-templates-crosscheck"
     title: "3 mẫu văn khấn bậc B và đối chiếu xưng hô"
     epic_id: "epic-7"
-    status: in-progress
-    note: "06/12: AC1 có 3 mẫu nguyên văn (giỗ cha mẹ, Chính đán, sóc vọng) từ sách NXB Văn hóa - Thông tin 2006, chờ người đọc duyệt; AC2 danh xưng Hiển… và 6/8 đáp án xưng hô đã đối chiếu. Còn mở: mợ Út, dượng Út; AC5 hỏi giảng viên về bản quyền (decision-log 06/12)."
+    status: done
+    note: "06/12: AC1 3 mẫu nguyên văn (giỗ cha mẹ, Chính đán, sóc vọng) từ sách NXB Văn hóa - Thông tin 2006, đã đọc duyệt và vào content.db; AC2 danh xưng Hiển… và 8/8 đáp án xưng hô đã đối chiếu; AC5 theo ý giảng viên (decision-log 06/12)."
     file: "bmad-output/stories/7.1.ritual-templates-crosscheck.story.md"
     parallel_set: 5
     owner: "TV1"
@@ -697,8 +697,8 @@ stories:
   - id: "7.3.ritual-screen"
     title: "Màn hình Văn khấn"
     epic_id: "epic-7"
-    status: in-progress
-    note: "Màn đã merge; 3 mẫu 7.1 có trong content/rituals nhưng chưa có người duyệt nên màn vẫn báo chưa có mẫu."
+    status: done
+    note: "Màn đã merge; 3 mẫu 7.1 đã duyệt, có trong content.db (06/12)."
     file: "bmad-output/stories/7.3.ritual-screen.story.md"
     parallel_set: 7
     owner: "TV1"
