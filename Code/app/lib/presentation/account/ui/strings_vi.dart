@@ -20,6 +20,11 @@ abstract final class AccountStrings {
   static const wipeLocal = 'Xóa luôn gia phả, ngày giỗ trên máy này';
   static const confirmDelete = 'Xóa vĩnh viễn';
   static const deleted = 'Đã xóa tài khoản.';
+  static const deletedLocalKept =
+      'Tài khoản và bản sao lưu trên máy chủ đã được xóa. Nhưng gia phả và ngày '
+      'giỗ trên máy này chưa xóa được, vẫn còn nguyên. Muốn xóa hẳn, hãy vào '
+      'Cài đặt của điện thoại, chọn Ứng dụng, Nếp Nhà, rồi Xóa dữ liệu; hoặc '
+      'gỡ cài đặt ứng dụng.';
   static const needNetwork =
       'Cần có mạng để dùng tài khoản. Hãy kết nối mạng rồi thử lại.';
 }
