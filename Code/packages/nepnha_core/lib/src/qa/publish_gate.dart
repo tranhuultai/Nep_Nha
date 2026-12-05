@@ -24,7 +24,11 @@ final class PublishReport {
 }
 
 /// Cổng phát hành: thẻ cần >= 1 nguồn bậc A/B và người duyệt khác người soạn.
+/// Nhóm 2 người (decision-log 05/12/2026): người soạn được tự duyệt khi ghi rõ
+/// `reviewed_by: <tên> (tự duyệt)`; ghi trùng tên mà không có [selfReviewMark] vẫn bị loại.
 abstract final class PublishGate {
+  static const selfReviewMark = '(tự duyệt)';
+
   static bool isPublishable(Card card) => rejections(card).isEmpty;
 
   // Giống cách bắt TODO của mẫu văn khấn (tools/lib/content_builder.dart).

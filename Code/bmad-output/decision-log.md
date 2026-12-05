@@ -90,6 +90,13 @@ or delete past entries — supersede them with a new entry that references the o
 - **Supersedes:** chữ ký cũ ở §6.1 (2026-11-28)
 
 
+### 2026-12-05 — Người soạn được tự duyệt nội dung (nhóm 2 người)
+- **Decision:** Thẻ nội dung và mẫu văn khấn do người soạn tự duyệt thì ghi `reviewed_by: <tên> (tự duyệt)`; cổng phát hành chấp nhận dạng này (`PublishGate.selfReviewMark`). Ghi trùng tên mà không có hậu tố vẫn bị loại. Giữ nguyên: người duyệt phải đọc thật toàn bộ thẻ, nguồn bậc A/B kèm vị trí. Hậu tố hiện cùng tên người duyệt nên người xem biết thẻ là tự duyệt.
+- **Rationale:** Nhóm có 2 người; TV1 nhận việc đọc và duyệt nội dung. Sản phẩm chỉ demo trên trình giả lập để chấm, chưa đưa cho người dùng thật. Không đổi `author` để hợp lệ hóa, vì như thế là ghi sai người soạn.
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026. **Chờ TV2 xác nhận** qua review PR.
+- **Supersedes:** vế "`reviewed_by` khác `author`" ở AC#3 story 6.1, BR-08 và mục 2026-12-04 "Công cụ soạn nội dung theo chỉ đạo giảng viên".
+
+
 ### 2026-12-04 — Công cụ soạn nội dung theo chỉ đạo giảng viên
 - **Decision:** Bỏ ràng buộc về công cụ soạn ở AC5 của 6.5–6.10 và ở NFR-013. Giữ nguyên các yêu cầu còn lại: lời của nhóm, trích ngắn trong ngoặc kép, nguồn bậc A/B kèm vị trí, ghi khác biệt vùng miền, không xem ngày tốt xấu, `reviewed_by` là người đã đọc thật và khác `author`.
 - **Rationale:** Chỉ đạo của giảng viên ngày 04/12/2026 do TV1 chuyển lại; deadline nộp 23h59 05/12/2026. Căn cứ (tin nhắn của giảng viên) bổ sung khi TV2 xác nhận.

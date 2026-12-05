@@ -103,6 +103,18 @@ void main() {
     );
 
     test(
+      'tự duyệt ghi rõ "(tự duyệt)" thì được phát hành (decision-log 05/12)',
+      () {
+        final card = _card(
+          author: 'tv1',
+          reviewedBy: 'tv1 ${PublishGate.selfReviewMark}',
+          tiers: [SourceTier.b],
+        );
+        expect(PublishGate.rejections(card), isEmpty);
+      },
+    );
+
+    test(
       'AC#3 chưa có người duyệt (reviewed_by null): bị loại (noReviewer)',
       () {
         final card = _card(reviewedBy: null, tiers: [SourceTier.a]);
