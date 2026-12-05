@@ -183,19 +183,30 @@ class DeathDateActions {
       confirmedAt: confirmed ? _ref.read(familyClockProvider).nowUtc() : null,
     );
     final repo = _ref.read(deathDateRepositoryProvider);
-    final saved = await repo.save(d);
-    if (saved case Err(:final failure)) return Err(failure);
+    // Nguồn ghi trước ngày: lỗi ở bước nào cũng không để lại ngày "đã xác nhận" thiếu nguồn.
+    String? sourceId;
     if (source != null) {
       final n = note?.trim();
+      sourceId = _uuid.v4();
       final s = await repo.saveSource(
         DateSource(
-          id: _uuid.v4(),
+          id: sourceId,
           personId: personId,
           kind: source,
           note: n == null || n.isEmpty ? null : n,
         ),
       );
       if (s case Err(:final failure)) return Err(failure);
+    }
+    final saved = await repo.save(d);
+    if (saved case Err(:final failure)) {
+      if (sourceId == null) return Err(failure);
+      return switch (await repo.deleteSource(sourceId)) {
+        Ok() => Err(failure),
+        Err(failure: final cleanup) => Err(
+          Unknown((save: failure, orphanSource: sourceId, cleanup: cleanup)),
+        ),
+      };
     }
     return Ok(status);
   }
