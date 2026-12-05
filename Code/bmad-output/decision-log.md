@@ -35,6 +35,7 @@ or delete past entries — supersede them with a new entry that references the o
   - cha, ông, bà; cụ. Người đời kỵ cũng gọi "cụ": bài ghi "kị" (trên cụ) không dùng để xưng hô mà gộp vào "cụ" (cùng trang). Trước đây trả "ông", "bà" cho cả hai đời, nay đã sửa;
   - anh họ; bố, con dâu; cháu.
   Miền Nam giữ "ông", "bà" cho cụ, kỵ vì chưa có nguồn bậc B.
+- **Bổ sung (cùng ngày, AC1):** Đã đọc *Việt Nam phong tục* (Phan Kế Bính, bản Wikisource theo bản in Khai Trí 1973): phần giỗ tết chỉ ghi "Đốt đèn đốt hương, tùy việc mà khấn vái gia tiên" (tr. 22), không có bài khấn nguyên văn. Màn Văn khấn tiếp tục hiện "chưa có mẫu"; không dùng bài khấn do máy soạn.
 - **Rationale:** Không đặt đáp án hay nguồn khi chưa đọc được sách. Không đổi luật Nam sang "chưa hỗ trợ" ngay (AC3), vì TC11 (mợ Út, cháu) là ca nghiệm thu của Bảng 5.5; theo AC4 của 7.1, nếu đến 13/12 vẫn chưa có sách bậc B thì báo giảng viên và quyết định giữ TC11 hay chuyển phần Nam sang "chưa hỗ trợ".
 - **Made by:** TV1 (Trần Hữu Tài), 05/12/2026.
 - **Supersedes:** không.
