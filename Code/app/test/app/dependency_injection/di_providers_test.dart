@@ -1,7 +1,7 @@
 // Story 1.3 · M4 Dependency Injection (RED) · hành vi của đồ thị provider ở app/dependency_injection/.
 //
 // Nguồn: `.claude/tv2/work/1.3-M4.plan.md` (AC-M4-1, AC-M4-2, AC-M4-3), team-rules §4a.
-// Import CHỈ qua đường canonical (DI); tương thích đường cũ nằm ở test/architecture/legacy_api_compat_test.dart.
+// Import CHỈ qua đường canonical (DI); bề mặt API canonical (31 symbol CP1) nằm ở test/architecture/canonical_api_surface_test.dart.
 //
 // RED hợp lệ ở baseline 3dc8caa: biên dịch lỗi vì `package:nepnha/app/dependency_injection/*.dart` chưa tồn tại
 // (và `familyStoreProvider` là provider MỚI của M4). Sau GREEN, mọi khẳng định phải xanh mà không sửa file này.
