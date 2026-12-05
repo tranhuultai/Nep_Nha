@@ -118,7 +118,8 @@ stories:
   - id: "1.1.monorepo-ci-app-shell"
     title: "Khung monorepo, CI và app shell"
     epic_id: "epic-1"
-    status: ready-for-dev
+    status: in-progress
+    note: "Đã merge (#23 và các PR sau): monorepo, dependency, router 5 thẻ, theme, CI core/app/content, CODEOWNERS, .gitignore, PR template. AC1–AC4 đạt. AC5 còn thiếu bảo vệ nhánh main (cài đặt repo, chỉ chủ repo làm được)."
     file: "bmad-output/stories/1.1.monorepo-ci-app-shell.story.md"
     parallel_set: 1
     owner: "TV2"
