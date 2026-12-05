@@ -81,7 +81,7 @@ pairs:
   - id: bang52-chong-di
     source: {doc: ThuyetMinhChiTiet_2, table: "Bảng 5.2", row: "Chồng của dì", section: "5.1.2"}
     pending_crosscheck: true
-    north_crosscheck: {sources: [{id: nnds-183-184-2011, locator: "tr. 11, bảng mục 2.2 (các nơi gọi chú; Thái Bình, Thanh Hóa gọi dượng)"}], answer: "chú"}
+    north_crosscheck: {sources: [{id: nnds-183-184-2011, locator: "tr. 11, bảng mục 2.2, dòng 19 dượng (chồng dì): chú, dượng"}], answer: "chú"}
     family: di
     from: c
     to: h

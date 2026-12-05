@@ -457,7 +457,9 @@ void main() {
     // Nguyễn Văn Khang, "Giao tiếp xưng hô tiếng Việt bằng từ thân tộc…", Ngôn ngữ & Đời sống
     // số 10 (228), 2014, tr. 40: "trên tôi có bố, mẹ, ông…, bà…, cụ…, kị"; "cùng đời với bố mẹ có
     // bác, chú, cô (đằng bố), cậu, gì (đằng mẹ)"; "bậc trên và bậc dưới, ví dụ: bác / chú";
-    // "anh họ, chị họ, em họ"; "con dâu, con rể"; "cháu". Cây là của test, không lấy từ bài.
+    // "anh họ, chị họ, em họ"; "con dâu, con rể"; "cháu". Phần từ dùng để xưng hô cùng trang:
+    // "Từ kị (trên cụ) và chắt (dưới cháu) không dùng để xưng hô mà gộp vào, cụ thể, thay vì
+    // xưng hô bằng kị gộp vào cụ; chắt gộp vào cháu." Cây là của test, không lấy từ bài.
     const source = 'nnds-228-2014';
     Person p(String id, Gender g, {String? f, String? m, int? o}) => Person(
       id: id,
@@ -511,7 +513,7 @@ void main() {
       ('toi', 'ong', 'ông'),
       ('toi', 'ongNgoai', 'ông'),
       ('toi', 'cu', 'cụ'),
-      ('toi', 'ky', 'kỵ'),
+      ('toi', 'ky', 'cụ'), // kị gộp vào cụ khi xưng hô
       ('toi', 'bac', 'bác'),
       ('toi', 'chu', 'chú'),
       ('toi', 'co', 'cô'),
