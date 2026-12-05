@@ -21,6 +21,10 @@ final class FakeAudioDevice implements AudioDevice {
 
   final InMemoryMediaStorage media;
   bool allowMic = true;
+  bool failStop = false;
+
+  /// false: tệp tạm không có trong kho nguồn, nên chép vào media lỗi.
+  bool keepTemp = true;
   int starts = 0;
   int temp = 0;
   final played = <String>[];
@@ -33,8 +37,9 @@ final class FakeAudioDevice implements AudioDevice {
 
   @override
   Future<String?> stop() async {
+    if (failStop) throw StateError('micro hỏng');
     final path = '/tmp/loi-ke-${temp++}.m4a';
-    media.seedSource(path, [1, 2, 3]);
+    if (keepTemp) media.seedSource(path, [1, 2, 3]);
     return path;
   }
 
@@ -261,6 +266,71 @@ void main() {
       (added.single.tellerId, added.single.consentRecorded),
       (hoaId, true),
     );
+  });
+
+  Future<ProviderContainer> startFromRules(
+    WidgetTester t,
+    void Function(FakeAudioDevice) setUp,
+  ) async {
+    final (c, device, _) = await _open(t, location: AppPaths.familyRules);
+    setUp(device);
+    await _tap(t, find.byKey(const Key('rules-record')));
+    await _pickTeller(t, 'Nguyễn Thị Hòa');
+    await _tap(t, find.byKey(const Key('rec-subject')));
+    await t.tap(find.text('Trần Văn Khang').last);
+    await t.pumpAndSettle();
+    await _tap(
+      t,
+      find
+          .byWidgetPredicate(
+            (w) => w is OutlinedButton && '${w.key}'.contains('rec-record-'),
+          )
+          .first,
+    );
+    await _tap(t, find.byKey(const Key('rec-consent-ok')));
+    expect(find.byKey(const Key('rec-active')), findsOneWidget);
+    return c;
+  }
+
+  testWidgets('Bấm quay lại giữa lúc ghi: lưu xong mới rời màn', (t) async {
+    final c = await startFromRules(t, (_) {});
+    final before = _recordings(c).length;
+    await _tap(t, find.byType(BackButton));
+    expect(find.byKey(const Key('stub-recording')), findsNothing);
+    expect(_recordings(c), hasLength(before + 1));
+    expect(find.text(RecordingStrings.saved), findsOneWidget);
+  });
+
+  testWidgets('Bấm quay lại mà lưu lỗi: ở lại màn và báo lỗi', (t) async {
+    final c = await startFromRules(t, (d) => d.keepTemp = false);
+    final before = _recordings(c).length;
+    await _tap(t, find.byType(BackButton));
+    expect(find.byKey(const Key('stub-recording')), findsOneWidget);
+    expect(find.text(RecordingStrings.notSaved), findsOneWidget);
+    expect(find.byKey(const Key('rec-active')), findsNothing);
+    expect(_recordings(c), hasLength(before));
+  });
+
+  testWidgets(
+    'Dừng ghi lỗi: báo không lưu được, không báo "không ghi được gì"',
+    (t) async {
+      final c = await startFromRules(t, (d) => d.failStop = true);
+      final before = _recordings(c).length;
+      await _tap(t, find.byKey(const Key('rec-stop')));
+      expect(find.text(RecordingStrings.notSaved), findsOneWidget);
+      expect(find.text(RecordingStrings.nothingRecorded), findsNothing);
+      expect(_recordings(c), hasLength(before));
+    },
+  );
+
+  testWidgets('Màn bị đóng ngang (router.pop) mà lưu lỗi: báo ở màn kế tiếp', (
+    t,
+  ) async {
+    final c = await startFromRules(t, (d) => d.keepTemp = false);
+    c.read(routerProvider).pop();
+    await t.pumpAndSettle();
+    expect(find.byKey(const Key('stub-recording')), findsNothing);
+    expect(find.text(RecordingStrings.notSaved), findsOneWidget);
   });
 
   testWidgets('AC5: thẻ Nếp nhà liệt kê lời kể đã ghi', (t) async {

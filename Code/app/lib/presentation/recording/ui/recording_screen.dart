@@ -33,6 +33,7 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
   bool _consentThis = false;
   bool _busy = false;
   late final RecordingActions _actions;
+  ScaffoldMessengerState? _messenger;
 
   @override
   void initState() {
@@ -42,10 +43,28 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
   }
 
   @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _messenger = ScaffoldMessenger.maybeOf(context);
+  }
+
+  @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    // Rời màn giữa lúc ghi: vẫn lưu phần đã ghi, không để mất lời kể.
-    if (_recordingPrompt != null) unawaited(_finish());
+    // Màn bị thay mà không qua nút quay lại (đổi thẻ, router.pop) giữa lúc ghi:
+    // vẫn lưu phần đã ghi; lưu lỗi thì báo ở màn kế tiếp.
+    if (_recordingPrompt != null) {
+      final messenger = _messenger;
+      unawaited(
+        _finish().then((r) {
+          if (r is Err) {
+            messenger?.showSnackBar(
+              const SnackBar(content: Text(RecordingStrings.notSaved)),
+            );
+          }
+        }),
+      );
+    }
     super.dispose();
   }
 
@@ -57,10 +76,13 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
     final consent = _consentThis;
     _watch.stop();
     final seconds = _watch.elapsed.inSeconds;
-    final path = switch (await _actions.stop()) {
-      Ok(:final value) => value,
-      Err() => null,
-    };
+    final String? path;
+    switch (await _actions.stop()) {
+      case Ok(:final value):
+        path = value;
+      case Err(:final failure):
+        return Err(failure);
+    }
     if (path == null) return null;
     return _actions.save(
       tellerId: teller,
@@ -130,15 +152,16 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
     }
   }
 
-  Future<void> _stop({bool interrupted = false}) async {
-    if (_recordingPrompt == null) return;
+  /// Dừng và lưu; true khi không còn gì phải giữ lại (đã lưu hoặc không ghi được gì).
+  Future<bool> _stop({bool interrupted = false}) async {
+    if (_recordingPrompt == null) return true;
     final pending = _finish();
     setState(() {
       _recordingPrompt = null;
       _busy = true;
     });
     final saved = await pending;
-    if (!mounted) return;
+    if (!mounted) return saved is! Err;
     setState(() => _busy = false);
     switch (saved) {
       case null:
@@ -148,24 +171,33 @@ class _RecordingScreenState extends ConsumerState<RecordingScreen>
         _say(
           interrupted ? RecordingStrings.interrupted : RecordingStrings.saved,
         );
-      case Err(:final failure):
-        _say(failureMessage(failure));
+      case Err():
+        _say(RecordingStrings.notSaved);
     }
+    return saved is! Err;
   }
 
   @override
   Widget build(BuildContext context) {
     final family = ref.watch(recordingFamilyProvider);
-    return Scaffold(
-      key: const Key('stub-recording'),
-      appBar: AppBar(title: const Text(RecordingStrings.title)),
-      body: switch (family) {
-        AsyncValue(:final value?) => _body(value),
-        AsyncError(:final error) => Center(
-          child: Text(failureMessage(Unknown(error))),
-        ),
-        _ => const Center(child: CircularProgressIndicator()),
+    // Bấm quay lại giữa lúc ghi: chờ dừng và lưu xong mới rời màn; lưu lỗi thì ở lại báo lỗi.
+    return PopScope(
+      canPop: _recordingPrompt == null && !_busy,
+      onPopInvokedWithResult: (didPop, _) async {
+        if (didPop || _recordingPrompt == null) return;
+        if (await _stop() && context.mounted) Navigator.of(context).pop();
       },
+      child: Scaffold(
+        key: const Key('stub-recording'),
+        appBar: AppBar(title: const Text(RecordingStrings.title)),
+        body: switch (family) {
+          AsyncValue(:final value?) => _body(value),
+          AsyncError(:final error) => Center(
+            child: Text(failureMessage(Unknown(error))),
+          ),
+          _ => const Center(child: CircularProgressIndicator()),
+        },
+      ),
     );
   }
 
