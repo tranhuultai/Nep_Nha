@@ -6,6 +6,10 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'account_controller.g.dart';
 
+/// Kết quả xóa tài khoản: deletedLocalKept = server đã xóa nhưng dữ liệu máy
+/// (khi người dùng chọn xóa) chưa xóa được.
+enum DeleteAccountOutcome { deleted, deletedLocalKept, failed }
+
 typedef AccountState = ({bool busy, NepNhaFailure? error, String? notice});
 
 /// Màn Tài khoản (story 9.3): xác minh email, đăng xuất, xóa tài khoản.
@@ -14,14 +18,21 @@ class AccountController extends _$AccountController {
   @override
   AccountState build() => (busy: false, error: null, notice: null);
 
-  Future<void> _run(Future<Result<void>> Function() f, String? notice) async {
+  /// Chạy [f], cập nhật state (chỉ khi controller còn sống) và trả kết quả
+  /// để người gọi không phải đọc lại state sau await.
+  Future<Result<void>> _run(
+    Future<Result<void>> Function() f,
+    String? notice,
+  ) async {
     state = (busy: true, error: null, notice: null);
     final r = await f();
-    if (!ref.mounted) return;
-    state = switch (r) {
-      Ok() => (busy: false, error: null, notice: notice),
-      Err(:final failure) => (busy: false, error: failure, notice: null),
-    };
+    if (ref.mounted) {
+      state = switch (r) {
+        Ok() => (busy: false, error: null, notice: notice),
+        Err(:final failure) => (busy: false, error: failure, notice: null),
+      };
+    }
+    return r;
   }
 
   Future<void> resend(String notice) =>
@@ -36,26 +47,33 @@ class AccountController extends _$AccountController {
         Err(:final failure) => Err(failure),
       };
     }, null);
-    ref.invalidate(authUserProvider);
+    if (ref.mounted) ref.invalidate(authUserProvider);
   }
 
   Future<void> signOut() => ref.read(authServiceProvider).signOut();
 
   /// AC2: hỏi lại mật khẩu → các phần → mô tả → `users/{uid}` → tài khoản Auth.
-  /// AC4: [wipeLocal] xóa luôn gia phả, ngày giỗ trên máy.
-  Future<bool> deleteAccount(String password, {required bool wipeLocal}) async {
+  /// AC4: [wipeLocal] xóa luôn gia phả, ngày giỗ trên máy; bước này hỏng thì trả
+  /// [DeleteAccountOutcome.deletedLocalKept] (tài khoản đã xóa, máy còn dữ liệu).
+  ///
+  /// Router có thể đã chuyển màn (controller bị hủy) khi xóa xong, nên mọi phụ
+  /// thuộc được đọc trước await đầu tiên.
+  Future<DeleteAccountOutcome> deleteAccount(
+    String password, {
+    required bool wipeLocal,
+  }) async {
+    final auth = ref.read(authServiceProvider);
     final backup = ref.read(backupServiceProvider);
     final repo = ref.read(familyRepositoryProvider);
-    await _run(
-      () => ref
-          .read(authServiceProvider)
-          .deleteAccount(password, backup.deleteAllBackups),
+    final r = await _run(
+      () => auth.deleteAccount(password, backup.deleteAllBackups),
       null,
     );
-    final ok = state.error == null;
-    if (ok && wipeLocal) {
+    if (r is Err) return DeleteAccountOutcome.failed;
+    if (!wipeLocal) return DeleteAccountOutcome.deleted;
+    try {
       final s = await repo.exportSnapshot();
-      await repo.replaceAll(
+      final wiped = await repo.replaceAll(
         FamilySnapshot(
           household: s.household,
           persons: const [],
@@ -67,7 +85,11 @@ class AccountController extends _$AccountController {
           customRules: const [],
         ),
       );
+      return wiped is Ok
+          ? DeleteAccountOutcome.deleted
+          : DeleteAccountOutcome.deletedLocalKept;
+    } on Object {
+      return DeleteAccountOutcome.deletedLocalKept;
     }
-    return ok;
   }
 }
