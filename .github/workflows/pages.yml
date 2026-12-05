@@ -1,0 +1,33 @@
+name: pages
+
+# Story 1.5 AC2, AC3: đăng Code/site (chính sách quyền riêng tư, xóa tài khoản) lên GitHub Pages.
+# Cần bật một lần: Settings > Pages > Source: GitHub Actions (docs/release/README.md).
+on:
+  push:
+    branches: [main]
+    paths: ["Code/site/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Code/site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -101,8 +101,8 @@ Job `aab` khai báo `environment: release`, nên mỗi lần chạy phải chờ
 
 ## Bật GitHub Pages cho `Code/site`
 
-Settings → Pages → Source: **GitHub Actions**, hoặc Deploy from a branch.
+Workflow `.github/workflows/pages.yml` đăng thư mục `Code/site` lên Pages. Nó chạy khi `Code/site/**` trên `main` đổi, hoặc chạy tay ở **Actions > pages > Run workflow**.
 
-Pages chỉ phục vụ được thư mục gốc hoặc `/docs` của nhánh, nên nếu dùng nhánh thì cần một workflow đẩy `Code/site` lên. Việc này đổi cấu hình repo công khai, nên chủ repo tự làm.
+Cần chủ repo bật một lần: **Settings > Pages > Build and deployment > Source: GitHub Actions**. Bật xong, chạy tay workflow `pages` một lần.
 
 Sau khi bật, kiểm hai đường dẫn trong `store-listing.md` mở được.
