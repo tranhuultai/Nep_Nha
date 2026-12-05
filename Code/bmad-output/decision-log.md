@@ -19,6 +19,12 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — Giữ cách tự duyệt nội dung (H-012 không bị bác)
+- **Decision:** Chủ dự án xác nhận không bác cách tự duyệt. Mục "Người soạn được tự duyệt nội dung (nhóm 2 người)" ở dưới vẫn còn hiệu lực. `PublishGate.selfReviewMark` giữ nguyên; 23 thẻ `reviewed_by: Trần Hữu Tài (tự duyệt)` đã phát hành vẫn giữ nguyên. Điều kiện không đổi: người tự duyệt phải đọc thật toàn bộ thẻ và nguồn bậc A/B kèm vị trí trước khi ghi `reviewed_by`; thẻ chưa ai đọc (như 5 thẻ Lễ vật của 6.8) không được ghi.
+- **Rationale:** Review PR #70 (TV2, 05/12) nêu rằng chủ dự án đã bác H-012, nhưng không có văn bản nào trong repo, issue hay comment ghi điều đó. Chủ dự án trả lời trực tiếp ngày 05/12: không bác.
+- **Made by:** Trần Hữu Tài (TV1, chủ repo), 05/12/2026.
+- **Supersedes:** không; xác nhận lại mục 2026-12-05 "Người soạn được tự duyệt nội dung (nhóm 2 người)".
+
 ### 2026-12-05 — 7.1 AC2: đối chiếu xưng hô phần Bắc; phần còn lại chờ sách
 - **Decision:** 4 cặp trong `kinship_pairs.yaml` có đáp án miền Bắc đã đối chiếu sách bậc B, ghi ở `north_crosscheck` (test kiểm khớp đáp án, nguồn có trong `content/sources.yaml`). Chi tiết: thím (vợ chú), mợ (vợ cậu), chú (chồng cô) theo Phạm Văn Hảo (NN&ĐS 183+184, tr. 11) và Nguyễn Văn Khang (NN&ĐS 228, tr. 40); chú (chồng dì) theo Phạm Văn Hảo tr. 11. Cờ `pending_crosscheck` vẫn để true vì ba việc chưa có nguồn bậc B:
   - đáp án Nam kèm thứ (thím Năm, mợ Út, dượng Tư, dượng Út), và tiếng "dượng" cho chồng cô, chồng dì ở Nam;
