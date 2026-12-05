@@ -19,6 +19,17 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-06 — Chủ dự án duyệt các điểm lệch còn chờ; 6.10 do TV1 soạn thay
+- **Decision:** Chủ dự án nhắn ngày 06/12: "Tự hoàn thiện các phần đang mở. Mặc định là tôi duyệt". Theo đó các mục đang ghi "chờ chủ dự án duyệt" được duyệt:
+  - 10.1 AC1: cấu hình ký viết trong `build.gradle.kts` (mục 05/12 bên dưới). AC1 tính là đạt; 10.1 vẫn `in-progress` vì AC2–AC4 cần Play Console.
+  - 5.2 AC4: TC10 thử trên trình giả lập, không thử máy thật (mục 05/12). 5.2 và 2.8 lên `done`.
+  - 6.2: miễn trừ yêu cầu người lập bộ câu độc lập với người soạn thẻ (mục 05/12). 6.2, 6.3 lên `done`. 10.9 lên `done`.
+  - 6.10 chuyển cho TV1 soạn thay, đúng 5 thẻ theo AC1 của story. Tổng thẻ mới của 6.8 và 6.10 là 10, trong giới hạn X4; thẻ thứ sáu (Tết Đoan ngọ) bỏ.
+- **Không thuộc phạm vi duyệt mặc định:** trường `reviewed_by` của 5 thẻ Lễ vật và 5 thẻ Lễ tết. Mục "Người soạn được tự duyệt nội dung" yêu cầu người duyệt đọc thật toàn bộ thẻ và nguồn; lời duyệt chung không thay được việc đọc. 10 thẻ giữ chưa có `reviewed_by`, cổng phát hành tiếp tục loại.
+- **Rationale:** Các điểm lệch trên là quyết định phạm vi của chủ dự án; đã ghi lý do ở từng mục 05/12. Duyệt nội dung là việc xác nhận có người đã đọc, nên không suy ra từ lời duyệt chung.
+- **Made by:** Trần Hữu Tài (chủ dự án), 06/12/2026.
+- **Supersedes:** phần "Chờ chủ dự án duyệt" / "Chờ TV2 xác nhận" của các mục 10.1 AC1, 5.2 AC4, 6.2 (05/12).
+
 ### 2026-12-05 — Giữ cách tự duyệt nội dung (H-012 không bị bác)
 - **Decision:** Chủ dự án xác nhận không bác cách tự duyệt. Mục "Người soạn được tự duyệt nội dung (nhóm 2 người)" ở dưới vẫn còn hiệu lực. `PublishGate.selfReviewMark` giữ nguyên; 23 thẻ `reviewed_by: Trần Hữu Tài (tự duyệt)` đã phát hành vẫn giữ nguyên. Điều kiện không đổi: người tự duyệt phải đọc thật toàn bộ thẻ và nguồn bậc A/B kèm vị trí trước khi ghi `reviewed_by`; thẻ chưa ai đọc (như 5 thẻ Lễ vật của 6.8) không được ghi.
 - **Rationale:** Review PR #70 (TV2, 05/12) nêu rằng chủ dự án đã bác H-012, nhưng không có văn bản nào trong repo, issue hay comment ghi điều đó. Chủ dự án trả lời trực tiếp ngày 05/12: không bác.
