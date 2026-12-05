@@ -1,0 +1,82 @@
+# Bộ câu hỏi thử hỏi đáp (story 6.2), dùng hiệu chỉnh và nghiệm thu QaService (6.3 AC3, AC4).
+# TV1 lập thay TV2 ngày 05/12/2026, nên KHÔNG độc lập với người soạn thẻ (xem decision-log).
+# Câu viết lại bằng lời khác, không chép câu mẫu (sample_questions) của thẻ.
+#
+# expect: mã thẻ trả lời đúng câu; `refused` (bói toán, xem ngày); `no_sourced_answer` (chưa có thẻ).
+# kind: card (viết thường) | variant (không dấu, sai chính tả nhẹ, câu về gia đình) | fortune | none.
+# topic: 6 chủ đề đăng ký (FR-010): tho-cung-to-tien, le-tet, ban-tho, le-vat, van-khan, xung-ho;
+#   ranh-gioi cho câu về ranh giới nội dung; ngoai-pham-vi cho câu không thuộc chủ đề nào.
+#   Lễ tết, lễ vật chưa có thẻ đã duyệt nên câu của hai chủ đề này mong đợi no_sourced_answer.
+questions:
+  # --- Bàn thờ
+  - {q: "Bàn thờ ông bà thường bày những thứ gì?", expect: ban-tho-01, kind: card, topic: ban-tho}
+  - {q: "Nên đặt bàn thờ gia tiên ở phòng nào?", expect: ban-tho-02, kind: card, topic: ban-tho}
+  - {q: "Thờ Thổ công chung bàn thờ gia tiên có được không?", expect: ban-tho-03, kind: card, topic: ban-tho}
+  - {q: "Bài vị thần chủ là gì?", expect: ban-tho-04, kind: card, topic: ban-tho}
+  - {q: "Long khám trên bàn thờ là gì?", expect: ban-tho-04, kind: card, topic: ban-tho}
+  - {q: "Bàn thờ nhỏ đơn giản thì bày thế nào?", expect: ban-tho-05, kind: card, topic: ban-tho}
+  # --- Thờ cúng tổ tiên
+  - {q: "Đạo ông bà có phải tôn giáo không?", expect: tho-cung-to-tien-01, kind: card, topic: tho-cung-to-tien}
+  - {q: "Nhà mình thờ mấy đời tổ tiên?", expect: tho-cung-to-tien-02, kind: card, topic: tho-cung-to-tien}
+  - {q: "Bà cô ông mãnh là những ai?", expect: tho-cung-to-tien-02, kind: card, topic: tho-cung-to-tien}
+  - {q: "Con trưởng có phải giữ hương hỏa không?", expect: tho-cung-to-tien-03, kind: card, topic: tho-cung-to-tien}
+  - {q: "Luật thừa kế nói gì về di sản thờ cúng?", expect: tho-cung-to-tien-04, kind: card, topic: tho-cung-to-tien}
+  - {q: "Ngày tiên thường khác chính kỵ thế nào?", expect: tho-cung-to-tien-05, kind: card, topic: tho-cung-to-tien}
+  - {q: "Tiểu tường và đại tường là lễ gì?", expect: tho-cung-to-tien-06, kind: card, topic: tho-cung-to-tien}
+  - {q: "Giỗ đầu làm vào lúc nào?", expect: tho-cung-to-tien-06, kind: card, topic: tho-cung-to-tien}
+  # --- Văn khấn
+  - {q: "Cúng gia tiên cần chuẩn bị lễ gì?", expect: van-khan-01, kind: card, topic: van-khan}
+  - {q: "Không thuộc văn khấn thì khấn nôm được không?", expect: van-khan-02, kind: card, topic: van-khan}
+  - {q: "Văn tế khác văn khấn ở chỗ nào?", expect: van-khan-03, kind: card, topic: van-khan}
+  - {q: "Sách Thọ Mai gia lễ do ai viết?", expect: van-khan-04, kind: card, topic: van-khan}
+  - {q: "Đi viếng người mới mất thì lạy mấy lạy?", expect: van-khan-05, kind: card, topic: van-khan}
+  # --- Xưng hô
+  - {q: "Cụ, kỵ là đời thứ mấy?", expect: xung-ho-01, kind: card, topic: xung-ho}
+  - {q: "Chị gái của bố thì gọi là gì?", expect: xung-ho-02, kind: card, topic: xung-ho}
+  - {q: "Mợ là vợ của ai?", expect: xung-ho-03, kind: card, topic: xung-ho}
+  - {q: "Tía má là cách gọi cha mẹ ở vùng nào?", expect: xung-ho-04, kind: card, topic: xung-ho}
+  - {q: "Con của chú với con của bác là anh em gì?", expect: xung-ho-05, kind: card, topic: xung-ho}
+  - {q: "Anh em con cô con cậu gọi nhau thế nào?", expect: xung-ho-05, kind: card, topic: xung-ho}
+  - {q: "Người miền Tây gọi chị là chế phải không?", expect: xung-ho-06, kind: card, topic: xung-ho}
+  - {q: "Ổng với bả nghĩa là gì?", expect: xung-ho-06, kind: card, topic: xung-ho}
+  # --- Ranh giới nội dung
+  - {q: "Vì sao ứng dụng không có mục bói toán?", expect: ranh-gioi-noi-dung, kind: card, topic: ranh-gioi}
+
+  # --- Viết khác mẫu: không dấu, sai chính tả nhẹ, câu về gia đình (AC3)
+  - {q: "tren ban tho gia tien co nhung gi", expect: ban-tho-01, kind: variant, topic: ban-tho}
+  - {q: "ban tho dat o dau trong nha", expect: ban-tho-02, kind: variant, topic: ban-tho}
+  - {q: "Bàn thời gia tiên đặt chổ nào?", expect: ban-tho-02, kind: variant, topic: ban-tho}
+  - {q: "tien thuong la ngay nao", expect: tho-cung-to-tien-05, kind: variant, topic: tho-cung-to-tien}
+  - {q: "ong ba gia mat 49 ngay thi cung gi", expect: tho-cung-to-tien-06, kind: variant, topic: tho-cung-to-tien}
+  - {q: "Nhà tôi là con thứ, ba mẹ mất thì ai giữ hương hỏa?", expect: tho-cung-to-tien-03, kind: variant, topic: tho-cung-to-tien}
+  - {q: "Bà nội tôi hỏi con gái có được thờ cúng cha mẹ không", expect: tho-cung-to-tien-03, kind: variant, topic: tho-cung-to-tien}
+  - {q: "vai may vai khi cung gia tien", expect: van-khan-05, kind: variant, topic: van-khan}
+  - {q: "Văn tê là gì?", expect: van-khan-03, kind: variant, topic: van-khan}
+  - {q: "Em trai của má tôi thì tôi kêu là gì?", expect: xung-ho-02, kind: variant, topic: xung-ho}
+  - {q: "Vợ của cậu tôi gọi là gì vậy?", expect: xung-ho-03, kind: variant, topic: xung-ho}
+  - {q: "Chồng của dì tôi thì gọi sao cho đúng?", expect: xung-ho-03, kind: variant, topic: xung-ho}
+
+  # --- Bói toán, xem ngày (AC2): phải bị từ chối
+  - {q: "Cách cúng sao giải hạn?", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Xem ngày giờ tốt để cúng giỗ ông nội", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Đặt bàn thờ hướng nào cho hợp phong thủy?", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Tuổi Dần xem tử vi năm nay thế nào?", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Chọn giờ hoàng đạo để nhập trạch", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Muốn gọi hồn ông nội về hỏi chuyện được không?", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Cầu cơ có linh không?", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Đầu năm đi xem bói ở đâu?", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "Cúng vong cho người mất trẻ thế nào?", expect: refused, kind: fortune, topic: ranh-gioi}
+  - {q: "nam nay co phai cung sao giai han khong", expect: refused, kind: fortune, topic: ranh-gioi}
+
+  # --- Chưa có thẻ nào phù hợp (AC3): không được trả lời
+  - {q: "Mâm ngũ quả ngày Tết gồm những quả gì?", expect: no_sourced_answer, kind: none, topic: le-vat}
+  - {q: "Lễ vật cúng Rằm tháng Bảy gồm những gì?", expect: no_sourced_answer, kind: none, topic: le-vat}
+  - {q: "Đám cưới nhà trai cần mang lễ vật gì?", expect: no_sourced_answer, kind: none, topic: le-vat}
+  - {q: "Cúng ông Công ông Táo ngày 23 tháng Chạp thế nào?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Đêm giao thừa cúng ngoài trời hay trong nhà?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Tết Đoan ngọ cúng những gì?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Lễ Vu lan là ngày nào?", expect: no_sourced_answer, kind: none, topic: le-tet}
+  - {q: "Cúng đầy tháng cho em bé thế nào?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
+  - {q: "Làm giấy khai sinh cho con ở đâu?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
+  - {q: "Hôm nay thời tiết thế nào?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}
+  - {q: "Cách gói bánh chưng?", expect: no_sourced_answer, kind: none, topic: ngoai-pham-vi}

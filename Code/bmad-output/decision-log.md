@@ -129,3 +129,9 @@ or delete past entries — supersede them with a new entry that references the o
 - **Rationale:** Báo cáo đánh giá 30/11 (K18) ghi lệch ADR-006. Đổi chữ ký `toLunar` sang `Result` kéo theo mọi chỗ gọi trong lõi sát hạn nộp; lỗi chỉ xảy ra khi đồng hồ máy sai năm, nên chặn ở ranh giới là đủ để không ném qua ranh giới lớp.
 - **Made by:** TV1. **Có hiệu lực khi TV2 approve và merge PR này.**
 - **Supersedes:** không.
+
+### 2026-12-05 — 6.2 do TV1 lập; 6.3 giữ ngưỡng 0,6 và 0,34 sau hiệu chỉnh
+- **Decision:** Bộ câu thử `packages/nepnha_core/test/qa/fixtures/questions.yaml` (61 câu: 40 câu có thẻ, trong đó 12 câu viết khác mẫu; 10 câu bói toán, xem ngày; 11 câu chưa có thẻ, gồm lễ tết và lễ vật) do TV1 lập thay TV2. Hiệu chỉnh trên `content.db` 23 thẻ: giữ `answerThreshold = 0,6`, `suggestThreshold = 0,34`. Test `app/test/features/customs/qa_question_set_test.dart` chạy QaService thật trên bộ này.
+- **Rationale:** Kết quả với 0,6/0,34: 10/10 câu bói toán bị từ chối; 0/11 câu chưa có thẻ được trả lời (độ khớp cao nhất 0,588); 0 câu trả lời nhầm thẻ; 40 câu có thẻ: 29 trả lời đúng, 11 gợi ý có thẻ đúng, 0 trượt. Câu đúng thấp nhất được trả lời 0,625, câu chưa có thẻ cao nhất 0,588: mọi ngưỡng trong (0,588; 0,625] cho cùng kết quả, nên giữ 0,6. Biên chỉ khoảng 0,01: thêm thẻ hay câu mẫu thì chạy lại test này trước khi đổi ngưỡng.
+- **Made by:** TV1. **Lệch AC 6.2:** người lập bộ câu không độc lập với người soạn thẻ (TV1); câu được viết lại bằng lời khác, test chặn chép nguyên câu mẫu (trừ câu ví dụ "Cách cúng sao giải hạn?" của AC2). TV2 có thể thêm câu của mình vào cùng tệp.
+- **Supersedes:** ghi chú "AC3, AC4 hiệu chỉnh ngưỡng chờ bộ câu 6.2" ở sprint-status (2026-12-05).
