@@ -110,6 +110,36 @@ Result<List<PromptSuggestion>>? recordingPrompts(
   ).promptsFor(tellerId, subjectId);
 }
 
+/// Bản ghi đã dừng nhưng chưa lưu được; tệp tạm còn giữ để lưu lại hoặc bỏ.
+typedef UnsavedRecording = ({
+  String tellerId,
+  String subjectId,
+  String? promptId,
+  String tempPath,
+  bool consentRecorded,
+  int durationSeconds,
+});
+
+/// Giữ bản ghi lưu lỗi qua cả lúc màn ghi bị đóng (review PR #67).
+// shortcut: chỉ giữ trong bộ nhớ, tắt hẳn ứng dụng là mất; cần giữ qua lần mở sau thì ghi vào family.db.
+@Riverpod(keepAlive: true)
+class UnsavedRecordingHolder extends _$UnsavedRecordingHolder {
+  @override
+  UnsavedRecording? build() => null;
+
+  void set(UnsavedRecording? r) => state = r;
+}
+
+/// Đang dừng hoặc lưu một bản ghi. Dùng chung mọi lần mở màn: màn bị đóng ngang
+/// rồi mở lại ngay thì chưa ghi tiếp được cho tới khi lần lưu trước xong (review #75).
+@Riverpod(keepAlive: true)
+class RecordingSaving extends _$RecordingSaving {
+  @override
+  bool build() => false;
+
+  void set(bool v) => state = v;
+}
+
 @Riverpod(keepAlive: true)
 RecordingActions recordingActions(Ref ref) => RecordingActions(ref);
 
@@ -120,6 +150,46 @@ class RecordingActions {
   static const _uuid = Uuid();
 
   AudioDevice get _device => _ref.read(audioDeviceProvider);
+  int _active = 0;
+
+  /// Giữ [recordingSavingProvider] bật trong suốt [body].
+  Future<T> _locked<T>(Future<T> Function() body) async {
+    final lock = _ref.read(recordingSavingProvider.notifier);
+    _active++;
+    lock.set(true);
+    try {
+      return await body();
+    } finally {
+      _active--;
+      lock.set(_active > 0);
+    }
+  }
+
+  /// Dừng micro rồi lưu (5.2 AC3); null khi không có gì được ghi.
+  Future<Result<void>?> stopAndSave({
+    required String tellerId,
+    required String subjectId,
+    String? promptId,
+    required bool consentRecorded,
+    required int durationSeconds,
+  }) => _locked(() async {
+    final String? path;
+    switch (await stop()) {
+      case Ok(:final value):
+        path = value;
+      case Err(:final failure):
+        return Err(failure);
+    }
+    if (path == null) return null;
+    return save(
+      tellerId: tellerId,
+      subjectId: subjectId,
+      promptId: promptId,
+      tempPath: path,
+      consentRecorded: consentRecorded,
+      durationSeconds: durationSeconds,
+    );
+  });
 
   /// Lỗi plugin không được ném qua lớp (ADR-006).
   Future<Result<bool>> start() async {
@@ -138,7 +208,8 @@ class RecordingActions {
     }
   }
 
-  /// Chép tệp tạm vào kho media rồi lưu bản ghi (5.2 AC3).
+  /// Chép tệp tạm vào kho media rồi lưu bản ghi (5.2 AC3). Chỉ bỏ tệp tạm khi
+  /// đã lưu xong; lỗi thì giữ tệp tạm trong [unsavedRecordingHolderProvider].
   Future<Result<void>> save({
     required String tellerId,
     required String subjectId,
@@ -147,15 +218,78 @@ class RecordingActions {
     required bool consentRecorded,
     required int durationSeconds,
   }) async {
-    final media = _ref.read(mediaStorageProvider);
-    final stored = await media.importFile(tempPath);
+    final holder = _ref.read(unsavedRecordingHolderProvider.notifier);
+    final r = await _store(
+      tellerId: tellerId,
+      subjectId: subjectId,
+      promptId: promptId,
+      tempPath: tempPath,
+      consentRecorded: consentRecorded,
+      durationSeconds: durationSeconds,
+    );
+    if (r is Err) {
+      holder.set((
+        tellerId: tellerId,
+        subjectId: subjectId,
+        promptId: promptId,
+        tempPath: tempPath,
+        consentRecorded: consentRecorded,
+        durationSeconds: durationSeconds,
+      ));
+      return r;
+    }
+    // Chỉ gỡ đúng bản vừa lưu: một lần lưu cũ xong muộn không được xóa bản chờ mới hơn.
+    if (_ref.read(unsavedRecordingHolderProvider)?.tempPath == tempPath) {
+      holder.set(null);
+    }
     try {
-      await _device.discard(tempPath); // chép được hay không cũng bỏ tệp tạm
+      await _device.discard(tempPath);
     } on Object {
       // Tệp tạm nằm trong thư mục cache, hệ điều hành tự dọn.
     }
+    return r;
+  }
+
+  bool get hasUnsaved => _ref.read(unsavedRecordingHolderProvider) != null;
+
+  /// Lưu lại bản ghi đang giữ; không có gì để lưu thì `Ok`.
+  Future<Result<void>> retryUnsaved() => _locked(() async {
+    final u = _ref.read(unsavedRecordingHolderProvider);
+    if (u == null) return const Ok(null);
+    return save(
+      tellerId: u.tellerId,
+      subjectId: u.subjectId,
+      promptId: u.promptId,
+      tempPath: u.tempPath,
+      consentRecorded: u.consentRecorded,
+      durationSeconds: u.durationSeconds,
+    );
+  });
+
+  /// Người dùng chọn bỏ bản ghi chưa lưu.
+  Future<void> discardUnsaved() async {
+    final holder = _ref.read(unsavedRecordingHolderProvider.notifier);
+    final u = _ref.read(unsavedRecordingHolderProvider);
+    holder.set(null);
+    if (u == null) return;
+    try {
+      await _device.discard(u.tempPath);
+    } on Object {
+      // Như trên: hệ điều hành tự dọn thư mục cache.
+    }
+  }
+
+  Future<Result<void>> _store({
+    required String tellerId,
+    required String subjectId,
+    String? promptId,
+    required String tempPath,
+    required bool consentRecorded,
+    required int durationSeconds,
+  }) async {
+    final media = _ref.read(mediaStorageProvider);
     final String path;
-    switch (stored) {
+    switch (await media.importFile(tempPath)) {
       case Ok(:final value):
         path = value;
       case Err(:final failure):
