@@ -1,6 +1,6 @@
 id: le-tet-05
 topic: le-tet
-title: Rằm tháng Bảy (Tết Trung nguyên) là lễ gì?
+title: Rằm tháng Bảy (Tết Trung nguyên, lễ Vu lan) là lễ gì?
 answer: >-
   Rằm tháng Bảy là Tết Trung nguyên. Việt Nam phong tục ghi người mình theo sách Phật, coi hôm ấy là
   ngày "vong nhân xá tội", nên nhiều nhà sắm vàng mã cúng gia tiên; nhà nào có người mới mất cũng
@@ -11,6 +11,7 @@ answer: >-
   Một bài nghiên cứu năm 2021 ghi lễ Vu lan là nghi lễ truyền thống của Phật giáo, đồng thời cho thấy
   chỗ gặp nhau giữa giáo lý nhà Phật và ý nghĩa thờ cúng tổ tiên của người Việt.
 author: Trần Hữu Tài
+reviewed_by: Trần Hữu Tài (tự duyệt)
 sources:
   - tier: B
     title: Việt Nam phong tục (Phan Kế Bính)
@@ -30,7 +31,10 @@ revisions:
     summary: Soạn lần đầu
   - date: "2026-12-06"
     summary: Viết lại bằng lời mình các đoạn sát nguyên văn; đối chiếu lại trang với bản Wikisource
+  - date: "2026-12-06"
+    summary: Thêm "lễ Vu lan" vào tiêu đề và một câu hỏi mẫu sau hiệu chỉnh bộ câu 6.2 (không đổi câu trả lời)
 sample_questions:
   - Tết Trung nguyên là ngày nào?
   - Ngày xá tội vong nhân là gì?
   - Rằm tháng bảy có cúng gia tiên không?
+  - Lễ Vu lan vào dịp nào?

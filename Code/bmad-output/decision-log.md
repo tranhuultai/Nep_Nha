@@ -19,6 +19,12 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-06 — Phát hành 10 thẻ Lễ vật, Lễ tết; hiệu chỉnh lại trên bộ 6.2
+- **Decision:** Chủ dự án đọc 10 thẻ (le-vat-01..05, le-tet-01..05) và nhắn ngày 06/12: "Đã đọc hết rồi". Ghi `reviewed_by: Trần Hữu Tài (tự duyệt)` theo mục "Người soạn được tự duyệt nội dung"; `content.db` còn 33 thẻ phát hành, 0 thẻ bị loại. Bộ câu 6.2: 6 câu trước là "chưa có thẻ" nay có thẻ, chuyển sang mã thẻ; thêm 6 câu chưa có thẻ (Trung thu, Đoan ngọ, Trùng cửu, tân gia, thôi nôi, cúng đất đai), còn 11 câu loại này. Hiệu chỉnh lại: 46 câu có thẻ, trả lời đúng 32, gợi ý đúng 14, trượt 0; giữ ngưỡng 0,6 và 0,34.
+- **Rationale:** Lần chạy đầu lộ hai lỗi, đã sửa bằng câu hỏi mẫu, không đổi câu trả lời: "Tết Trùng cửu…" bị trả nhầm thẻ Hàn thực vì câu mẫu "Mồng ba tháng ba là tết gì?" quá chung (đổi thành "Tết bánh trôi bánh chay là tết nào?"); "Lễ Vu lan là ngày nào?" trượt vì thẻ Trung nguyên chưa có câu mẫu nào nhắc Vu lan (thêm "Lễ Vu lan vào dịp nào?", tiêu đề thêm "lễ Vu lan").
+- **Made by:** Trần Hữu Tài (chủ dự án), 06/12/2026.
+- **Supersedes:** phần "không thuộc phạm vi duyệt mặc định" của mục 06/12 bên dưới, cho 10 thẻ này.
+
 ### 2026-12-06 — Chủ dự án duyệt các điểm lệch còn chờ; 6.10 do TV1 soạn thay
 - **Decision:** Chủ dự án nhắn ngày 06/12: "Tự hoàn thiện các phần đang mở. Mặc định là tôi duyệt". Theo đó các mục đang ghi "chờ chủ dự án duyệt" được duyệt:
   - 10.1 AC1: cấu hình ký viết trong `build.gradle.kts` (mục 05/12 bên dưới). AC1 tính là đạt; 10.1 vẫn `in-progress` vì AC2–AC4 cần Play Console.
