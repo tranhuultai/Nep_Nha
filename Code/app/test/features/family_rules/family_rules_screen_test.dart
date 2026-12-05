@@ -4,9 +4,10 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/failure_messages.dart';
-import 'package:nepnha/data/family_repository.dart';
-import 'package:nepnha/data/family_rules_repository.dart';
+import 'package:nepnha/data/repositories/store_family_rules_repository.dart';
+import 'package:nepnha/domain/repositories/family_rules_repository.dart';
 import 'package:nepnha/features/family_rules/controller/family_rules_controller.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';

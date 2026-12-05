@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
+import 'package:nepnha/presentation/family_tree/ui/strings_vi.dart';
 import 'package:nepnha/presentation/person/controller/person_controller.dart';
 import 'package:nepnha/presentation/person/ui/person_screen.dart';
 import 'package:nepnha_core/nepnha_core.dart' hide Card;
@@ -92,6 +93,8 @@ void main() {
         findsOneWidget,
       );
       expect(find.byKey(Key('tree-needs-info-${father.id}')), findsOneWidget);
+      expect(find.text('Đời ông bà'), findsOneWidget);
+      expect(find.text('Đời cha mẹ'), findsOneWidget);
     },
   );
 
@@ -182,5 +185,25 @@ void main() {
     final gens = {for (final n in FamilyGraph.build(s).nodes) n.generation};
     expect(s.persons.length, 25);
     expect(gens, {1, 0, -1, -2});
+  });
+
+  test('tên đời theo cửu tộc, ngoài 4 đời trên, 5 đời dưới thì ghi số', () {
+    expect(
+      [for (var g = 5; g >= -6; g--) FamilyTreeStrings.generation(g)],
+      [
+        'Trên tôi 5 đời',
+        'Đời kỵ',
+        'Đời cụ',
+        'Đời ông bà',
+        'Đời cha mẹ',
+        'Đời của tôi',
+        'Đời con',
+        'Đời cháu',
+        'Đời chắt',
+        'Đời chút',
+        'Đời chít',
+        'Dưới tôi 6 đời',
+      ],
+    );
   });
 }

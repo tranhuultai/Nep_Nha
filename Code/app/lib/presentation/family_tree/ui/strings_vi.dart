@@ -13,10 +13,13 @@ abstract final class FamilyTreeStrings {
   static const self = 'Tôi';
   static const spouse = 'Vợ/chồng';
   static const parents = 'Con của';
+  // Cửu tộc: kỵ, cụ, ông bà, cha mẹ, tôi, con, cháu, chắt, chút, chít.
+  static const _above = ['cha mẹ', 'ông bà', 'cụ', 'kỵ'];
+  static const _below = ['con', 'cháu', 'chắt', 'chút', 'chít'];
   static String generation(int g) => g == 0
       ? 'Đời của tôi'
       : g > 0
-      ? 'Đời +$g (bề trên)'
-      : 'Đời $g (con cháu)';
+      ? (g <= _above.length ? 'Đời ${_above[g - 1]}' : 'Trên tôi $g đời')
+      : (-g <= _below.length ? 'Đời ${_below[-g - 1]}' : 'Dưới tôi ${-g} đời');
   static String branch(String b) => 'Nhánh $b';
 }
