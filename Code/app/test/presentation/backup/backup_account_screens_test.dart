@@ -7,6 +7,7 @@ import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
 import 'package:nepnha/app/paths.dart';
 import 'package:nepnha/app/router.dart';
+import 'package:nepnha/domain/repositories/media_storage.dart';
 import 'package:nepnha/infrastructure/storage/in_memory_media_storage.dart';
 import 'package:nepnha/presentation/account/controller/account_controller.dart';
 import 'package:nepnha/presentation/account/ui/strings_vi.dart';
@@ -333,7 +334,7 @@ void main() {
 
   ProviderContainer controllerEnv(
     FailingFamilyRepository repo, {
-    InMemoryMediaStorage? media,
+    MediaStorage? media,
   }) {
     final c = makeFamilyContainer(
       clock: defaultClock(),
@@ -494,4 +495,58 @@ void main() {
       expect(await media.exists(p), isTrue, reason: p);
     }
   });
+
+  for (final throws in [false, true]) {
+    test('9.3 controller: xóa một tệp media ${throws ? 'ném lỗi' : 'trả Err'} '
+        '→ deletedLocalKept, vẫn xóa các tệp còn lại', () async {
+      final inner = InMemoryMediaStorage();
+      final media = _DeleteFailsOnce(inner, throws: throws);
+      final repo = FailingFamilyRepository();
+      final c = controllerEnv(repo, media: media);
+      final paths = await attachMedia(c, inner);
+      media.failOn = paths.first;
+
+      final out = await c
+          .read(accountControllerProvider.notifier)
+          .deleteAccount('matkhau123', wipeLocal: true);
+
+      expect(out, DeleteAccountOutcome.deletedLocalKept);
+      expect(auth.deleted, 1, reason: 'tài khoản trên mạng đã xóa');
+      expect(real(c, repo).persons, isEmpty);
+      expect(media.attempted, containsAll(paths));
+      expect(await inner.exists(paths.first), isTrue);
+      expect(await inner.exists(paths.last), isFalse);
+    });
+  }
+}
+
+/// Kho media mà xóa đúng một đường dẫn thì lỗi (trả Err hoặc ném).
+final class _DeleteFailsOnce implements MediaStorage {
+  _DeleteFailsOnce(this.inner, {required this.throws});
+
+  final InMemoryMediaStorage inner;
+  final bool throws;
+  String? failOn;
+  final attempted = <String>{};
+
+  @override
+  Future<Result<void>> delete(String p) async {
+    attempted.add(p);
+    if (p != failOn) return inner.delete(p);
+    if (throws) throw StateError('đĩa hỏng');
+    return const Err(Unknown('đĩa hỏng'));
+  }
+
+  @override
+  Future<Result<String>> importFile(String p) => inner.importFile(p);
+
+  @override
+  Future<Result<String>> saveBytes(List<int> b, {required String extension}) =>
+      inner.saveBytes(b, extension: extension);
+
+  @override
+  Future<Result<String>> absolutePath(String p) => inner.absolutePath(p);
+
+  @override
+  Future<bool> exists(String p) => inner.exists(p);
 }
