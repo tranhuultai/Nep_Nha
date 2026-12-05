@@ -440,7 +440,7 @@ stories:
     title: "Luật xưng hô Bắc/Nam và giải thích"
     epic_id: "epic-4"
     status: in-progress
-    note: "Mã đã merge (gồm K2). Đáp án Bảng 5.2 ngoài thím/mợ/chú/dượng và bộ cặp pending_crosscheck chờ đối chiếu sách bậc B (7.1)."
+    note: "Mã đã merge (gồm K2). Đáp án Bắc của 4 cặp đã đối chiếu sách bậc B (05/12); đáp án Nam kèm thứ còn pending_crosscheck (7.1)."
     file: "bmad-output/stories/4.2.kinship-address-rules.story.md"
     parallel_set: 4
     owner: "TV1"
@@ -656,8 +656,8 @@ stories:
   - id: "7.1.ritual-templates-crosscheck"
     title: "3 mẫu văn khấn bậc B và đối chiếu xưng hô"
     epic_id: "epic-7"
-    status: backlog
-    note: "Chưa có mẫu văn khấn đối chiếu sách in bậc B."
+    status: in-progress
+    note: "AC2 phần Bắc: 4 cặp đã đối chiếu (Phạm Văn Hảo tr. 11, Nguyễn Văn Khang tr. 40). Còn mở: AC1 mẫu văn khấn, đáp án Nam kèm thứ, danh xưng Hiển…, AC5 hỏi giảng viên (decision-log 05/12)."
     file: "bmad-output/stories/7.1.ritual-templates-crosscheck.story.md"
     parallel_set: 5
     owner: "TV1"

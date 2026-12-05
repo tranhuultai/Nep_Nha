@@ -19,6 +19,15 @@ or delete past entries — supersede them with a new entry that references the o
 
 ---
 
+### 2026-12-05 — 7.1 AC2: đối chiếu xưng hô phần Bắc; phần còn lại chờ sách
+- **Decision:** 4 cặp trong `kinship_pairs.yaml` có đáp án miền Bắc đã đối chiếu sách bậc B, ghi ở `north_crosscheck` (test kiểm khớp đáp án, nguồn có trong `content/sources.yaml`). Chi tiết: thím (vợ chú), mợ (vợ cậu), chú (chồng cô) theo Phạm Văn Hảo (NN&ĐS 183+184, tr. 11) và Nguyễn Văn Khang (NN&ĐS 228, tr. 40); chú (chồng dì) theo Phạm Văn Hảo tr. 11. Cờ `pending_crosscheck` vẫn để true vì ba việc chưa có nguồn bậc B:
+  - đáp án Nam kèm thứ (thím Năm, mợ Út, dượng Tư, dượng Út), và tiếng "dượng" cho chồng cô, chồng dì ở Nam;
+  - bảng danh xưng Hiển khảo, Hiển tỷ…: *Việt Nam phong tục* chỉ có thứ bậc "cao, tằng, tổ, khảo" (tr. 20), không có chữ "Hiển" và "tỷ";
+  - AC1 mẫu văn khấn nguyên văn: chưa có sách bậc B nào có lời khấn trong tay.
+- **Rationale:** Không đặt đáp án hay nguồn khi chưa đọc được sách. Không đổi luật Nam sang "chưa hỗ trợ" ngay (AC3), vì TC11 (mợ Út, cháu) là ca nghiệm thu của Bảng 5.5; theo AC4 của 7.1, nếu đến 13/12 vẫn chưa có sách bậc B thì báo giảng viên và quyết định giữ TC11 hay chuyển phần Nam sang "chưa hỗ trợ".
+- **Made by:** TV1 (Trần Hữu Tài), 05/12/2026.
+- **Supersedes:** không.
+
 ### 2026-12-05 — Story 1.3 AC#2: provider đặt tại composition root
 
 - **Decision:** Chấp nhận provider cho năm repository (Person, DeathDate, Recording, FamilyRules, Reminder) được khai báo tập trung tại `app/dependency_injection/*_providers.dart`, thay vì đặt trong từng file repository. CRUD và stream `watch…` của các repository cùng provider graph keepAlive vẫn là yêu cầu; cách bố trí composition-root này là quyết định thay thế cho riêng câu chữ về vị trí khai báo provider trong AC#2/ADR-005. Giữ nguyên văn bản LOCKED; ghi nhận đây là waiver/superseding decision, không sửa AC hoặc Dev Notes.

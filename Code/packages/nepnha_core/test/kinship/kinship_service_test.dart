@@ -80,6 +80,34 @@ void main() {
       }
     });
 
+    test('7.1 AC2: đáp án miền Bắc đã đối chiếu khớp fixture, nguồn bậc B có trong sources.yaml', () {
+      final registry = {
+        for (final s
+            in (loadYaml(File('../../content/sources.yaml').readAsStringSync())
+                    as YamlMap)['sources']
+                as YamlList)
+          s['id'] as String: s['tier'] as String,
+      };
+      var checked = 0;
+      for (final p in pairs) {
+        final x = p['north_crosscheck'] as YamlMap?;
+        if (x == null) continue;
+        checked++;
+        expect(
+          x['answer'],
+          (p['north'] as YamlMap)['from_calls_to'],
+          reason: '${p['id']}',
+        );
+        final sources = x['sources'] as YamlList;
+        expect(sources, isNotEmpty, reason: '${p['id']}');
+        for (final s in sources.cast<YamlMap>()) {
+          expect(registry[s['id']], 'B', reason: '${p['id']} ${s['id']}');
+          expect(s['locator'], isNotEmpty, reason: '${p['id']}');
+        }
+      }
+      expect(checked, pairs.length);
+    });
+
     test('AC#4 TC-tỉ-lệ-đúng: 100 % cặp x vùng x chiều khớp fixture', () {
       var total = 0;
       final wrong = <String>[];
