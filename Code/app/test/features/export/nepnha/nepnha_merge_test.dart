@@ -1,6 +1,6 @@
 // Story 8.3 · ghép tệp "Gửi họ hàng" vào dữ liệu trên máy (AC4). Dữ liệu hư cấu.
 import 'package:flutter_test/flutter_test.dart';
-import 'package:nepnha/data/family_repository.dart';
+import 'package:nepnha/data/stores/family_integrity.dart';
 import 'package:nepnha/features/export/nepnha/nepnha_merge.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:nepnha_core/testing/sample_family.dart';
