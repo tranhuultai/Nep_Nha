@@ -149,6 +149,8 @@ class DeathDateActions {
     String? note,
     String? confirmerId,
     bool variant = false,
+    String? keepConfirmedBy,
+    DateTime? keepConfirmedAt,
   }) async {
     final status = statusFor(
       outcome: outcome,
@@ -168,6 +170,8 @@ class DeathDateActions {
             Err() => null,
           };
     final confirmed = status == DateStatus.confirmed;
+    // Lưu lại ngày Đã xác nhận chưa sửa: giữ người và lúc xác nhận cũ.
+    final keep = confirmed && keepConfirmedAt != null;
     final d = DeathDate(
       personId: personId,
       solarDate: input == DeathInput.year ? null : solar,
@@ -179,8 +183,10 @@ class DeathDateActions {
       calendarTz: pick?.tz,
       status: status,
       verified: outcome.verified,
-      confirmedBy: confirmed ? confirmerId : null,
-      confirmedAt: confirmed ? _ref.read(familyClockProvider).nowUtc() : null,
+      confirmedBy: keep ? keepConfirmedBy : (confirmed ? confirmerId : null),
+      confirmedAt: keep
+          ? keepConfirmedAt
+          : (confirmed ? _ref.read(familyClockProvider).nowUtc() : null),
     );
     final repo = _ref.read(deathDateRepositoryProvider);
     // Nguồn ghi trước ngày: lỗi ở bước nào cũng không để lại ngày "đã xác nhận" thiếu nguồn.
