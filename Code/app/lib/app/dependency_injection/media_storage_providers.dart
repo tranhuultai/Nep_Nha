@@ -19,3 +19,5 @@ MediaStorage mediaStorage(Ref ref) {
   }
   return InMemoryMediaStorage();
 }
+
+bool isInMemoryMediaStorage(MediaStorage storage) => storage is InMemoryMediaStorage;
