@@ -103,6 +103,21 @@ jobs:
       - name: Test
         run: flutter test
 
+      - name: Cài CMake 3.22.1 từ Android SDK
+        run: |
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [[ -z "$sdk" || ! -d "$sdk" ]]; then
+            echo "::error::Không tìm thấy Android SDK"; exit 1
+          fi
+          manager="$sdk/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$manager" ]]; then
+            manager="$(command -v sdkmanager)" || { echo "::error::Thiếu sdkmanager"; exit 1; }
+          fi
+          "$manager" --version
+          "$manager" --sdk_root="$sdk" --install "cmake;3.22.1"
+          version="$("$sdk/cmake/3.22.1/bin/cmake" --version)"
+          echo "$version"
+          [[ "${version%%$'\n'*}" =~ ^cmake[[:space:]]version[[:space:]]3\.22\.1(-[^[:space:]]+)?$ ]]
       # Giải mã khóa ký sát bước dựng: pub get, build_runner, flutter test (mã của repo) chạy khi chưa có khóa trên đĩa.
       - name: Khóa upload từ GitHub Secrets
         env:
