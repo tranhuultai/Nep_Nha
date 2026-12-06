@@ -27,6 +27,7 @@ Nếp Nhà không xem ngày tốt xấu, không bói toán, không tử vi, khô
 ## Thể loại, liên hệ
 
 - Thể loại: Phong cách sống (Lifestyle).
+- Email liên hệ nhà phát triển: vantai422006@gmail.com.
 - Chính sách quyền riêng tư: `https://tranhuultai.github.io/Nep_Nha/privacy.html` (sau khi bật GitHub Pages, xem `docs/release/README.md`).
 - Xóa tài khoản: `https://tranhuultai.github.io/Nep_Nha/delete-account.html`.
 
