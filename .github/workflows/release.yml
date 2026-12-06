@@ -1,27 +1,42 @@
 name: release
 
-# Story 10.1 AC1: đẩy tag v1.0.N → dựng AAB đã ký bằng khóa upload, tải về ở mục Artifacts.
-# Không tải lên Google Play: người phát hành tải AAB lên Play Console bằng tay (docs/release/README.md).
+# Zero budget (06/12/2026): đẩy tag v1.0.N → dựng APK đã ký bằng khóa do chủ dự án giữ,
+# tính SHA-256, tạo GitHub Release BẢN NHÁP kèm APK. Chủ dự án công bố bằng tay.
+# Không dùng Google Play. Hướng dẫn: Code/docs/release/README.md.
 on:
   push:
     tags: ["v1.0.*"]
 
+# Mặc định chỉ đọc; quyền ghi chỉ cấp ở mức job (để tạo Release).
 permissions:
   contents: read
 
+# Cùng một tag không chạy song song; không hủy lượt đang chạy (tránh bỏ dở giữa chừng).
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
-  aab:
-    name: aab
-    # Secret ký và Firebase nằm trong environment "release" có người duyệt
-    # (docs/release/README.md): tag do ai đẩy thì job vẫn chờ duyệt mới đọc được khóa.
+  apk:
+    name: apk
+    # Secret ký và Firebase nằm trong environment "release" có người duyệt:
+    # tag do ai đẩy thì job vẫn chờ duyệt mới đọc được khóa.
     environment: release
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     timeout-minutes: 40
     defaults:
       run:
+        shell: bash
         working-directory: Code/app
+    # Không đặt GH_TOKEN ở mức job: token chỉ đưa vào hai bước dùng `gh`.
     steps:
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+          # Không lưu token vào .git/config để các bước sau (flutter, gradle, build_runner) không đọc được.
+          persist-credentials: false
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -40,17 +55,30 @@ jobs:
           if ! printf '%s' "$TAG" | grep -Eq '^v1\.0\.[0-9]+$'; then
             echo "::error::Tag phải có dạng v1.0.N (đang là $TAG)"; exit 1
           fi
+          # versionCode luôn tăng theo số lần chạy workflow (run_number không giảm).
           echo "name=${TAG#v}" >> "$GITHUB_OUTPUT"
           echo "code=$((100 + GITHUB_RUN_NUMBER))" >> "$GITHUB_OUTPUT"
 
-      - name: Khóa upload từ GitHub Secrets
-        env:
-          STORE_B64: ${{ secrets.NEPNHA_UPLOAD_STORE_BASE64 }}
+      - name: Tag phải trỏ vào commit đã nằm trên main
         run: |
-          if [ -z "$STORE_B64" ]; then
-            echo "::error::Thiếu secret NEPNHA_UPLOAD_STORE_BASE64 (xem docs/release/README.md)"; exit 1
+          # Repo công khai nên fetch ẩn danh bằng URL, không cần token và không ghi gì vào .git/config.
+          # Nếu repo chuyển sang riêng tư: truyền token tạm qua env của riêng bước này
+          # (vd. git -c http.extraheader=...), không bật lại persist-credentials.
+          git fetch --no-tags "https://github.com/${GITHUB_REPOSITORY}.git" main
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" FETCH_HEAD; then
+            echo "::error::Commit $GITHUB_SHA của tag không nằm trên main. Chỉ ra bản từ main đã qua CI."; exit 1
           fi
-          printf '%s' "$STORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+
+      - name: Dừng nếu tag đã có Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          # `gh release list` liệt kê cả bản nháp; `gh release view` theo tag thì không thấy bản nháp.
+          if gh release list --limit 1000 --json tagName --jq '.[].tagName' | grep -Fxq "$TAG"; then
+            echo "::error::Tag $TAG đã có GitHub Release (có thể là bản nháp). Xóa Release cũ hoặc dùng số N mới."; exit 1
+          fi
 
       - name: Dừng khi chưa có dự án Firebase thật
         env:
@@ -75,7 +103,19 @@ jobs:
       - name: Test
         run: flutter test
 
-      - name: Dựng AAB đã ký
+      # Giải mã khóa ký sát bước dựng: pub get, build_runner, flutter test (mã của repo) chạy khi chưa có khóa trên đĩa.
+      - name: Khóa upload từ GitHub Secrets
+        env:
+          STORE_B64: ${{ secrets.NEPNHA_UPLOAD_STORE_BASE64 }}
+        run: |
+          if [ -z "$STORE_B64" ]; then
+            echo "::error::Thiếu secret NEPNHA_UPLOAD_STORE_BASE64 (xem docs/release/README.md)"; exit 1
+          fi
+          umask 077
+          printf '%s' "$STORE_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+          chmod 600 "$RUNNER_TEMP/upload.jks"
+
+      - name: Dựng APK đã ký
         env:
           NEPNHA_UPLOAD_STORE_FILE: ${{ runner.temp }}/upload.jks
           NEPNHA_UPLOAD_STORE_PASSWORD: ${{ secrets.NEPNHA_UPLOAD_STORE_PASSWORD }}
@@ -85,29 +125,105 @@ jobs:
           FIREBASE_APP_ID: ${{ secrets.FIREBASE_APP_ID }}
           FIREBASE_SENDER_ID: ${{ secrets.FIREBASE_SENDER_ID }}
           FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          VER_NAME: ${{ steps.ver.outputs.name }}
+          VER_CODE: ${{ steps.ver.outputs.code }}
         run: |
-          flutter build appbundle --release \
-            --build-name="${{ steps.ver.outputs.name }}" \
-            --build-number="${{ steps.ver.outputs.code }}" \
+          flutter build apk --release \
+            --build-name="$VER_NAME" \
+            --build-number="$VER_CODE" \
             --dart-define=FIREBASE_API_KEY="$FIREBASE_API_KEY" \
             --dart-define=FIREBASE_APP_ID="$FIREBASE_APP_ID" \
             --dart-define=FIREBASE_SENDER_ID="$FIREBASE_SENDER_ID" \
             --dart-define=FIREBASE_PROJECT_ID="$FIREBASE_PROJECT_ID"
 
-      - name: Kiểm chữ ký không phải khóa debug
+      - name: Kiểm chữ ký, targetSdk 36, applicationId
         run: |
-          owner="$(keytool -printcert -jarfile build/app/outputs/bundle/release/app-release.aab | grep -m1 'Owner:')"
-          echo "$owner"
-          if printf '%s' "$owner" | grep -q 'CN=Android Debug'; then
-            echo "::error::AAB ký bằng khóa debug: kiểm các secret NEPNHA_UPLOAD_*"; exit 1
+          sdk="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$sdk" ] || [ ! -d "$sdk/build-tools" ]; then
+            echo "::error::Không tìm thấy build-tools (ANDROID_HOME/ANDROID_SDK_ROOT): '$sdk'"; exit 1
+          fi
+          tools="$(ls -d "$sdk"/build-tools/*/ 2>/dev/null | sort -V | tail -n1)"
+          tools="${tools%/}"
+          aapt="$tools/aapt"
+          apksigner="$tools/apksigner"
+          if [ ! -x "$aapt" ] || [ ! -x "$apksigner" ]; then
+            echo "::error::Thiếu aapt hoặc apksigner trong '$tools'"; exit 1
+          fi
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          if [ ! -f "$apk" ]; then
+            echo "::error::Không thấy $apk sau khi dựng"; exit 1
+          fi
+
+          certs="$("$apksigner" verify --print-certs "$apk")"
+          printf '%s\n' "$certs"
+          if printf '%s\n' "$certs" | grep -q 'CN=Android Debug'; then
+            echo "::error::APK ký bằng khóa debug: kiểm các secret NEPNHA_UPLOAD_*"; exit 1
+          fi
+          if ! printf '%s\n' "$certs" | grep -q 'certificate SHA-256 digest'; then
+            echo "::error::apksigner không in được chứng chỉ người ký"; exit 1
+          fi
+
+          badging="$("$aapt" dump badging "$apk")"
+          printf '%s\n' "$badging" | grep -E "^(package:|sdkVersion:|targetSdkVersion:)"
+          if ! printf '%s\n' "$badging" | grep -q "^targetSdkVersion:'36'"; then
+            echo "::error::targetSdkVersion không phải 36"; exit 1
+          fi
+          if ! printf '%s\n' "$badging" | grep -q "^package: name='vn.nepnha.app'"; then
+            echo "::error::applicationId không phải vn.nepnha.app"; exit 1
           fi
 
       - name: Xóa khóa trên máy chạy
         if: always()
         run: rm -f "$RUNNER_TEMP/upload.jks"
 
+      - name: SHA-256 và tên tệp theo bản
+        id: pack
+        env:
+          VER_NAME: ${{ steps.ver.outputs.name }}
+          VER_CODE: ${{ steps.ver.outputs.code }}
+        run: |
+          cd build/app/outputs/flutter-apk
+          f="nepnha-${VER_NAME}-${VER_CODE}.apk"
+          cp app-release.apk "$f"
+          sha256sum "$f" > "$f.sha256"
+          cat "$f.sha256"
+          sha256sum -c "$f.sha256"
+          echo "file=$f" >> "$GITHUB_OUTPUT"
+
       - uses: actions/upload-artifact@v4
         with:
           name: nepnha-${{ steps.ver.outputs.name }}-${{ steps.ver.outputs.code }}
-          path: Code/app/build/app/outputs/bundle/release/app-release.aab
+          path: |
+            Code/app/build/app/outputs/flutter-apk/${{ steps.pack.outputs.file }}
+            Code/app/build/app/outputs/flutter-apk/${{ steps.pack.outputs.file }}.sha256
           if-no-files-found: error
+
+      - name: GitHub Release (bản nháp, chủ dự án duyệt rồi mới công bố)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          VER_NAME: ${{ steps.ver.outputs.name }}
+          FILE: ${{ steps.pack.outputs.file }}
+        run: |
+          d=build/app/outputs/flutter-apk
+          {
+            echo "Nếp Nhà $VER_NAME"
+            echo
+            echo "Commit: $GITHUB_SHA"
+            echo
+            echo "SHA-256 của APK:"
+            echo
+            echo '```'
+            cat "$d/$FILE.sha256"
+            echo '```'
+            echo
+            echo "Cài thủ công: xem Code/docs/release/README.md. Kiểm SHA-256 trước khi cài."
+          } > "$RUNNER_TEMP/notes.md"
+          gh release create "$TAG" \
+            --draft \
+            --verify-tag \
+            --title "Nếp Nhà $VER_NAME" \
+            --notes-file "$RUNNER_TEMP/notes.md" \
+            "$d/$FILE" \
+            "$d/$FILE.sha256"
