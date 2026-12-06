@@ -6,6 +6,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
+import 'package:firebase_core/firebase_core.dart' show FirebaseException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nepnha/services/backup_service.dart';
 import 'package:nepnha/services/nepnha_archive_service.dart';
@@ -33,6 +34,26 @@ void main() {
   setUp(() {
     store = FakeBackupStore();
     auth = FakeAuthService.signedIn();
+  });
+
+  test('L4 malformed scalar pending does not block account data deletion', () async {
+    store.docs['users/u1'] = <String, Object>{'pending': 'invalid'};
+    store.seedChunk('u1', 's2', 0);
+    expect(await service().deleteAllBackups('u1'), isA<Ok<void>>());
+    expect(store.under('u1'), isEmpty);
+  });
+
+  test('permission denied is not a network error', () async {
+    store = _PermissionDeniedStore();
+    final svc = service();
+    for (final result in [
+      await svc.list(),
+      await svc.backup(sampleFamily()),
+      await svc.deleteAllBackups('u1'),
+    ]) {
+      expect((result as Err).failure,
+          isA<Unknown>().having((e) => e.cause, 'cause', 'firestore-permission-denied'));
+    }
   });
 
   test('AC1 chưa xác minh email thì không sao lưu', () async {
@@ -1051,4 +1072,16 @@ class _SpyStore extends FakeBackupStore {
     );
     await super.writeChunk(uid, id, i, data);
   }
+}
+
+class _PermissionDeniedStore extends FakeBackupStore {
+  @override
+  Future<void> ping(String uid) async => throw FirebaseException(
+    plugin: 'cloud_firestore', code: 'permission-denied',
+  );
+
+  @override
+  Future<List<String>> rawBackupIds(String uid) async => throw FirebaseException(
+    plugin: 'cloud_firestore', code: 'permission-denied',
+  );
 }

@@ -78,6 +78,13 @@ abstract interface class BackupStore {
 
 /// Sao lưu, khôi phục qua Firestore (story 9.1, BR-11).
 class BackupService {
+  static NepNhaFailure _storeFailure(Object error) {
+    if (error is FirebaseException && error.code == 'permission-denied') {
+      return const Unknown('firestore-permission-denied');
+    }
+    return const NetworkUnavailable();
+  }
+
   BackupService(
     this._store,
     this._auth, {
@@ -118,8 +125,8 @@ class BackupService {
     try {
       await _t(_store.ping(u.uid));
       return Ok(u);
-    } catch (_) {
-      return const Err(NetworkUnavailable());
+    } catch (error) {
+      return Err(_storeFailure(error));
     }
   }
 
@@ -155,8 +162,8 @@ class BackupService {
     final String id;
     try {
       id = await _freeSlot(uid);
-    } catch (_) {
-      return const Err(NetworkUnavailable());
+    } catch (error) {
+      return Err(_storeFailure(error));
     }
     final info = BackupInfo(
       id: id,
@@ -178,9 +185,9 @@ class BackupService {
         );
       }
       await _t(_store.writeManifest(uid, info));
-    } catch (_) {
+    } catch (error) {
       // AC3: không có tài liệu mô tả nên bản dở không hiện; bản trước còn nguyên.
-      return const Err(NetworkUnavailable());
+      return Err(_storeFailure(error));
     }
     try {
       await _t(_store.clearPending(uid, id));
@@ -266,8 +273,8 @@ class BackupService {
     if (ready case Err(:final failure)) return Err(failure);
     try {
       return Ok(await _t(_store.list((ready as Ok<AuthUser>).value.uid)));
-    } catch (_) {
-      return const Err(NetworkUnavailable());
+    } catch (error) {
+      return Err(_storeFailure(error));
     }
   }
 
@@ -286,8 +293,8 @@ class BackupService {
         if (part == null) return const Err(BackupIncomplete());
         b.add(part);
       }
-    } catch (_) {
-      return const Err(NetworkUnavailable());
+    } catch (error) {
+      return Err(_storeFailure(error));
     }
     final packed = b.takeBytes();
     if (packed.length != info.sizeBytes ||
@@ -322,8 +329,8 @@ class BackupService {
       }
       await _t(_store.deleteUser(uid));
       return const Ok(null);
-    } catch (_) {
-      return const Err(NetworkUnavailable());
+    } catch (error) {
+      return Err(_storeFailure(error));
     }
   }
 }

@@ -179,8 +179,10 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<Result<AuthUser>> reload() async {
     final r = await _guard((a) async {
+      final previous = a.currentUser;
+      await previous?.reload();
       final u = a.currentUser;
-      await u?.reload();
+      if (previous?.uid != u?.uid) return null;
       // Rules kiểm claim email_verified trong ID token: làm mới token.
       if (u != null && u.emailVerified) {
         try {
@@ -196,6 +198,7 @@ class FirebaseAuthService implements AuthService {
         _claimStale = false;
         _staleUid = null;
       }
+      if (a.currentUser?.uid != u?.uid) return null;
       return _map(a.currentUser);
     });
     return switch (r) {

@@ -36,6 +36,21 @@ void main() {
     () => u.getIdToken(true),
   ).thenThrow(FirebaseAuthException(code: 'network-request-failed'));
 
+  test('L8 reload refreshes the new User object', () async {
+    final old = _user('A', verified: false);
+    final fresh = _user('A', verified: true);
+    when(() => auth.currentUser).thenReturn(old);
+    when(() => old.reload()).thenAnswer((_) async {
+      when(() => auth.currentUser).thenReturn(fresh);
+    });
+
+    final r = await svc.reload();
+
+    expect((r as Ok<AuthUser>).value.emailVerified, isTrue);
+    verify(() => fresh.getIdToken(true)).called(1);
+    verifyNever(() => old.getIdToken(true));
+  });
+
   test('L8 (1) đã xác minh và làm mới token được: reload Ok, emailVerified true', () async {
     final u = _user('A', verified: true);
     when(() => auth.currentUser).thenReturn(u);

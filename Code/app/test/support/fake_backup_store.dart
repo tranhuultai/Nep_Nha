@@ -71,7 +71,12 @@ class FakeBackupStore implements BackupStore {
     _net();
     final m = docs[_u(uid)] as Map<String, Object>?;
     // Như kho thật sau sửa: phần tử không phải chuỗi (gieo qua SDK) bị bỏ qua, không ném.
-    return [...?(m?['pending'] as List?)?.whereType<String>()];
+    final l = m?['pending'];
+    return [
+      if (l is List)
+        for (final e in l)
+          if (e is String) e,
+    ];
   }
 
   @override

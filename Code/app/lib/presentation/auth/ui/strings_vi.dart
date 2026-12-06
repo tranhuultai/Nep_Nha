@@ -48,6 +48,8 @@ abstract final class AuthStrings {
 
 /// Thông điệp cho lỗi tài khoản; lỗi khác dùng [failureMessage].
 String authMessage(NepNhaFailure f) => switch (f) {
+  Unknown(cause: 'firestore-permission-denied') =>
+    'Không có quyền truy cập dữ liệu sao lưu. Hãy kiểm tra tài khoản và thử lại.',
   Unknown(cause: AuthProblem.emailInUse) => AuthStrings.emailInUse,
   Unknown(cause: AuthProblem.weakPassword) => AuthStrings.weakPassword,
   Unknown(cause: AuthProblem.invalidEmail) => AuthStrings.emailInvalid,
