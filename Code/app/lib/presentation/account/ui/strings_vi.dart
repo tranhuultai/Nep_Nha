@@ -25,6 +25,11 @@ abstract final class AccountStrings {
       'giỗ trên máy này chưa xóa được, vẫn còn nguyên. Muốn xóa hẳn, hãy vào '
       'Cài đặt của điện thoại, chọn Ứng dụng, Nếp Nhà, rồi Xóa dữ liệu; hoặc '
       'gỡ cài đặt ứng dụng.';
+  static const deletedMediaKept =
+      'Tài khoản và bản sao lưu trên máy chủ đã được xóa. Gia phả và ngày giỗ '
+      'trên máy này cũng đã xóa. Nhưng ảnh và ghi âm chưa xóa hết, còn lại trên '
+      'máy. Muốn xóa hẳn, hãy vào Cài đặt của điện thoại, chọn Ứng dụng, Nếp '
+      'Nhà, rồi Xóa dữ liệu; hoặc gỡ cài đặt ứng dụng.';
   static const needNetwork =
       'Cần có mạng để dùng tài khoản. Hãy kết nối mạng rồi thử lại.';
 }

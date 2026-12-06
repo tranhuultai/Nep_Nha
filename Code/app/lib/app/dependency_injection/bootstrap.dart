@@ -8,14 +8,14 @@ import 'package:nepnha/infrastructure/database/family_dao.dart';
 import 'package:nepnha/infrastructure/database/family_database.dart';
 import 'package:nepnha/infrastructure/database/migrations/family_migrations.dart';
 import 'package:nepnha/infrastructure/storage/file_media_storage.dart';
+import 'package:nepnha/data/stores/restore_grace.dart';
 import 'package:nepnha_core/nepnha_core.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart' show Override;
 
 /// Composition root (ADR-003): mở `<dataDirectory>/family.db`, nạp
 /// [PersistentFamilyStore] và dựng [FileMediaStorage] dưới [dataDirectory].
 ///
-/// Thành công: ĐÚNG 2 override ([familyStoreProvider], [mediaStorageProvider]);
-/// dispose `ProviderContainer` thì đóng store và DB. Không ném.
+/// Trả về hai override cho kho gia phả và kho media. Đóng container sẽ đóng DB.
 ///
 /// - [demoSeed] != null (chỉ debug): seed khi DB trống hẳn.
 /// - [demoSeed] == null (release): seed mặc định cho gia đình mới (household
@@ -29,6 +29,8 @@ Future<Result<List<Override>>> bootstrap({
   required Directory dataDirectory,
   required String Function() newUuid,
   FamilyState? demoSeed,
+  RestoreGrace? restoreGrace,
+  DateTime Function()? now,
 }) async {
   FamilyDao? dao;
   try {
@@ -49,7 +51,17 @@ Future<Result<List<Override>>> bootstrap({
     final mediaFiles = await media.listStoredMediaPaths();
     if (mediaFiles is Ok<List<String>>) {
       // Lỗi scan/xóa không ngăn app khởi động; lần bootstrap sau sẽ quét lại.
-      await store.cleanUpUnreferencedMedia(media, mediaFiles.value);
+      // Giữ mọi tệp nếu máy đã từng khôi phục.
+      await cleanUpMediaUnlessGrace(
+        store: store,
+        media: media,
+        isProtected: () =>
+            restoreGrace?.active((now ?? DateTime.now)()) ??
+            containsRestoreMarker(
+              dataDirectory.list(followLinks: false).map((entry) => entry.uri),
+            ),
+        candidates: mediaFiles.value,
+      );
     }
 
     return Ok(<Override>[

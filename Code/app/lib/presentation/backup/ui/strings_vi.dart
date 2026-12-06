@@ -1,3 +1,4 @@
+import 'package:nepnha/services/restore_merge.dart';
 import 'package:nepnha/presentation/auth/ui/strings_vi.dart';
 import 'package:nepnha/services/backup_service.dart';
 import 'package:nepnha_core/nepnha_core.dart';
@@ -18,8 +19,16 @@ abstract final class BackupStrings {
   static const restore = 'Khôi phục';
   static const restoreTitle = 'Khôi phục bản này?';
   static const restoreBody =
-      'Toàn bộ dữ liệu trên máy sẽ được thay bằng bản sao lưu. '
-      'Ảnh, ghi âm trên máy không đổi.';
+      'Gia phả, ngày giỗ và nếp nhà trên máy sẽ được thay bằng bản sao lưu. '
+      'Nên xuất tệp .nepnha trước để có thêm một bản dự phòng.';
+  static String restoreKept(int recordings, int photos) =>
+      'Ghi âm và ảnh đang có của những người trong bản sao lưu được giữ: '
+      '$recordings ghi âm, $photos ảnh.';
+  static String restoreAtRisk(int recordings, int photos) =>
+      recordings == 0 && photos == 0
+          ? 'Bản sao lưu chỉ chứa thông tin liên kết. Trên máy mới, tệp có thể thiếu.'
+          : 'Chưa thể khôi phục vì sẽ mất liên kết của $recordings ghi âm và $photos ảnh. '
+              'Dữ liệu trên máy vẫn được giữ. Bạn có thể xuất tệp .nepnha trước.';
   static const restoreConfirm = 'Thay dữ liệu';
   static const restoreDone = 'Đã khôi phục dữ liệu.';
   static const cancel = 'Hủy';
@@ -37,6 +46,8 @@ abstract final class BackupStrings {
 
 /// Lỗi mạng ghi "cần mạng" (TC21), lỗi khác dùng thông điệp chung.
 String backupMessage(NepNhaFailure f) => switch (f) {
+  Unknown(cause: RestoreFileConflict()) =>
+    'Chưa thể khôi phục vì có tệp trên máy chưa xác định được thuộc về ai.',
   NetworkUnavailable() => BackupStrings.needNetwork,
   _ => authMessage(f),
 };

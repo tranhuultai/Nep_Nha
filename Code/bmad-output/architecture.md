@@ -142,11 +142,12 @@ app/lib/data/** , app/lib/services/**(drift, Firebase SDK, plugin Android)    L�
 
 **Status:** Accepted   **Drives:** FR-001, FR-002, FR-004, NFR-006
 
-**Decision:** Firebase Authentication bằng email + mật khẩu; gửi thư xác minh sau đăng ký; **chỉ cho sao lưu khi `emailVerified == true`**. Luật Firestore:
-```
-match /users/{uid}/{document=**} { allow read, write: if request.auth != null && request.auth.uid == uid; }
-```
-Xóa tài khoản: hỏi lại mật khẩu (`reauthenticateWithCredential`), xóa các tài liệu dưới `users/{uid}` (chunk → manifest → hồ sơ), rồi `user.delete()`.
+**Decision:** Firebase Authentication bằng email + mật khẩu; gửi thư xác minh sau đăng ký; **chỉ cho sao lưu khi `emailVerified == true`, thực thi cả ở máy chủ** (cập nhật 06/12/2026, chủ dự án duyệt). Luật Firestore (`firebase/firestore.rules`) chỉ khớp ba đường dẫn, không dùng `{document=**}`:
+- `users/{uid}`, `users/{uid}/backups/{backupId}`, `users/{uid}/backups/{backupId}/chunks/{chunkId}`; mọi đường dẫn khác dưới `users/{uid}` và ngoài `users/` bị từ chối.
+- **Đọc và xóa:** chủ tài khoản (`request.auth.uid == uid`), **không** đòi email đã xác minh, để tài khoản chưa xác minh vẫn xóa được dữ liệu và tài khoản của mình (9.3).
+- **Tạo, cập nhật:** chủ tài khoản **và** `request.auth.token.email_verified == true` (thiếu claim coi là chưa xác minh) **và** đúng lược đồ: `users/{uid}` chỉ có `displayName` (≤120), `createdAt` (timestamp), `pending` (danh sách ≤5); manifest `backups/{id}` có đúng `createdAt, appVersion, schemaVersion, chunkCount (1..12), sizeBytes (1..12×921599), sha256 (64 ký tự)`; chunk chỉ có `data` (bytes ≤ 921.599 byte).
+- **Giới hạn dung lượng (không cần Cloud Functions, gói Spark):** `backupId` khi ghi phải thuộc ba slot cố định `s0`, `s1`, `s2`; `chunkId` từ 0 đến 11. Mỗi tài khoản vì thế có tối đa 3 manifest mới và 36 chunk (≈ 33 MB), kể cả khi gọi SDK trực tiếp hay xóa rồi tạo lại. Luật Firestore **không** đếm được tài liệu trong subcollection và **không** giới hạn tần suất ghi; số lượt ghi mỗi ngày (quota Spark 20.000) không được luật kiểm soát.
+Xóa tài khoản: hỏi lại mật khẩu (`reauthenticateWithCredential`), xóa các tài liệu dưới `users/{uid}` (chunk → manifest → hồ sơ), rồi `user.delete()`. Sau khi người dùng xác minh email, app làm mới ID token (`getIdToken(true)`) để claim `email_verified` có hiệu lực ngay.
 
 **Consequences — LOCKED:** Ứng dụng không bao giờ lưu mật khẩu. Ngoài sao lưu, không tính năng nào bị khóa sau đăng nhập: sau lần đăng nhập đầu, mọi chức năng không cần mạng (NFR-003). Lần đầu mở ứng dụng phải đăng nhập (màn hình Khởi động → Đăng nhập/Tạo tài khoản, Bảng 4.4).
 **Alternatives:** đăng nhập Google (khả thi nhưng ngoài đặc tả; giữ cho bản sau); số điện thoại (rejected: SMS không có trong gói Spark).
@@ -218,7 +219,7 @@ Xóa tài khoản: hỏi lại mật khẩu (`reauthenticateWithCredential`), x�
 
 **Status:** Accepted   **Drives:** FR-003, NFR-015, BR-11
 
-**Decision:** `BackupService` (app/services) xuất mọi bảng chữ thành JSON có `schemaVersion`, nén gzip rồi chia thành phần < 900 KiB. Ghi tuần tự `users/{uid}/backups/{backupId}/chunks/{i}`, sau cùng mới ghi tài liệu mô tả `backups/{backupId}` (`createdAt, appVersion, schemaVersion, chunkCount, sizeBytes, sha256`). Chỉ khi tài liệu mô tả đã ghi xong và có hơn 2 bản thì mới xóa bản cũ nhất. Khôi phục: đọc tài liệu mô tả, đọc đủ `chunkCount` phần, kiểm `sha256`, kiểm `schemaVersion ≤ hiện tại` (lớn hơn thì `SchemaTooNew`), người dùng xác nhận, rồi thay `family.db` trong một transaction. Không sao lưu ảnh, ghi âm.
+**Decision:** `BackupService` (app/services) xuất mọi bảng chữ thành JSON có `schemaVersion`, nén gzip rồi chia thành phần < 900 KiB. Ghi tuần tự `users/{uid}/backups/{backupId}/chunks/{i}` (**`backupId` ∈ {`s0`,`s1`,`s2`}**, cập nhật 06/12/2026: slot cố định thay cho `microsecondsSinceEpoch`, xem ADR-004; trước khi ghi, app dọn bản vượt 2 bản mới nhất và bản ghi dở để luôn còn slot trống), sau cùng mới ghi tài liệu mô tả `backups/{backupId}` (`createdAt, appVersion, schemaVersion, chunkCount, sizeBytes, sha256`). Chỉ khi tài liệu mô tả đã ghi xong và có hơn 2 bản thì mới xóa bản cũ nhất. Khôi phục: đọc tài liệu mô tả, đọc đủ `chunkCount` phần, kiểm `sha256`, kiểm `schemaVersion ≤ hiện tại` (lớn hơn thì `SchemaTooNew`), người dùng xác nhận, rồi thay `family.db` trong một transaction. Không sao lưu ảnh, ghi âm. **Tương thích:** bản cũ có `backupId` dài vẫn đọc, khôi phục và xóa được; không ghi mới được, và được dọn dần theo quy tắc giữ 2 bản.
 
 **Consequences — LOCKED:** Bản không có tài liệu mô tả coi như không tồn tại. Một lần sao lưu dùng n + 1 lượt ghi.
 

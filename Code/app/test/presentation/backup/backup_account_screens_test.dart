@@ -424,8 +424,9 @@ void main() {
   /// Gắn một ảnh và một bản ghi âm thật vào gia phả; trả hai đường dẫn media.
   Future<List<String>> attachMedia(
     ProviderContainer c,
-    InMemoryMediaStorage media,
-  ) async {
+    InMemoryMediaStorage media, [
+    FailingFamilyRepository? failing,
+  ]) async {
     final photo = switch (await media.saveBytes([1], extension: 'jpg')) {
       Ok(:final value) => value,
       Err() => fail('không lưu được ảnh'),
@@ -435,6 +436,9 @@ void main() {
       Err() => fail('không lưu được ghi âm'),
     };
     final repo = c.read(familyRepositoryProvider);
+    // Gắn media khi kho đang passThrough, rồi trả lại chế độ lỗi + đếm lại.
+    final mode = failing?.replaceAllMode;
+    failing?.replaceAllMode = ReplaceAllMode.passThrough;
     final s = repo.snapshot();
     final p = s.persons.first;
     final saved = await repo.replaceAll(
@@ -457,6 +461,10 @@ void main() {
         ],
       ),
     );
+    if (failing != null) {
+      failing.replaceAllMode = mode!;
+      failing.replaceAllCalls = 0;
+    }
     expect(saved, isA<Ok<void>>());
     return [photo, audio];
   }
@@ -497,8 +505,8 @@ void main() {
   });
 
   for (final throws in [false, true]) {
-    test('9.3 controller: xóa một tệp media ${throws ? 'ném lỗi' : 'trả Err'} '
-        '→ deletedLocalKept, vẫn xóa các tệp còn lại', () async {
+    test('9.3 fix F1 controller: xóa một tệp media ${throws ? 'ném lỗi' : 'trả Err'} '
+        '→ deletedMediaKept, vẫn xóa các tệp còn lại', () async {
       final inner = InMemoryMediaStorage();
       final media = _DeleteFailsOnce(inner, throws: throws);
       final repo = FailingFamilyRepository();
@@ -510,7 +518,7 @@ void main() {
           .read(accountControllerProvider.notifier)
           .deleteAccount('matkhau123', wipeLocal: true);
 
-      expect(out, DeleteAccountOutcome.deletedLocalKept);
+      expect(out, DeleteAccountOutcome.deletedMediaKept);
       expect(auth.deleted, 1, reason: 'tài khoản trên mạng đã xóa');
       expect(real(c, repo).persons, isEmpty);
       expect(media.attempted, containsAll(paths));
@@ -518,16 +526,141 @@ void main() {
       expect(await inner.exists(paths.last), isFalse);
     });
   }
+
+  test('9.3 fix F1 controller: replaceAll trả Err (có media) → '
+      'deletedLocalKept, DB và tệp media còn nguyên (chống hồi quy)', () async {
+    final inner = InMemoryMediaStorage();
+    final repo = FailingFamilyRepository(
+      replaceAllMode: ReplaceAllMode.returnsErr,
+    );
+    final c = controllerEnv(repo, media: inner);
+    final paths = await attachMedia(c, inner, repo);
+    final before = real(c, repo);
+
+    final out = await c
+        .read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: true);
+
+    expect(out, DeleteAccountOutcome.deletedLocalKept);
+    expect(out, isNot(DeleteAccountOutcome.deletedMediaKept));
+    expect(real(c, repo), before);
+    for (final p in paths) {
+      expect(await inner.exists(p), isTrue, reason: p);
+    }
+  });
+
+  test('9.3 explicit wipe deletes orphan media after restore', () async {
+    final media = InMemoryMediaStorage();
+    final c = controllerEnv(FailingFamilyRepository(), media: media);
+    final paths = await attachMedia(c, media);
+    final orphan = (await media.saveBytes([9], extension: 'jpg')
+        as Ok<String>).value;
+    expect(await media.exists(orphan), isTrue);
+    final out = await c.read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: true);
+    expect(out, DeleteAccountOutcome.deleted);
+    for (final p in [...paths, orphan]) {
+      expect(await media.exists(p), isFalse);
+    }
+  });
+
+  test('9.3 no wipe retains orphan media', () async {
+    final media = InMemoryMediaStorage();
+    final c = controllerEnv(FailingFamilyRepository(), media: media);
+    final orphan = (await media.saveBytes([9], extension: 'jpg')
+        as Ok<String>).value;
+    final out = await c.read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: false);
+    expect(out, DeleteAccountOutcome.deleted);
+    expect(await media.exists(orphan), isTrue);
+  });
+
+  test('9.3 orphan delete failure is reported, other files still removed', () async {
+    final inner = InMemoryMediaStorage();
+    final media = _DeleteFailsOnce(inner, throws: false);
+    final c = controllerEnv(FailingFamilyRepository(), media: media);
+    final paths = await attachMedia(c, inner);
+    final orphan = (await inner.saveBytes([9], extension: 'jpg')
+        as Ok<String>).value;
+    media.failOn = orphan;
+    final out = await c.read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: true);
+    expect(out, DeleteAccountOutcome.deletedMediaKept);
+    expect(await inner.exists(orphan), isTrue);
+    for (final p in paths) {
+      expect(await inner.exists(p), isFalse);
+    }
+  });
+
+  // Widget: nhánh (b) DB đã xóa, chỉ media lỗi -> chuỗi KHÔNG được nói
+  // "vẫn còn nguyên" (sai sự thật vì gia phả/ngày giỗ đã xóa).
+  testWidgets('9.3 fix F1 widget: media xóa lỗi → snackbar deletedMediaKept, '
+      'không chứa "vẫn còn nguyên", không deletedLocalKept', (tester) async {
+    final inner = InMemoryMediaStorage();
+    final media = _DeleteFailsOnce(inner, throws: false);
+    final repo = FailingFamilyRepository();
+    final c = await open(
+      tester,
+      AppPaths.account,
+      extra: [
+        repo.providerOverride,
+        mediaStorageProvider.overrideWithValue(media),
+      ],
+    );
+    final paths = await attachMedia(c, inner);
+    media.failOn = paths.first;
+
+    await deleteFlow(tester, password: 'matkhau123', wipe: true);
+
+    expect(auth.deleted, 1);
+    expect(real(c, repo).persons, isEmpty);
+    expect(find.byKey(const Key('stub-auth-start')), findsOneWidget);
+    expect(find.text(AccountStrings.deletedMediaKept), findsOneWidget);
+    expect(find.textContaining('vẫn còn nguyên'), findsNothing);
+    expect(find.text(AccountStrings.deletedLocalKept), findsNothing);
+    expect(find.text(AccountStrings.deleted), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('9.3 fix F1 widget: replaceAll lỗi (có media) → snackbar '
+      'deletedLocalKept, không deletedMediaKept', (tester) async {
+    final inner = InMemoryMediaStorage();
+    final repo = FailingFamilyRepository(
+      replaceAllMode: ReplaceAllMode.returnsErr,
+    );
+    final c = await open(
+      tester,
+      AppPaths.account,
+      extra: [
+        repo.providerOverride,
+        mediaStorageProvider.overrideWithValue(inner),
+      ],
+    );
+    await attachMedia(c, inner, repo);
+
+    await deleteFlow(tester, password: 'matkhau123', wipe: true);
+
+    expect(auth.deleted, 1);
+    expect(find.byKey(const Key('stub-auth-start')), findsOneWidget);
+    expect(find.text(AccountStrings.deletedLocalKept), findsOneWidget);
+    expect(find.text(AccountStrings.deletedMediaKept), findsNothing);
+    expect(find.text(AccountStrings.deleted), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
 }
 
 /// Kho media mà xóa đúng một đường dẫn thì lỗi (trả Err hoặc ném).
-final class _DeleteFailsOnce implements MediaStorage {
+final class _DeleteFailsOnce implements MediaInventory {
   _DeleteFailsOnce(this.inner, {required this.throws});
 
   final InMemoryMediaStorage inner;
   final bool throws;
   String? failOn;
   final attempted = <String>{};
+
+  @override
+  Future<Result<List<String>>> listStoredMediaPaths() =>
+      inner.listStoredMediaPaths();
 
   @override
   Future<Result<void>> delete(String p) async {

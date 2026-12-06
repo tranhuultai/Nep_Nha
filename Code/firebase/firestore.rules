@@ -1,11 +1,86 @@
 rules_version = '2';
 
-// ADR-004: mỗi tài khoản chỉ đọc, ghi được dữ liệu dưới users/{uid} của chính mình.
-// Mọi đường dẫn khác bị từ chối (không có luật nào khớp).
+// ADR-004: mỗi tài khoản chỉ truy cập dữ liệu dưới users/{uid} của chính mình;
+// ghi (create/update) chỉ khi email đã xác minh. Đọc và xóa không cần xác minh
+// để người dùng chưa xác minh vẫn xóa được dữ liệu/tài khoản của mình.
+// Không có `{document=**}`: chỉ 3 khối match, mọi đường dẫn khác bị từ chối.
+//
+// ADR-012: hạn mức thực thi bằng cấu trúc đường dẫn, không cần đếm:
+// tối đa 3 slot bản sao lưu (s0..s2) x 12 phần (0..11) x < 900 KiB mỗi phần.
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /users/{uid}/{document=**} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+
+    function owner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    // Thiếu claim email_verified thì coi là chưa xác minh.
+    function verified() {
+      return request.auth.token.get('email_verified', false) == true;
+    }
+
+    // Phần tử pending (nếu có) phải là chuỗi <= 64 ký tự.
+    function pendingItem(l, i) {
+      return l.size() <= i || (l[i] is string && l[i].size() <= 64);
+    }
+
+    function pendingOk(l) {
+      return l is list && l.size() <= 5
+        && pendingItem(l, 0) && pendingItem(l, 1) && pendingItem(l, 2)
+        && pendingItem(l, 3) && pendingItem(l, 4);
+    }
+
+    // users/{uid}: họ tên, ngày tạo, các bản đang ghi dở.
+    match /users/{uid} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && verified()
+        && request.resource.data.keys().hasOnly(['displayName', 'createdAt', 'pending'])
+        && (!('displayName' in request.resource.data)
+            || (request.resource.data.displayName is string
+                && request.resource.data.displayName.size() <= 120))
+        && (!('createdAt' in request.resource.data)
+            || request.resource.data.createdAt is timestamp)
+        && (!('pending' in request.resource.data)
+            || pendingOk(request.resource.data.pending));
+    }
+
+    // users/{uid}/backups/{backupId}: tài liệu mô tả, ghi sau cùng.
+    match /users/{uid}/backups/{backupId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && verified()
+        && backupId.matches('^s[0-2]$')
+        && request.resource.data.keys().hasOnly(
+             ['createdAt', 'appVersion', 'schemaVersion', 'chunkCount', 'sizeBytes', 'sha256'])
+        && request.resource.data.keys().hasAll(
+             ['createdAt', 'appVersion', 'schemaVersion', 'chunkCount', 'sizeBytes', 'sha256'])
+        && request.resource.data.createdAt is string
+        && request.resource.data.createdAt.size() <= 40
+        && request.resource.data.appVersion is string
+        && request.resource.data.appVersion.size() <= 32
+        && request.resource.data.schemaVersion is int
+        && request.resource.data.schemaVersion >= 1
+        && request.resource.data.schemaVersion <= 100
+        && request.resource.data.chunkCount is int
+        && request.resource.data.chunkCount >= 1
+        && request.resource.data.chunkCount <= 12
+        && request.resource.data.sizeBytes is int
+        && request.resource.data.sizeBytes >= 1
+        && request.resource.data.sizeBytes <= 12 * 921599
+        && request.resource.data.sha256 is string
+        && request.resource.data.sha256.size() == 64
+        && request.resource.data.sha256.matches('^[0-9a-f]{64}$');
+    }
+
+    // users/{uid}/backups/{backupId}/chunks/{chunkId}: một phần gzip.
+    match /users/{uid}/backups/{backupId}/chunks/{chunkId} {
+      allow read, delete: if owner(uid);
+      allow create, update: if owner(uid) && verified()
+        && backupId.matches('^s[0-2]$')
+        && chunkId.matches('^([0-9]|1[01])$')
+        && request.resource.data.keys().hasOnly(['data'])
+        && request.resource.data.keys().hasAll(['data'])
+        && request.resource.data.data is bytes
+        && request.resource.data.data.size() <= 921599;
     }
   }
 }

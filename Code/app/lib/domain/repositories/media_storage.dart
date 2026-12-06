@@ -25,3 +25,9 @@ abstract interface class MediaStorage {
   /// Xóa tệp; không có tệp vẫn trả `Ok`.
   Future<Result<void>> delete(String relativePath);
 }
+
+/// Kho có thể liệt kê mọi tệp media do ứng dụng quản lý, kể cả tệp mồ côi.
+/// Dùng khi người dùng yêu cầu xóa dữ liệu máy, không dùng để tự xóa khi restore.
+abstract interface class MediaInventory implements MediaStorage {
+  Future<Result<List<String>>> listStoredMediaPaths();
+}

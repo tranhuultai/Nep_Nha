@@ -6,13 +6,17 @@ import 'package:uuid/uuid.dart';
 final _extensionPattern = RegExp(r'^[A-Za-z0-9]{1,10}$');
 
 /// Bản trong bộ nhớ cho checkpoint 1 và test; bản trên đĩa làm ở bước sau.
-final class InMemoryMediaStorage implements MediaStorage {
+final class InMemoryMediaStorage implements MediaInventory {
   static const _uuid = Uuid();
   final Map<String, List<int>> _files = {};
   final Map<String, List<int>> _sources = {};
 
   /// Các tệp đang có (chỉ đọc), khóa là đường dẫn tương đối.
   Map<String, List<int>> get files => Map.unmodifiable(_files);
+
+  @override
+  Future<Result<List<String>>> listStoredMediaPaths() async =>
+      Ok(List<String>.unmodifiable(_files.keys));
 
   /// Giả lập một tệp nguồn bên ngoài kho để [importFile] đọc.
   void seedSource(String path, List<int> bytes) {

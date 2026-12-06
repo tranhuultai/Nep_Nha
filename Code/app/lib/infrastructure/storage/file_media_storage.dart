@@ -14,7 +14,7 @@ final _unsafeChars = RegExp(r'[<>"|?*\x00-\x1f]');
 ///
 /// Chỉ nhận và trả đường dẫn tương đối `media/...`; đường dẫn đi qua
 /// [isValidMediaPath] trước khi chạm đĩa. Mọi lỗi IO thành `Err(Unknown)`.
-final class FileMediaStorage implements MediaStorage {
+final class FileMediaStorage implements MediaInventory {
   /// [root] là thư mục gốc dữ liệu của app. Hàm tạo không làm IO; `<root>/media`
   /// (và [root] nếu chưa có) được tạo đệ quy khi ghi lần đầu.
   FileMediaStorage(this.root);
@@ -81,6 +81,7 @@ final class FileMediaStorage implements MediaStorage {
   /// Liệt kê mọi tệp thường dưới `<root>/media`, kể cả tệp tạm còn lại sau khi
   /// tiến trình bị dừng giữa lúc ghi. Không theo symlink; chỉ trả path tương đối
   /// hợp lệ. Bootstrap gọi trước runApp rồi đối chiếu với snapshot để dọn mồ côi.
+  @override
   Future<Result<List<String>>> listStoredMediaPaths() async {
     try {
       final directory = Directory(_mediaDirPath);

@@ -115,27 +115,48 @@ class BackupScreen extends ConsumerWidget {
     WidgetRef ref,
     BackupInfo b,
   ) async {
+    final controller = ref.read(backupControllerProvider.notifier);
+    final plan = await controller.prepareRestore(b);
+    if (plan == null || !context.mounted) return;
     final ok = await showDialog<bool>(
       context: context,
       builder: (d) => AlertDialog(
         title: const Text(BackupStrings.restoreTitle),
-        content: const Text(BackupStrings.restoreBody),
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text(BackupStrings.restoreBody),
+              const SizedBox(height: 12),
+              Text(
+                BackupStrings.restoreKept(plan.keptRecordings, plan.keptPhotos),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                BackupStrings.restoreAtRisk(
+                  plan.atRiskRecordings,
+                  plan.atRiskPhotos,
+                ),
+              ),
+            ],
+          ),
+        ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(d, false),
             child: const Text(BackupStrings.cancel),
           ),
-          FilledButton(
-            key: const Key('backup-restore-confirm'),
-            onPressed: () => Navigator.pop(d, true),
-            child: const Text(BackupStrings.restoreConfirm),
-          ),
+          if (!plan.wouldLoseLinks)
+            FilledButton(
+              key: const Key('backup-restore-confirm'),
+              onPressed: () => Navigator.pop(d, true),
+              child: const Text(BackupStrings.restoreConfirm),
+            ),
         ],
       ),
     );
     if (ok != true) return;
-    await ref
-        .read(backupControllerProvider.notifier)
-        .restore(b, BackupStrings.restoreDone);
+    await controller.applyRestore(plan, BackupStrings.restoreDone);
   }
 }

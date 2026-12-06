@@ -213,3 +213,11 @@ or delete past entries — supersede them with a new entry that references the o
 - **Rationale:** Báo cáo đánh giá 30/11 (K18) ghi lệch ADR-006. Đổi chữ ký `toLunar` sang `Result` kéo theo mọi chỗ gọi trong lõi sát hạn nộp; lỗi chỉ xảy ra khi đồng hồ máy sai năm, nên chặn ở ranh giới là đủ để không ném qua ranh giới lớp.
 - **Made by:** TV1. **Có hiệu lực khi TV2 approve và merge PR này.**
 - **Supersedes:** không.
+
+### 2026-12-06 — 9.2: siết luật Firestore (ADR-004, ADR-012)
+- **Decision:** (1) Ghi (`create`, `update`) dưới `users/{uid}` đòi `request.auth.token.email_verified == true`; đọc và xóa của chủ tài khoản không đòi, để tài khoản chưa xác minh vẫn xóa được dữ liệu của mình (9.3). (2) Chỉ ba đường dẫn được khớp, có danh sách trường cho phép và giới hạn kiểu, kích thước. (3) `backupId` khi ghi chỉ là `s0`, `s1`, `s2`; chunk 0–11; mỗi tài khoản tối đa 3 bản mới và 36 chunk. (4) `BackupService` chọn slot trống và dọn bản vượt 2 bản mới nhất trước khi ghi; sau `reload()` app làm mới ID token.
+- **Rationale:** Báo cáo audit 06/12: luật cũ chỉ kiểm uid nên tài khoản chưa xác minh hoặc người gọi SDK trực tiếp ghi được tài liệu không giới hạn, có thể làm cạn quota Spark dùng chung. Luật không đếm được tài liệu nên giới hạn bằng danh sách ID cố định thay cho bộ đếm. Không dùng Cloud Functions hay Blaze.
+- **Giới hạn còn lại:** luật không giới hạn tần suất ghi (20.000 lượt ghi/ngày/dự án). Bản sao lưu cũ có `backupId` dài vẫn đọc và xóa được.
+- **Bổ sung PR #89:** xóa tài khoản không phụ thuộc parse manifest (liệt kê id thô + pending hợp lệ + quét cố định s0..s2); bản nén >12 phần bị từ chối trước khi ghi; các lệnh sao lưu trong cùng một máy được xếp hàng, nhưng **không có khóa giữa nhiều thiết bị** (hai thiết bị cùng chọn một khe vẫn có thể ghi đè lẫn nhau, restore báo bản chưa đầy đủ chứ không trả dữ liệu sai). `pending` mỗi phần tử là chuỗi ≤64 ký tự, sha256 phải hex. Giới hạn số tài liệu/dung lượng **không** phải giới hạn tần suất ghi.
+- **Made by:** TV2, chủ dự án duyệt 06/12/2026. **Có hiệu lực khi TV1 review và merge PR.**
+- **Supersedes:** câu luật `{document=**}` trong ADR-004 và `backupId = microsecondsSinceEpoch` trong ADR-012.
