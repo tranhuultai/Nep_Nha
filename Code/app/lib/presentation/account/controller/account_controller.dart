@@ -9,8 +9,14 @@ import 'package:riverpod_annotation/riverpod_annotation.dart';
 part 'account_controller.g.dart';
 
 /// Kết quả xóa tài khoản: deletedLocalKept = server đã xóa nhưng dữ liệu máy
-/// (khi người dùng chọn xóa) chưa xóa được.
-enum DeleteAccountOutcome { deleted, deletedLocalKept, failed }
+/// (khi người dùng chọn xóa) chưa xóa được; deletedMediaKept = server và dữ
+/// liệu gia phả trên máy đã xóa xong, chỉ còn tệp ảnh/ghi âm chưa xóa hết.
+enum DeleteAccountOutcome {
+  deleted,
+  deletedLocalKept,
+  deletedMediaKept,
+  failed,
+}
 
 typedef AccountState = ({bool busy, NepNhaFailure? error, String? notice});
 
@@ -75,6 +81,7 @@ class AccountController extends _$AccountController {
     );
     if (r is Err) return DeleteAccountOutcome.failed;
     if (!wipeLocal) return DeleteAccountOutcome.deleted;
+    var dbWiped = false;
     try {
       final s = await repo.exportSnapshot();
       final wiped = await repo.replaceAll(
@@ -90,6 +97,7 @@ class AccountController extends _$AccountController {
         ),
       );
       if (wiped is Err) return DeleteAccountOutcome.deletedLocalKept;
+      dbWiped = true;
       // replaceAll không dọn media/ (khôi phục bản sao lưu cần giữ tệp), nên xóa ở đây.
       var filesGone = true;
       for (final path in mediaPathsOf(s)) {
@@ -101,9 +109,12 @@ class AccountController extends _$AccountController {
       }
       return filesGone
           ? DeleteAccountOutcome.deleted
-          : DeleteAccountOutcome.deletedLocalKept;
+          : DeleteAccountOutcome.deletedMediaKept;
     } on Object {
-      return DeleteAccountOutcome.deletedLocalKept;
+      // Lỗi sau khi DB đã xóa xong chỉ còn liên quan tệp media.
+      return dbWiped
+          ? DeleteAccountOutcome.deletedMediaKept
+          : DeleteAccountOutcome.deletedLocalKept;
     }
   }
 }
