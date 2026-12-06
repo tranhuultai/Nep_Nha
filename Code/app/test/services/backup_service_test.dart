@@ -1,4 +1,5 @@
 // Story 9.1: sao lưu, khôi phục qua Firestore (TC03, TC04).
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io' show gzip;
 import 'dart:math';
@@ -418,6 +419,319 @@ void main() {
     for (final info in list) {
       expect(await service().restore(info), isA<Ok<FamilySnapshot>>());
     }
+  });
+
+  // ======================================================================
+  // Follow-up PR #89 (RED): L3/L4 xóa tài khoản không phụ thuộc parse manifest,
+  // L6 keep>=3, L7 đồng thời, hạn mức 12 phần, manifest hỏng không chặn list/backup.
+  // Giao diện GREEN: BackupStore.rawBackupIds; hạn mức vượt -> Err(BackupIncomplete).
+  // ======================================================================
+  Map<String, Object?> okManifest(String id) => BackupInfo(
+    id: id,
+    createdAt: DateTime.utc(2026, 12, 1),
+    appVersion: '1.0.0',
+    schemaVersion: NepnhaArchiveService.schemaVersion,
+    chunkCount: 1,
+    sizeBytes: 3,
+    sha256: 'a' * 64,
+  ).toMap();
+
+  /// Dữ liệu u2 phải nguyên vẹn sau mọi thao tác của u1.
+  void seedOtherUser() {
+    store.docs['users/u2'] = <String, Object>{'displayName': 'khac'};
+    store.seedRawManifest('u2', 's0', okManifest('s0'));
+    store.seedChunk('u2', 's0', 0);
+  }
+
+  Map<String, Object> snapshotOf(String uid) => {
+    for (final k in store.under(uid)) k: store.docs[k]!,
+  };
+
+  group('PR89 L3/L4 deleteAllBackups không phụ thuộc parse manifest', () {
+    test('AC9.3-2 manifest createdAt không phải ISO: xóa sạch, trả Ok, không đụng uid khác', () async {
+      seed('s0', DateTime.utc(2026, 12, 1)); // bản tốt
+      store.seedRawManifest('u1', 's1', {...okManifest('s1'), 'createdAt': 'hôm qua'});
+      store.seedChunk('u1', 's1', 0);
+      seedOtherUser();
+      final other = snapshotOf('u2');
+      // Tiền đề: list() bỏ qua manifest hỏng (s1) nhưng rawBackupIds vẫn thấy.
+      expect((await store.list('u1')).map((b) => b.id), ['s0']);
+      expect(await store.rawBackupIds('u1'), containsAll(['s0', 's1']));
+
+      final r = await service().deleteAllBackups('u1');
+
+      expect(r, isA<Ok<void>>());
+      expect(store.under('u1'), isEmpty);
+      expect(snapshotOf('u2'), other, reason: 'không đụng uid khác');
+    });
+
+    for (final (label, bad) in <(String, Map<String, Object?>)>[
+      ('thiếu trường sha256', {...okManifest('s1')..remove('sha256')}),
+      ('sai kiểu chunkCount', {...okManifest('s1'), 'chunkCount': '1'}),
+      ('rỗng hoàn toàn', <String, Object?>{}),
+    ]) {
+      test('AC9.3-2 manifest $label: vẫn xóa hết, trả Ok', () async {
+        store.seedRawManifest('u1', 's1', bad);
+        store.seedChunk('u1', 's1', 0);
+        store.seedChunk('u1', 's1', 1);
+        expect(await store.list('u1'), isEmpty);
+        expect(await store.rawBackupIds('u1'), ['s1']);
+        expect(await service().deleteAllBackups('u1'), isA<Ok<void>>());
+        expect(store.under('u1'), isEmpty);
+      });
+    }
+
+    test('AC9.3-2 không gọi list(): kể cả khi list() sẽ ném', () async {
+      store.seedRawManifest('u1', 's0', {'createdAt': 'x'});
+      store.listCalls = 0;
+      await service().deleteAllBackups('u1');
+      expect(store.listCalls, 0, reason: 'phải dùng rawBackupIds, không parse manifest');
+    });
+
+    test('AC9.3-2 chunk mồ côi (không manifest, không pending) ở s0..s2 bị quét', () async {
+      for (final id in ['s0', 's1', 's2']) {
+        store.seedChunk('u1', id, 0);
+        store.seedChunk('u1', id, 11);
+      }
+      store.docs['users/u1'] = <String, Object>{'displayName': 'x'};
+      expect(await service().deleteAllBackups('u1'), isA<Ok<void>>());
+      expect(store.under('u1'), isEmpty, reason: 'còn: ${store.under('u1')}');
+    });
+
+    test('AC9.3-2 id legacy dài có manifest hỏng và chunk bị xóa', () async {
+      store.seedRawManifest('u1', legacyOld, {'createdAt': 123});
+      store.seedChunk('u1', legacyOld, 0);
+      store.seedChunk('u1', legacyOld, 1);
+      expect(await service().deleteAllBackups('u1'), isA<Ok<void>>());
+      expect(store.under('u1'), isEmpty);
+    });
+
+    test('AC9.3-2 pending chứa phần tử không phải chuỗi/rỗng/có "/": không ném, '
+        'chỉ xóa id hợp lệ, không deleteBackup id xấu', () async {
+      store.seedChunk('u1', 'dở', 0);
+      store.seedPendingRaw('u1', [123, null, '', 'a/b', '../u2', true, 'dở']);
+      seedOtherUser();
+      final other = snapshotOf('u2');
+
+      final r = await service().deleteAllBackups('u1');
+
+      expect(r, isA<Ok<void>>());
+      expect(store.under('u1'), isEmpty);
+      expect(store.deleteCalls, contains('dở'));
+      for (final id in store.deleteCalls) {
+        expect(id, isNotEmpty);
+        expect(id.contains('/'), isFalse, reason: 'id "$id" không hợp lệ');
+        expect(id, isNot('..'));
+      }
+      expect(snapshotOf('u2'), other);
+    });
+
+    test('AC9.3-2 mất mạng: Err(NetworkUnavailable), dữ liệu còn nguyên', () async {
+      seed('s0', DateTime.utc(2026, 12, 1));
+      store.seedChunk('u1', 's2', 0);
+      final before = snapshotOf('u1');
+      store.offline = true;
+      final r = await service().deleteAllBackups('u1');
+      expect((r as Err).failure, isA<NetworkUnavailable>());
+      expect(snapshotOf('u1'), before);
+    });
+  });
+
+  group('PR89 L4/L6 list và _freeSlot chịu manifest hỏng, keep>=3', () {
+    test('list() bỏ qua manifest hỏng, vẫn trả bản tốt, không ném', () async {
+      seed('s0', DateTime.utc(2026, 12, 1));
+      store.seedRawManifest('u1', 's1', {...okManifest('s1'), 'createdAt': 'hôm qua'});
+      store.seedRawManifest('u1', 's2', {'chunkCount': 'x'});
+      final r = await service().list();
+      expect(r, isA<Ok<List<BackupInfo>>>());
+      expect((r as Ok<List<BackupInfo>>).value.map((b) => b.id), ['s0']);
+    });
+
+    test('backup() khi có manifest hỏng ở s0 và bản tốt s1: Ok, dọn bản hỏng, '
+        'giữ s1', () async {
+      store.seedRawManifest('u1', 's0', {...okManifest('s0'), 'createdAt': 'hôm qua'});
+      store.seedChunk('u1', 's0', 0);
+      seed('s1', DateTime.utc(2026, 12, 1), valid: true);
+
+      final r = await service().backup(sampleFamily());
+
+      expect(r, isA<Ok<BackupInfo>>());
+      final info = (r as Ok<BackupInfo>).value;
+      expect(info.id, isNot('s1'));
+      expect(slots, contains(info.id));
+      final left = (await service().list() as Ok<List<BackupInfo>>).value;
+      expect(left.map((b) => b.id).toSet(), {info.id, 's1'});
+      expect(await service().restore(info), isA<Ok<FamilySnapshot>>());
+    });
+
+    test('_freeSlot dọn slot được chọn TRƯỚC khi ghi: chunk cũ còn sót (3, 4) bị xóa', () async {
+      // s0 có chunk mồ côi 0..4 (bản lớn trước đây đã mất manifest).
+      for (var i = 0; i < 5; i++) {
+        store.seedChunk('u1', 's0', i);
+      }
+      final spy = _SpyStore(store);
+      store = spy;
+
+      final info = (await service().backup(sampleFamily()) as Ok<BackupInfo>)
+          .value;
+
+      expect(info.id, 's0', reason: 'slot trống đầu tiên');
+      expect(
+        spy.atFirstWrite!.docKeys.where((k) => k.startsWith('users/u1/backups/s0')),
+        isEmpty,
+        reason: 'slot phải sạch tại thời điểm ghi phần đầu',
+      );
+      final chunks = store.docs.keys
+          .where((k) => k.startsWith('users/u1/backups/s0/chunks/'))
+          .toList();
+      expect(chunks, ['users/u1/backups/s0/chunks/0']);
+      expect(await service().restore(info), isA<Ok<FamilySnapshot>>());
+    });
+
+    test('keep=3: nhiều lần sao lưu không ném, luôn Ok, không vượt 3 slot, '
+        'id trong s0..s2', () async {
+      final svc = BackupService(
+        store,
+        auth,
+        keep: 3,
+        now: () => clock = clock.add(const Duration(minutes: 1)),
+      );
+      for (var i = 0; i < 5; i++) {
+        final r = await svc.backup(sampleFamily());
+        expect(r, isA<Ok<BackupInfo>>(), reason: 'lần ${i + 1}: $r');
+        expect(slots, contains((r as Ok<BackupInfo>).value.id));
+        expect(manifestIds().length, lessThanOrEqualTo(3));
+      }
+      expect(backupIdsInDocs().difference(slots), isEmpty);
+      final left = (await svc.list() as Ok<List<BackupInfo>>).value;
+      expect(left.length, lessThanOrEqualTo(3));
+      for (final b in left) {
+        expect(await svc.restore(b), isA<Ok<FamilySnapshot>>());
+      }
+    });
+  });
+
+  group('PR89 hạn mức, nhất quán, đồng thời', () {
+    test('D: snapshot nén > 12 phần bị từ chối TRƯỚC khi ghi gì (Err BackupIncomplete)', () async {
+      // ~12 MB ngẫu nhiên -> base64 -> gzip vẫn > 12 * chunkBytes (11.06 MB).
+      final r = Random(7);
+      final raw = Uint8List(12000000);
+      for (var i = 0; i < raw.length; i++) {
+        raw[i] = r.nextInt(256);
+      }
+      final s = sampleFamily();
+      final huge = s.copyWith(
+        persons: [
+          ...s.persons,
+          Person(
+            id: 'to',
+            fullName: 'Rất lớn',
+            gender: Gender.male,
+            biography: base64.encode(raw),
+          ),
+        ],
+      );
+      seed('s0', DateTime.utc(2026, 12, 1), valid: true);
+      final before = snapshotOf('u1');
+      store.writeLog.clear();
+
+      final res = await service().backup(huge);
+
+      expect(res, isA<Err<BackupInfo>>());
+      expect((res as Err).failure, isA<BackupIncomplete>());
+      expect(store.writeLog, isEmpty, reason: 'không markPending/writeChunk/writeManifest');
+      expect(snapshotOf('u1'), before, reason: 'không đổi gì trong store');
+    }, timeout: const Timeout(Duration(minutes: 2)));
+
+    test('manifest ghi lỗi: Err (không phải Ok), bản cũ còn nguyên và khôi phục được', () async {
+      // Bảo vệ hồi quy (đã đúng ở mã hiện tại).
+      final s = sampleFamily();
+      final a = (await service().backup(s) as Ok<BackupInfo>).value;
+      store.failManifestWrite = true;
+      final r = await service().backup(s);
+      expect(r, isA<Err<BackupInfo>>());
+      store.failManifestWrite = false;
+      final list = (await service().list() as Ok<List<BackupInfo>>).value;
+      expect(list.map((b) => b.id), [a.id], reason: 'không có manifest mới');
+      expect((await service().restore(a) as Ok<FamilySnapshot>).value, s);
+    });
+
+    test('L7 hai backup() đồng thời trên cùng BackupService: không ghi đè lẫn '
+        'chunk; mỗi Ok khôi phục đúng dữ liệu của mình', () async {
+      final a = sampleFamily();
+      final b = a.copyWith(persons: a.persons.skip(1).toList());
+      expect(a == b, isFalse, reason: 'tiền đề: hai snapshot khác nhau');
+
+      final reached = Completer<void>();
+      final release = Completer<void>();
+      var first = true;
+      store.onWriteChunk = (uid, id, i) async {
+        if (first) {
+          first = false;
+          reached.complete();
+          await release.future; // chặn lần ghi phần đầu của backup thứ nhất
+        }
+      };
+
+      final svc = service();
+      final f1 = svc.backup(a);
+      await reached.future;
+      final f2 = svc.backup(b); // chạy trong lúc f1 đang dở
+      await pumpEventQueue();
+      release.complete();
+      final r1 = await f1;
+      final r2 = await f2;
+
+      expect(r1, isA<Ok<BackupInfo>>(), reason: 'lần thứ nhất phải thành công');
+      final okInfos = [
+        if (r1 is Ok<BackupInfo>) (r1.value, a),
+        if (r2 is Ok<BackupInfo>) (r2.value, b),
+      ];
+      if (okInfos.length == 2) {
+        expect(okInfos[0].$1.id, isNot(okInfos[1].$1.id), reason: 'khác slot');
+      }
+      for (final (info, snap) in okInfos) {
+        final back = await service().restore(info);
+        expect(back, isA<Ok<FamilySnapshot>>(), reason: 'bản ${info.id}: $back');
+        expect((back as Ok<FamilySnapshot>).value, snap);
+      }
+      expect(manifestIds().length, lessThanOrEqualTo(2));
+      expect(backupIdsInDocs().difference(slots), isEmpty);
+    });
+
+    test('L7 hàng đợi: lệnh backup() trước ném/lỗi KHÔNG chặn lệnh sau (không deadlock)', () async {
+      final a = sampleFamily();
+      final b = a.copyWith(persons: a.persons.skip(1).toList());
+      var first = true;
+      store.onWriteChunk = (uid, id, i) async {
+        if (first) {
+          first = false;
+          throw ArgumentError('loi-bat-ngo-khi-ghi-phan');
+        }
+      };
+      final svc = service();
+      final f1 = svc.backup(a);
+      final f2 = svc.backup(b); // xếp hàng sau f1 ngay lập tức
+      // f1 có thể trả Err hoặc ném; chỉ yêu cầu nó kết thúc và không chặn f2.
+      Object? f1Outcome;
+      try {
+        f1Outcome = await f1.timeout(const Duration(seconds: 10));
+      } on TimeoutException {
+        fail('f1 treo');
+      } catch (e) {
+        f1Outcome = e;
+      }
+      expect(f1Outcome, isNotNull);
+      final r2 = await f2.timeout(
+        const Duration(seconds: 10),
+        onTimeout: () => fail('f2 bị chặn bởi lỗi của f1 (deadlock hàng đợi)'),
+      );
+      expect(r2, isA<Ok<BackupInfo>>(), reason: '$r2');
+      final back = await service().restore((r2 as Ok<BackupInfo>).value);
+      expect((back as Ok<FamilySnapshot>).value, b);
+      // Sau lỗi vẫn gọi tiếp được (hàng đợi còn sống).
+      expect(await svc.backup(a), isA<Ok<BackupInfo>>());
+    });
   });
 }
 

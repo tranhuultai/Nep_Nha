@@ -162,6 +162,33 @@ describe('chủ đã xác minh', () => {
     await assertFails(setDoc(doc(db, uPath), userDoc({ pending: 'noi' })));
     await assertFails(setDoc(doc(db, uPath), userDoc({ createdAt: 'hom-qua' })));
   });
+
+  // Follow-up PR #89 (L1): phần tử pending phải là chuỗi ngắn.
+  test('(L1) pending: phần tử không phải chuỗi bị từ chối', async () => {
+    const db = verified();
+    // Mảng lồng nhau bị SDK chặn trước khi tới rules ("Nested arrays"), nên không đưa vào đây.
+    for (const bad of [[123], [true], [null], [{ a: 1 }], ['s0', 7], ['s0', 's1', 's2', 's3', { x: 1 }]]) {
+      await assertFails(setDoc(doc(db, uPath), userDoc({ pending: bad })));
+    }
+    // Phần tử thứ 6 không được lọt qua (rules chỉ kiểm 5 vị trí đầu, size <= 5 chặn phần còn lại).
+    await assertFails(setDoc(doc(db, uPath), userDoc({ pending: ['s0', 's1', 's2', 's0', 's1', { x: 1 }] })));
+    await assertFails(setDoc(doc(db, uPath), userDoc({ pending: ['s0', 's1', 's2', 's0', 's1', 'y'.repeat(5000)] })));
+  });
+
+  test('(L1) pending: phần tử quá dài bị từ chối; id slot và id legacy hợp lệ', async () => {
+    const db = verified();
+    await assertFails(setDoc(doc(db, uPath), userDoc({ pending: ['x'.repeat(200)] })));
+    await assertFails(setDoc(doc(db, uPath), userDoc({ pending: ['s0', 'y'.repeat(1000)] })));
+    await assertSucceeds(setDoc(doc(db, uPath), userDoc({ pending: ['s0', 's1', LEGACY_ID] })));
+    await assertSucceeds(setDoc(doc(db, uPath), userDoc({ pending: ['a'.repeat(64)] })));
+  });
+
+  test('(L1) pending: updateDoc cũng bị ràng buộc phần tử', async () => {
+    await seedBackup('s0');
+    const db = verified();
+    await assertFails(updateDoc(doc(db, uPath), { pending: [42] }));
+    await assertFails(updateDoc(doc(db, uPath), { pending: ['z'.repeat(300)] }));
+  });
 });
 
 // --- (3)(4) chưa xác minh / thiếu claim -----------------------------------
@@ -349,6 +376,20 @@ describe('(12) manifest sai schema', () => {
     await assertFails(setDoc(doc(db, bPath('s0')), manifest({ sha256: 'a'.repeat(63) })));
     await assertFails(setDoc(doc(db, bPath('s0')), manifest({ sha256: 'a'.repeat(65) })));
     await assertFails(setDoc(doc(db, bPath('s0')), manifest({ sha256: '' })));
+  });
+
+  // Follow-up PR #89 (L2): sha256 phải là 64 ký tự hex.
+  test('(L2) sha256 đủ 64 ký tự nhưng không phải hex bị từ chối', async () => {
+    const db = verified();
+    for (const bad of ['g'.repeat(64), 'z'.repeat(64), '!'.repeat(64), ' '.repeat(64), `${'a'.repeat(63)}-`]) {
+      await assertFails(setDoc(doc(db, bPath('s0')), manifest({ sha256: bad })));
+    }
+  });
+
+  test('(L2) sha256 hex thật (chữ thường) vẫn được ghi', async () => {
+    const db = verified();
+    await assertSucceeds(setDoc(doc(db, bPath('s0')), manifest({ sha256: 'abcdef0123456789'.repeat(4) })));
+    await assertSucceeds(setDoc(doc(db, bPath('s1')), manifest({ sha256: '0'.repeat(64) })));
   });
 
   test('chunkCount 0, 13, âm', async () => {

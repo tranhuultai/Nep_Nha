@@ -19,6 +19,17 @@ service cloud.firestore {
       return request.auth.token.get('email_verified', false) == true;
     }
 
+    // Phần tử pending (nếu có) phải là chuỗi <= 64 ký tự.
+    function pendingItem(l, i) {
+      return l.size() <= i || (l[i] is string && l[i].size() <= 64);
+    }
+
+    function pendingOk(l) {
+      return l is list && l.size() <= 5
+        && pendingItem(l, 0) && pendingItem(l, 1) && pendingItem(l, 2)
+        && pendingItem(l, 3) && pendingItem(l, 4);
+    }
+
     // users/{uid}: họ tên, ngày tạo, các bản đang ghi dở.
     match /users/{uid} {
       allow read, delete: if owner(uid);
@@ -30,8 +41,7 @@ service cloud.firestore {
         && (!('createdAt' in request.resource.data)
             || request.resource.data.createdAt is timestamp)
         && (!('pending' in request.resource.data)
-            || (request.resource.data.pending is list
-                && request.resource.data.pending.size() <= 5));
+            || pendingOk(request.resource.data.pending));
     }
 
     // users/{uid}/backups/{backupId}: tài liệu mô tả, ghi sau cùng.
@@ -57,7 +67,8 @@ service cloud.firestore {
         && request.resource.data.sizeBytes >= 1
         && request.resource.data.sizeBytes <= 12 * 921599
         && request.resource.data.sha256 is string
-        && request.resource.data.sha256.size() == 64;
+        && request.resource.data.sha256.size() == 64
+        && request.resource.data.sha256.matches('^[0-9a-f]{64}$');
     }
 
     // users/{uid}/backups/{backupId}/chunks/{chunkId}: một phần gzip.

@@ -68,6 +68,9 @@ abstract interface class BackupStore {
   Future<List<BackupInfo>> list(String uid);
   Future<Uint8List?> readChunk(String uid, String id, int i);
 
+  /// Id mọi tài liệu backups/*, không phân tích nội dung (kể cả manifest hỏng).
+  Future<List<String>> rawBackupIds(String uid);
+
   /// Xóa các phần rồi tới tài liệu mô tả.
   Future<void> deleteBackup(String uid, String id);
   Future<void> deleteUser(String uid);
@@ -120,19 +123,21 @@ class BackupService {
     }
   }
 
+  /// Các lệnh backup() chạy lần lượt (không chọn trùng slot).
+  Future<void> _tail = Future<void>.value();
+
   /// AC2: JSON → gzip → các phần → tài liệu mô tả → giữ [keep] bản mới nhất.
-  Future<Result<BackupInfo>> backup(FamilySnapshot s) async {
+  Future<Result<BackupInfo>> backup(FamilySnapshot s) {
+    final run = _tail.then((_) => _backup(s));
+    _tail = run.then<void>((_) {}, onError: (_) {});
+    return run;
+  }
+
+  Future<Result<BackupInfo>> _backup(FamilySnapshot s) async {
     final ready = await _ready();
     if (ready case Err(:final failure)) return Err(failure);
     final uid = (ready as Ok<AuthUser>).value.uid;
     final created = _now();
-    // Dọn TRƯỚC khi ghi để luôn còn slot trống (hạn mức 3 slot, luật Firestore).
-    final String id;
-    try {
-      id = await _freeSlot(uid);
-    } catch (_) {
-      return const Err(NetworkUnavailable());
-    }
     final packed = Uint8List.fromList(
       gzip.encode(
         utf8.encode(
@@ -143,12 +148,22 @@ class BackupService {
         ),
       ),
     );
+    final chunkCount = (packed.length + chunkBytes - 1) ~/ chunkBytes;
+    // Luật Firestore chỉ cho 12 phần: từ chối trước khi ghi bất cứ gì.
+    if (chunkCount > maxChunks) return const Err(BackupIncomplete());
+    // Dọn TRƯỚC khi ghi để luôn còn slot trống (hạn mức 3 slot, luật Firestore).
+    final String id;
+    try {
+      id = await _freeSlot(uid);
+    } catch (_) {
+      return const Err(NetworkUnavailable());
+    }
     final info = BackupInfo(
       id: id,
       createdAt: created,
       appVersion: appVersion,
       schemaVersion: NepnhaArchiveService.schemaVersion,
-      chunkCount: (packed.length + chunkBytes - 1) ~/ chunkBytes,
+      chunkCount: chunkCount,
       sizeBytes: packed.length,
       sha256: sha256.convert(packed).toString(),
     );
@@ -176,22 +191,55 @@ class BackupService {
     return Ok(info);
   }
 
+  static const maxChunks = 12;
   static const _slots = ['s0', 's1', 's2'];
 
-  /// Xóa bản ngoài [keep] bản mới nhất và bản ghi dở, rồi chọn slot trống đầu tiên.
+  /// Dọn rồi chọn slot ghi: giữ tối đa [keep] (kẹp còn 2) bản hợp lệ mới nhất,
+  /// xóa mọi thứ còn lại (manifest hỏng, id cũ, bản ghi dở) và làm sạch slot được chọn.
   /// Ném lỗi mạng cho người gọi bắt.
   Future<String> _freeSlot(String uid) async {
-    final all = await _t(_store.list(uid));
-    final kept = [for (final b in all.take(keep)) b.id];
-    for (final old in all.skip(keep)) {
-      await _t(_store.deleteBackup(uid, old.id));
+    final raw = await _t(_store.rawBackupIds(uid));
+    List<BackupInfo>? good;
+    try {
+      good = await _t(_store.list(uid));
+    } catch (_) {
+      good = null; // manifest không phân tích được; mạng đã kiểm bằng rawBackupIds
+    }
+    final kept = <String>[];
+    final doomed = <String>{};
+    if (good != null) {
+      final n = keep.clamp(0, _slots.length - 1);
+      kept.addAll([
+        for (final b in good.where((b) => _slots.contains(b.id)).take(n)) b.id,
+      ]);
+      doomed.addAll(raw.where((id) => !kept.contains(id)));
+    } else {
+      kept.addAll(raw.where(_slots.contains));
+    }
+    var chosen = _slots.firstWhere((s) => !kept.contains(s), orElse: () => '');
+    if (chosen.isEmpty) {
+      chosen = _slots.first;
+      kept.remove(chosen);
+    }
+    // Chỉ xóa slot được chọn khi có dữ liệu (manifest hoặc phần mồ côi).
+    if (doomed.contains(chosen) || await _hasChunks(uid, chosen)) {
+      doomed.add(chosen);
     }
     for (final id in await _t(_store.pending(uid))) {
-      // Id đang là bản hợp lệ (trong kept): chỉ gỡ khỏi pending, không xóa dữ liệu.
-      if (!kept.contains(id)) await _t(_store.deleteBackup(uid, id));
+      if (!kept.contains(id)) doomed.add(id);
       await _t(_store.clearPending(uid, id));
     }
-    return _slots.firstWhere((s) => !kept.contains(s));
+    for (final id in doomed) {
+      await _t(_store.deleteBackup(uid, id));
+    }
+    return chosen;
+  }
+
+  Future<bool> _hasChunks(String uid, String id) async {
+    for (var i = 0; i < maxChunks; i++) {
+      if (await _t(_store.readChunk(uid, id, i)) != null) return true;
+    }
+    return false;
   }
 
   /// Xóa bản cũ hơn [keep] bản mới nhất và các bản ghi dở của lần trước.
@@ -252,12 +300,15 @@ class BackupService {
     }
   }
 
-  /// 9.3 AC2: các phần → tài liệu mô tả → `users/{uid}`. Công khai cho xóa tài khoản.
+  /// 9.3 AC2: các phần → tài liệu mô tả → users/{uid}. Công khai cho xóa tài khoản.
+  /// Không phụ thuộc phân tích manifest: quét cả id thô, bản ghi dở và 3 slot.
   Future<Result<void>> deleteAllBackups(String uid) async {
     try {
-      final ids = {
-        for (final b in await _t(_store.list(uid))) b.id,
-        ...await _t(_store.pending(uid)),
+      final ids = <String>{
+        ...await _t(_store.rawBackupIds(uid)),
+        for (final p in await _t(_store.pending(uid)))
+          if (p.isNotEmpty && !p.contains('/')) p,
+        ..._slots,
       };
       for (final id in ids) {
         await _t(_store.deleteBackup(uid, id));
@@ -311,7 +362,12 @@ class FirestoreBackupStore implements BackupStore {
   @override
   Future<List<String>> pending(String uid) async {
     final d = await _user(uid).get(_server);
-    return [...?(d.data()?['pending'] as List?)?.cast<String>()];
+    final l = d.data()?['pending'];
+    return [
+      if (l is List)
+        for (final e in l)
+          if (e is String && e.isNotEmpty && !e.contains('/')) e,
+    ];
   }
 
   @override
@@ -327,8 +383,21 @@ class FirestoreBackupStore implements BackupStore {
     final q = await _backups(uid)
         .orderBy('createdAt', descending: true)
         .get(_server);
-    return [for (final d in q.docs) BackupInfo.fromMap(d.id, d.data())];
+    final out = <BackupInfo>[];
+    for (final d in q.docs) {
+      try {
+        out.add(BackupInfo.fromMap(d.id, d.data()));
+      } catch (_) {
+        // Manifest hỏng: bỏ qua, không làm hỏng cả danh sách.
+      }
+    }
+    return out;
   }
+
+  @override
+  Future<List<String>> rawBackupIds(String uid) async => [
+    for (final d in (await _backups(uid).get(_server)).docs) d.id,
+  ];
 
   @override
   Future<Uint8List?> readChunk(String uid, String id, int i) async {

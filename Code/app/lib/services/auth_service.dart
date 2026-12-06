@@ -95,7 +95,13 @@ bool _noConnection(String? m) =>
     ).hasMatch(m);
 
 class FirebaseAuthService implements AuthService {
-  FirebaseAuth? get _auth => firebaseReady ? FirebaseAuth.instance : null;
+  FirebaseAuthService({FirebaseAuth? auth}) : _injected = auth;
+
+  /// Ưu tiên bản được truyền vào (kiểm thử); nếu không, dùng Firebase thật khi đã sẵn sàng.
+  final FirebaseAuth? _injected;
+
+  FirebaseAuth? get _auth =>
+      _injected ?? (firebaseReady ? FirebaseAuth.instance : null);
 
   /// true khi reload() thấy đã xác minh nhưng làm mới ID token lỗi: báo chưa
   /// xác minh để lần _ready sau gọi lại reload() (thử làm mới token lại).
