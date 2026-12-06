@@ -173,11 +173,17 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
     final sources =
         ref.watch(deathDateSourcesProvider(_personId!)).value ??
         const <DateSource>[];
-    // Ngày đã xác nhận (có nguồn) mà chưa sửa thì lưu lại vẫn giữ Đã xác nhận.
+    // Ngày Đã xác nhận mà chưa sửa thì lưu lại vẫn giữ Đã xác nhận. Ngày Có dị
+    // bản chỉ được tính là đã có nguồn khi thật sự còn dòng nguồn đã ghi.
     final sourceOnFile =
         !_dirty &&
         (existing?.status == DateStatus.confirmed ||
-            existing?.status == DateStatus.variant);
+            (existing?.status == DateStatus.variant && sources.isNotEmpty));
+    // Ngày Đã xác nhận chưa sửa: lưu lại không là xác nhận mới, giữ người và lúc cũ.
+    final keepConfirmation =
+        sourceOnFile && existing?.status == DateStatus.confirmed
+        ? existing
+        : null;
 
     Widget num(String key, String label, TextEditingController c) => Expanded(
       child: TextField(
@@ -369,7 +375,13 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
             key: const Key('death-save'),
             onPressed: _saving
                 ? null
-                : () => _save(outcome, chosen, year!, sourceOnFile),
+                : () => _save(
+                    outcome,
+                    chosen,
+                    year!,
+                    sourceOnFile,
+                    keepConfirmation,
+                  ),
             child: const Text(DeathDateStrings.save),
           ),
         ],
@@ -433,6 +445,7 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
     ConversionOption? chosen,
     int year,
     bool sourceOnFile,
+    DeathDate? keepConfirmation,
   ) async {
     setState(() => _saving = true);
     final r = await ref
@@ -447,10 +460,13 @@ class _DeathDateScreenState extends ConsumerState<DeathDateScreen> {
           leap: _leap,
           region: _region,
           chosen: chosen,
-          source: _source,
+          // Ngày ước lượng không kèm nguồn: ô nguồn đã ẩn, đừng ghi nguồn ẩn.
+          source: outcome.estimated ? null : _source,
           sourceOnFile: sourceOnFile,
           note: _note.text,
           confirmerId: _confirmer,
+          keepConfirmedBy: keepConfirmation?.confirmedBy,
+          keepConfirmedAt: keepConfirmation?.confirmedAt,
           variant: _variant,
         );
     if (!mounted) return;
