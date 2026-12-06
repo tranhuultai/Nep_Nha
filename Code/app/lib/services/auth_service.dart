@@ -97,13 +97,19 @@ bool _noConnection(String? m) =>
 class FirebaseAuthService implements AuthService {
   FirebaseAuth? get _auth => firebaseReady ? FirebaseAuth.instance : null;
 
-  static AuthUser? _map(User? u) => u == null
+  /// true khi reload() thấy đã xác minh nhưng làm mới ID token lỗi: báo chưa
+  /// xác minh để lần _ready sau gọi lại reload() (thử làm mới token lại).
+  bool _claimStale = false;
+  String? _staleUid;
+
+  AuthUser? _map(User? u) => u == null
       ? null
       : AuthUser(
           uid: u.uid,
           email: u.email ?? '',
           displayName: u.displayName ?? '',
-          emailVerified: u.emailVerified,
+          emailVerified:
+              u.emailVerified && !(_claimStale && _staleUid == u.uid),
         );
 
   Future<Result<T>> _guard<T>(Future<T> Function(FirebaseAuth a) body) async {
@@ -167,7 +173,23 @@ class FirebaseAuthService implements AuthService {
   @override
   Future<Result<AuthUser>> reload() async {
     final r = await _guard((a) async {
-      await a.currentUser?.reload();
+      final u = a.currentUser;
+      await u?.reload();
+      // Rules kiểm claim email_verified trong ID token: làm mới token.
+      if (u != null && u.emailVerified) {
+        try {
+          await u.getIdToken(true);
+          _claimStale = false;
+          _staleUid = null;
+        } catch (_) {
+          _claimStale = true;
+          _staleUid = u.uid;
+          rethrow;
+        }
+      } else {
+        _claimStale = false;
+        _staleUid = null;
+      }
       return _map(a.currentUser);
     });
     return switch (r) {
@@ -178,7 +200,11 @@ class FirebaseAuthService implements AuthService {
   }
 
   @override
-  Future<void> signOut() async => _auth?.signOut();
+  Future<void> signOut() async {
+    _claimStale = false;
+    _staleUid = null;
+    await _auth?.signOut();
+  }
 
   @override
   Future<Result<void>> deleteAccount(

@@ -208,4 +208,251 @@ void main() {
     expect(await service().deleteAllBackups('u1'), isA<Ok<void>>());
     expect(store.under('u1'), isEmpty);
   });
+
+  // ---- 9.2 hardening (ADR-004/012): 3 slot cố định s0..s2 để Rules chặn orphan ----
+  const slots = {'s0', 's1', 's2'};
+  const legacyOld = '1733380000000000'; // id cũ = microsecondsSinceEpoch
+  const legacyNew = '1733390000000000';
+
+  /// Gieo một bản có mô tả + 1 phần thẳng vào store (bỏ qua BackupService).
+  void seed(String id, DateTime createdAt, {bool valid = false}) {
+    // valid: snapshot thật đã gzip (đúng định dạng BackupService.backup) để restore() được.
+    final data = valid
+        ? Uint8List.fromList(
+            gzip.encode(
+              utf8.encode(
+                jsonEncode({
+                  'schemaVersion': NepnhaArchiveService.schemaVersion,
+                  'family': snapshotToJson(sampleFamily()),
+                }),
+              ),
+            ),
+          )
+        : Uint8List.fromList([1, 2, 3]);
+    store.docs['users/u1/backups/$id/chunks/0'] = data;
+    store.docs['users/u1/backups/$id'] = BackupInfo(
+      id: id,
+      createdAt: createdAt,
+      appVersion: '0.9.0',
+      schemaVersion: NepnhaArchiveService.schemaVersion,
+      chunkCount: 1,
+      sizeBytes: data.length,
+      sha256: sha256.convert(data).toString(),
+    ).toMap();
+  }
+
+  void seedPending(List<String> ids) {
+    store.docs['users/u1'] = <String, Object>{
+      'createdAt': 'now',
+      'displayName': 'x',
+      'pending': <String>[...ids],
+    };
+  }
+
+  Set<String> manifestIds() => {
+    for (final k in store.docs.keys)
+      if (RegExp(r'^users/u1/backups/[^/]+$').hasMatch(k)) k.split('/').last,
+  };
+
+  Set<String> backupIdsInDocs() => {
+    for (final k in store.docs.keys)
+      if (k.startsWith('users/u1/backups/')) k.split('/')[3],
+  };
+
+  test('9.2 AC1 id bản mới là một slot s0..s2 chưa dùng', () async {
+    final first = (await service().backup(sampleFamily()) as Ok<BackupInfo>);
+    expect(slots, contains(first.value.id));
+
+    // Đang có s0, s1 thì bản mới phải là s2.
+    store = FakeBackupStore();
+    seed('s0', DateTime.utc(2026, 12, 1, 1));
+    seed('s1', DateTime.utc(2026, 12, 1, 2));
+    final b = (await service().backup(sampleFamily()) as Ok<BackupInfo>).value;
+    expect(b.id, 's2');
+
+    // Đang có s0, s2 thì bản mới phải là s1.
+    store = FakeBackupStore();
+    seed('s0', DateTime.utc(2026, 12, 1, 1));
+    seed('s2', DateTime.utc(2026, 12, 1, 2));
+    final c = (await service().backup(sampleFamily()) as Ok<BackupInfo>).value;
+    expect(c.id, 's1');
+  });
+
+  test('9.2 AC1 dọn bản vượt keep và pending dở TRƯỚC khi ghi '
+      '(store có 3 bản + 1 pending vẫn còn slot trống)', () async {
+    seed('s0', DateTime.utc(2026, 12, 1, 1));
+    seed('s1', DateTime.utc(2026, 12, 1, 2));
+    seed('s2', DateTime.utc(2026, 12, 1, 3));
+    // Bản dở của lần trước: có phần nhưng chưa có mô tả.
+    store.docs['users/u1/backups/dở/chunks/0'] = Uint8List.fromList([9]);
+    seedPending(['dở']);
+
+    final spy = _SpyStore(store);
+    store = spy;
+    final info = (await service().backup(sampleFamily()) as Ok<BackupInfo>)
+        .value;
+
+    // Tại thời điểm ghi phần đầu tiên: bản dở đã bị dọn và còn ≤ keep bản mô tả,
+    // nên luôn có slot trống cho bản mới.
+    expect(spy.atFirstWrite, isNotNull, reason: 'phải có ghi phần');
+    expect(spy.atFirstWrite!.manifests.length, lessThanOrEqualTo(2));
+    expect(
+      spy.atFirstWrite!.manifests,
+      isNot(contains(info.id)),
+      reason: 'id mới không đè lên bản đang có',
+    );
+    expect(spy.atFirstWrite!.docKeys.where((k) => k.contains('dở')), isEmpty);
+    expect(spy.atFirstWrite!.pending, isEmpty);
+    // Bản cũ nhất (s0) bị dọn trước; hai bản mới hơn còn khi bắt đầu ghi; slot trống là s0.
+    expect(spy.atFirstWrite!.manifests, {'s1', 's2'});
+    expect(info.id, 's0');
+    expect(slots, contains(info.id));
+  });
+
+  test('9.2 AC1 có bản cũ id dài (legacy) vẫn sao lưu được, dọn đúng thứ tự', () async {
+    seed(legacyOld, DateTime.utc(2026, 12, 1, 1));
+    seed(legacyNew, DateTime.utc(2026, 12, 1, 2));
+    seed('s0', DateTime.utc(2026, 12, 1, 3));
+
+    final r = await service().backup(sampleFamily());
+    expect(r, isA<Ok<BackupInfo>>());
+    final info = (r as Ok<BackupInfo>).value;
+    expect(slots, contains(info.id));
+    expect(info.id, isNot('s0'));
+
+    // Giữ đúng 2 bản mới nhất: bản mới + s0. Hai bản legacy bị xóa cả các phần.
+    final left = (await service().list() as Ok<List<BackupInfo>>).value;
+    expect(left.map((b) => b.id), [info.id, 's0']);
+    expect(backupIdsInDocs(), {info.id, 's0'});
+  });
+
+  test('9.2 AC2 sau khi ghi xong giữ đúng 2 bản mới nhất, id luôn trong slot', () async {
+    final ids = <String>[];
+    for (var i = 0; i < 6; i++) {
+      final info = (await service().backup(sampleFamily()) as Ok<BackupInfo>)
+          .value;
+      expect(slots, contains(info.id), reason: 'lần ${i + 1}');
+      ids.add(info.id);
+      expect(manifestIds().length, lessThanOrEqualTo(2));
+    }
+    final left = (await service().list() as Ok<List<BackupInfo>>).value;
+    expect(left.map((b) => b.id), [ids[5], ids[4]]);
+    expect(backupIdsInDocs().difference(slots), isEmpty);
+    expect(await store.pending('u1'), isEmpty);
+  });
+
+  test('9.2 M1 pending còn id của bản hợp lệ (s0) KHÔNG xóa s0/s1 trước khi ghi; '
+      'chỉ gỡ khỏi pending', () async {
+    seed('s0', DateTime.utc(2026, 12, 2, 1)); // mới nhất
+    seed('s1', DateTime.utc(2026, 12, 1, 1));
+    seedPending(['s0']); // clearPending lỗi ở lần trước
+
+    final spy = _SpyStore(store);
+    store = spy;
+    final info = (await service().backup(sampleFamily()) as Ok<BackupInfo>)
+        .value;
+
+    expect(info.id, 's2', reason: 'ghi vào slot trống');
+    expect(
+      spy.deletedBeforeFirstWrite,
+      isEmpty,
+      reason: 'không deleteBackup s0/s1 trước khi ghi bản mới',
+    );
+    expect(spy.atFirstWrite!.manifests, {'s0', 's1'});
+    expect(spy.atFirstWrite!.pending, isEmpty, reason: 's0 gỡ khỏi pending');
+    // Sau khi ghi giữ 2 bản mới nhất: bản mới (s2) và s0.
+    final left = (await service().list() as Ok<List<BackupInfo>>).value;
+    expect(left.map((b) => b.id), ['s2', 's0']);
+    expect(backupIdsInDocs(), {'s2', 's0'});
+  });
+
+  test('9.2 M1 pending chứa s0 hợp lệ + ghi mới thất bại giữa chừng: '
+      's0 và s1 còn nguyên', () async {
+    seed('s0', DateTime.utc(2026, 12, 2, 1), valid: true);
+    seed('s1', DateTime.utc(2026, 12, 1, 1), valid: true);
+    seedPending(['s0']);
+    final before = {
+      for (final k in store.docs.keys.where((k) => k.contains('/backups/')))
+        k: store.docs[k],
+    };
+
+    store.failAfterChunks = 0; // phần đầu của bản mới thất bại
+    final r = await service().backup(sampleFamily());
+    expect((r as Err).failure, isA<NetworkUnavailable>());
+    store.offline = false;
+    store.failAfterChunks = null;
+
+    for (final e in before.entries) {
+      expect(store.docs[e.key], e.value, reason: '${e.key} phải còn nguyên');
+    }
+    final list = (await service().list() as Ok<List<BackupInfo>>).value;
+    expect(list.map((b) => b.id).toSet(), {'s0', 's1'});
+    for (final info in list) {
+      expect(await service().restore(info), isA<Ok<FamilySnapshot>>());
+    }
+  });
+
+  test('9.2 AC3 mất mạng giữa chừng: không có mô tả mới, hai bản cũ còn nguyên', () async {
+    final s = sampleFamily();
+    final a = (await service().backup(s) as Ok<BackupInfo>).value;
+    final b = (await service().backup(s) as Ok<BackupInfo>).value;
+    final chunksBefore = store.docs.keys.where((k) => k.contains('/chunks/'));
+    final snapshotBefore = {for (final k in store.docs.keys) k: store.docs[k]};
+
+    store.failAfterChunks = chunksBefore.length; // phần đầu của bản mới thất bại
+    final r = await service().backup(s);
+    expect((r as Err).failure, isA<NetworkUnavailable>());
+
+    store.offline = false;
+    store.failAfterChunks = null;
+    final list = (await service().list() as Ok<List<BackupInfo>>).value;
+    expect(list.map((e) => e.id).toSet(), {a.id, b.id},
+        reason: 'không có manifest mới');
+    for (final id in [a.id, b.id]) {
+      for (final k in snapshotBefore.keys.where(
+        (k) => k.startsWith('users/u1/backups/$id'),
+      )) {
+        expect(store.docs[k], snapshotBefore[k], reason: '$k phải còn nguyên');
+      }
+    }
+    for (final info in list) {
+      expect(await service().restore(info), isA<Ok<FamilySnapshot>>());
+    }
+  });
+}
+
+/// Ghi lại trạng thái store ngay trước lần ghi phần đầu tiên (kiểm thứ tự dọn dẹp).
+class _SpyStore extends FakeBackupStore {
+  _SpyStore(FakeBackupStore from) {
+    docs.addAll(from.docs);
+  }
+
+  ({Set<String> manifests, List<String> docKeys, List<String> pending})?
+  atFirstWrite;
+
+  /// Các id đã bị deleteBackup trước lần ghi phần đầu tiên.
+  final deletedBeforeFirstWrite = <String>[];
+
+  @override
+  Future<void> deleteBackup(String uid, String id) async {
+    if (atFirstWrite == null) deletedBeforeFirstWrite.add(id);
+    await super.deleteBackup(uid, id);
+  }
+
+  @override
+  Future<void> writeChunk(String uid, String id, int i, Uint8List data) async {
+    atFirstWrite ??= (
+      manifests: {
+        for (final k in docs.keys)
+          if (RegExp(r'^users/u1/backups/[^/]+$').hasMatch(k))
+            k.split('/').last,
+      },
+      docKeys: docs.keys.toList(),
+      pending: [
+        for (final p in (docs['users/u1'] as Map?)?['pending'] as List? ?? [])
+          if (p != id) p as String,
+      ],
+    );
+    await super.writeChunk(uid, id, i, data);
+  }
 }

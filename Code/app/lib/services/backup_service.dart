@@ -126,7 +126,13 @@ class BackupService {
     if (ready case Err(:final failure)) return Err(failure);
     final uid = (ready as Ok<AuthUser>).value.uid;
     final created = _now();
-    final id = created.toUtc().microsecondsSinceEpoch.toString();
+    // Dọn TRƯỚC khi ghi để luôn còn slot trống (hạn mức 3 slot, luật Firestore).
+    final String id;
+    try {
+      id = await _freeSlot(uid);
+    } catch (_) {
+      return const Err(NetworkUnavailable());
+    }
     final packed = Uint8List.fromList(
       gzip.encode(
         utf8.encode(
@@ -168,6 +174,24 @@ class BackupService {
       // Bản mới đã đủ; dọn bản cũ để lần sau.
     }
     return Ok(info);
+  }
+
+  static const _slots = ['s0', 's1', 's2'];
+
+  /// Xóa bản ngoài [keep] bản mới nhất và bản ghi dở, rồi chọn slot trống đầu tiên.
+  /// Ném lỗi mạng cho người gọi bắt.
+  Future<String> _freeSlot(String uid) async {
+    final all = await _t(_store.list(uid));
+    final kept = [for (final b in all.take(keep)) b.id];
+    for (final old in all.skip(keep)) {
+      await _t(_store.deleteBackup(uid, old.id));
+    }
+    for (final id in await _t(_store.pending(uid))) {
+      // Id đang là bản hợp lệ (trong kept): chỉ gỡ khỏi pending, không xóa dữ liệu.
+      if (!kept.contains(id)) await _t(_store.deleteBackup(uid, id));
+      await _t(_store.clearPending(uid, id));
+    }
+    return _slots.firstWhere((s) => !kept.contains(s));
   }
 
   /// Xóa bản cũ hơn [keep] bản mới nhất và các bản ghi dở của lần trước.
