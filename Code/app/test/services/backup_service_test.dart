@@ -733,6 +733,288 @@ void main() {
       expect(await svc.backup(a), isA<Ok<BackupInfo>>());
     });
   });
+
+  group('PR89 final L9/L10/L11', () {
+    final unsafe = <String>['.', '..', '', 'a/b', '__xyz__', 'x' * 1501];
+
+    test('L9 list() ném một lần khi cả s0,s1,s2 có bản tốt: Err(NetworkUnavailable), '
+        'không ghi/xóa gì, 3 bản còn nguyên', () async {
+      seed('s0', DateTime.utc(2026, 12, 1, 1), valid: true);
+      seed('s1', DateTime.utc(2026, 12, 1, 2), valid: true);
+      seed('s2', DateTime.utc(2026, 12, 1, 3), valid: true);
+      final before = Map<String, Object>.from(store.docs);
+      store.failListOnce = true;
+
+      final r = await service().backup(sampleFamily());
+
+      expect((r as Err).failure, isA<NetworkUnavailable>());
+      expect(store.writeLog, isEmpty, reason: 'không ghi gì');
+      expect(store.deleteCalls, isEmpty, reason: 'không xóa gì');
+      expect(store.docs.keys.toSet(), before.keys.toSet());
+      for (final e in before.entries) {
+        expect(store.docs[e.key], e.value, reason: '${e.key} còn nguyên');
+      }
+      final list = (await service().list() as Ok<List<BackupInfo>>).value;
+      expect(list.map((b) => b.id).toSet(), {'s0', 's1', 's2'});
+    });
+
+    test('L10 deleteAllBackups bỏ qua id pending không an toàn, vẫn xóa id hợp lệ '
+        'và users/{uid}', () async {
+      seed('s0', DateTime.utc(2026, 12, 1, 1));
+      seedPending([...unsafe, 'ok1']);
+      store.seedChunk('u1', 'ok1', 0);
+
+      final r = await service().deleteAllBackups('u1');
+
+      expect(r, isA<Ok<void>>());
+      for (final id in unsafe) {
+        expect(
+          store.deleteCalls,
+          isNot(contains(id)),
+          reason: 'không được deleteBackup("$id")',
+        );
+      }
+      expect(store.deleteCalls, contains('ok1'));
+      expect(store.under('u1'), isEmpty);
+    });
+
+    test('L10 backup()/_freeSlot không deleteBackup/clearPending id pending '
+        'không an toàn', () async {
+      seed('s0', DateTime.utc(2026, 12, 1, 1));
+      seedPending([...unsafe, 'dở']);
+      store.docs['users/u1/backups/dở/chunks/0'] = Uint8List.fromList([9]);
+
+      final r = await service().backup(sampleFamily());
+
+      expect(r, isA<Ok<BackupInfo>>(), reason: '$r');
+      for (final id in unsafe) {
+        expect(store.deleteCalls, isNot(contains(id)), reason: 'delete "$id"');
+        expect(store.clearCalls, isNot(contains(id)), reason: 'clear "$id"');
+      }
+      expect(store.deleteCalls, contains('dở'));
+    });
+
+    test('L11 bản hợp lệ legacy (id số) thuộc keep bản mới nhất KHÔNG bị xóa '
+        'khi backup() thất bại giữa chừng; vẫn restore được', () async {
+      const legacyOldest = '1733370000000000';
+      seed(legacyOldest, DateTime.utc(2026, 12, 1, 0), valid: true);
+      seed(legacyOld, DateTime.utc(2026, 12, 1, 1), valid: true);
+      seed(legacyNew, DateTime.utc(2026, 12, 1, 2), valid: true);
+
+      final spy = _SpyStore(store);
+      store = spy;
+      spy.failAfterChunks = 0;
+      final r = await service().backup(sampleFamily());
+      expect((r as Err).failure, isA<NetworkUnavailable>());
+      spy.offline = false;
+      spy.failAfterChunks = null;
+
+      // Chỉ được xóa khe được chọn / pending dở trước khi ghi; không đụng legacy.
+      expect(
+        spy.deletedBeforeFirstWrite.toSet().difference(slots),
+        isEmpty,
+        reason: 'xóa bản hợp lệ legacy: ${spy.deletedBeforeFirstWrite}',
+      );
+      final list = (await service().list() as Ok<List<BackupInfo>>).value;
+      expect(list.map((b) => b.id), containsAll([legacyNew, legacyOld]));
+      for (final info in list.where(
+        (b) => b.id == legacyNew || b.id == legacyOld,
+      )) {
+        expect(await service().restore(info), isA<Ok<FamilySnapshot>>());
+      }
+    });
+
+    test('L11 thành công: dọn bản cũ SAU khi ghi xong, còn đúng keep bản mới '
+        'nhất, kể cả manifest hỏng', () async {
+      seed(legacyOld, DateTime.utc(2026, 12, 1, 1), valid: true);
+      seed(legacyNew, DateTime.utc(2026, 12, 1, 2), valid: true);
+      seed('1733360000000000', DateTime.utc(2026, 11, 30, 1), valid: true);
+      store.seedRawManifest('u1', 'hong', {'createdAt': 'khong-iso'});
+      store.seedChunk('u1', 'hong', 0);
+
+      final spy = _SpyStore(store);
+      store = spy;
+      final info = (await service().backup(sampleFamily()) as Ok<BackupInfo>)
+          .value;
+
+      expect(
+        spy.deletedBeforeFirstWrite,
+        isEmpty,
+        reason: 'không xóa gì trước khi bản mới ghi xong',
+      );
+      expect(spy.atFirstWrite!.manifests, contains(legacyNew));
+      expect(spy.atFirstWrite!.manifests, contains(legacyOld));
+      final left = (await service().list() as Ok<List<BackupInfo>>).value;
+      expect(left.map((b) => b.id), [info.id, legacyNew]);
+      expect(backupIdsInDocs(), {info.id, legacyNew});
+    });
+  });
+
+  group('PR89 final QA ca biên L9-L11', () {
+    BackupService svcAt(DateTime at) =>
+        BackupService(store, auth, now: () => at);
+    Future<List<BackupInfo>> listed() async =>
+        (await svcAt(DateTime.utc(2027)).list() as Ok<List<BackupInfo>>).value;
+
+    test('E1 3 khe đầy đều tốt, keep=2: ghi OK, còn bản mới + bản nhì, restore được', () async {
+      seed('s0', DateTime.utc(2026, 12, 1, 1), valid: true);
+      seed('s1', DateTime.utc(2026, 12, 1, 2), valid: true);
+      seed('s2', DateTime.utc(2026, 12, 1, 3), valid: true);
+      final info = (await svcAt(DateTime.utc(2026, 12, 2)).backup(sampleFamily())
+              as Ok<BackupInfo>)
+          .value;
+      expect(info.id, 's0', reason: 'đè bản cũ nhất (không thuộc kept)');
+      final l = await listed();
+      expect(l.map((b) => b.id), ['s0', 's2']);
+      for (final b in l) {
+        expect(await svcAt(DateTime.utc(2027)).restore(b), isA<Ok<FamilySnapshot>>());
+      }
+    });
+
+    test('E1b 3 khe đầy, ghi lỗi giữa chừng: 2 bản mới nhất còn restore được', () async {
+      seed('s0', DateTime.utc(2026, 12, 1, 1), valid: true);
+      seed('s1', DateTime.utc(2026, 12, 1, 2), valid: true);
+      seed('s2', DateTime.utc(2026, 12, 1, 3), valid: true);
+      store.failAfterChunks = 0;
+      final r = await svcAt(DateTime.utc(2026, 12, 2)).backup(sampleFamily());
+      expect(r, isA<Err<BackupInfo>>());
+      store.offline = false;
+      store.failAfterChunks = null;
+      final l = await listed();
+      expect(l.map((b) => b.id), containsAll(['s2', 's1']));
+      for (final b in l) {
+        expect(await svcAt(DateTime.utc(2027)).restore(b), isA<Ok<FamilySnapshot>>());
+      }
+    });
+
+    test('E2 legacy 3 bản + 0 khe: ghi vào s0, còn bản mới + legacy mới nhất', () async {
+      seed('1001', DateTime.utc(2026, 12, 1, 1), valid: true);
+      seed('1002', DateTime.utc(2026, 12, 1, 2), valid: true);
+      seed('1003', DateTime.utc(2026, 12, 1, 3), valid: true);
+      final info = (await svcAt(DateTime.utc(2026, 12, 2)).backup(sampleFamily())
+              as Ok<BackupInfo>)
+          .value;
+      expect(info.id, 's0');
+      expect((await listed()).map((b) => b.id), ['s0', '1003']);
+    });
+
+    test('E3 đồng hồ máy lùi: bản vừa ghi Ok phải còn tồn tại', () async {
+      seed('s0', DateTime.utc(2030, 1, 1), valid: true);
+      seed('s1', DateTime.utc(2030, 1, 2), valid: true);
+      final info = (await svcAt(DateTime.utc(2026, 12, 2)).backup(sampleFamily())
+              as Ok<BackupInfo>)
+          .value;
+      final ids = (await listed()).map((b) => b.id).toList();
+      expect(ids, contains(info.id), reason: 'bản vừa báo Ok bị xóa: $ids');
+    });
+
+    test('E4 hai manifest cùng createdAt với bản mới: bản mới không bị xóa', () async {
+      final t = DateTime.utc(2026, 12, 2);
+      seed('1001', t, valid: true);
+      seed('1002', t, valid: true);
+      final info =
+          (await svcAt(t).backup(sampleFamily()) as Ok<BackupInfo>).value;
+      final ids = (await listed()).map((b) => b.id).toList();
+      expect(ids, contains(info.id), reason: 'còn: $ids');
+    });
+
+    test('E5 không đụng dữ liệu uid khác (backup + deleteAllBackups)', () async {
+      store.docs['users/other/backups/s0'] = {'x': 1};
+      store.docs['users/other/backups/s0/chunks/0'] = Uint8List.fromList([1]);
+      seed('s0', DateTime.utc(2026, 12, 1, 1), valid: true);
+      seed('s1', DateTime.utc(2026, 12, 1, 2), valid: true);
+      seed('s2', DateTime.utc(2026, 12, 1, 3), valid: true);
+      await svcAt(DateTime.utc(2026, 12, 2)).backup(sampleFamily());
+      await svcAt(DateTime.utc(2026, 12, 3)).deleteAllBackups('u1');
+      expect(store.docs.keys.where((k) => k.startsWith('users/other/')), hasLength(2));
+    });
+
+    test('E6 hai backup() gọi đồng thời chạy tuần tự: 2 id khác nhau', () async {
+      seed('s0', DateTime.utc(2026, 12, 1, 1), valid: true);
+      final s = svcAt(DateTime.utc(2026, 12, 2));
+      final rs = await Future.wait([s.backup(sampleFamily()), s.backup(sampleFamily())]);
+      final ids = rs.map((r) => (r as Ok<BackupInfo>).value.id).toList();
+      expect(ids.toSet().length, 2, reason: '$ids');
+    });
+
+    test('E7 deleteAllBackups quét s0..s2 + id thô + pending an toàn', () async {
+      seed('1001', DateTime.utc(2026, 12, 1), valid: true);
+      store.seedChunk('u1', 's2', 0);
+      store.seedPendingRaw('u1', ['okp', '..', '__a__']);
+      store.seedChunk('u1', 'okp', 0);
+      await svcAt(DateTime.utc(2026, 12, 3)).deleteAllBackups('u1');
+      expect(store.deleteCalls.toSet(), containsAll(['1001', 's0', 's1', 's2', 'okp']));
+      expect(store.deleteCalls, isNot(contains('..')));
+      expect(store.deleteCalls, isNot(contains('__a__')));
+      expect(store.under('u1'), isEmpty);
+    });
+
+    group('F-N1/F-N2 nghiệm thu lại: id vừa ghi luôn giữ, tổng <= keep', () {
+      BackupService svcKeep(int k, DateTime at) =>
+          BackupService(store, auth, keep: k, now: () => at);
+      Future<List<String>> ids() async =>
+          (await svcAt(DateTime.utc(2027)).list() as Ok<List<BackupInfo>>)
+              .value
+              .map((b) => b.id)
+              .toList();
+
+      test('G1 keep=1, đồng hồ lùi, 3 khe đầy: còn đúng 1 bản = bản vừa ghi', () async {
+        seed('s0', DateTime.utc(2030, 1, 1), valid: true);
+        seed('s1', DateTime.utc(2030, 1, 2), valid: true);
+        seed('s2', DateTime.utc(2030, 1, 3), valid: true);
+        final info = (await svcKeep(1, DateTime.utc(2026, 12, 2))
+                .backup(sampleFamily()) as Ok<BackupInfo>)
+            .value;
+        expect(await ids(), [info.id]);
+      });
+
+      test('G2 keep=2, đồng hồ lùi, 3 khe đầy: còn bản vừa ghi + 1 bản khác', () async {
+        seed('s0', DateTime.utc(2030, 1, 1), valid: true);
+        seed('s1', DateTime.utc(2030, 1, 2), valid: true);
+        seed('s2', DateTime.utc(2030, 1, 3), valid: true);
+        final info = (await svcKeep(2, DateTime.utc(2026, 12, 2))
+                .backup(sampleFamily()) as Ok<BackupInfo>)
+            .value;
+        final l = await ids();
+        expect(l, contains(info.id));
+        expect(l.length, 2, reason: '$l');
+      });
+
+      test('G3 keep=2, createdAt trùng, legacy + manifest hỏng: có id mới, <=2, hỏng bị dọn', () async {
+        final t = DateTime.utc(2026, 12, 2);
+        seed('1001', t, valid: true);
+        seed('1002', t, valid: true);
+        store.seedRawManifest('u1', 'hong', {'createdAt': 'khong-iso'});
+        final info = (await svcKeep(2, t).backup(sampleFamily()) as Ok<BackupInfo>).value;
+        final l = await ids();
+        expect(l, contains(info.id));
+        expect(l.length, lessThanOrEqualTo(2), reason: '$l');
+        expect(store.deleteCalls, isNot(contains(info.id)));
+      });
+
+      test('G4 nhiều lần ghi đồng hồ lùi keep=2: mỗi lần id vừa ghi còn, không vượt 2, uid khác nguyên', () async {
+        store.docs['users/other/backups/s0'] = {'x': 1};
+        var at = DateTime.utc(2030);
+        for (var i = 0; i < 5; i++) {
+          at = at.subtract(const Duration(days: 1));
+          final info = (await svcKeep(2, at).backup(sampleFamily()) as Ok<BackupInfo>).value;
+          final l = await ids();
+          expect(l, contains(info.id), reason: 'lần $i: $l');
+          expect(l.length, lessThanOrEqualTo(2), reason: 'lần $i: $l');
+        }
+        expect(store.docs.containsKey('users/other/backups/s0'), isTrue);
+      });
+    });
+
+    test('E8 isSafeBackupId biên', () {
+      for (final bad in ['', '.', '..', 'a/b', '__x__', '____', 'x' * 1501]) {
+        expect(isSafeBackupId(bad), isFalse, reason: bad.length > 20 ? 'long' : bad);
+      }
+      for (final ok in ['s0', '1733380000000000', 'x' * 1500, '_a', 'a__', '__a', 'dở']) {
+        expect(isSafeBackupId(ok), isTrue, reason: ok);
+      }
+    });
+  });
 }
 
 /// Ghi lại trạng thái store ngay trước lần ghi phần đầu tiên (kiểm thứ tự dọn dẹp).

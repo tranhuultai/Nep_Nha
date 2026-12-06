@@ -23,6 +23,10 @@ class FakeBackupStore implements BackupStore {
   int listCalls = 0;
   final writeLog = <String>[];
   final deleteCalls = <String>[];
+  final clearCalls = <String>[];
+
+  /// `list()` ném đúng một lần (mạng chập chờn), rồi hoạt động bình thường (L9).
+  bool failListOnce = false;
 
   void _net() {
     if (offline) throw StateError('mat-mang');
@@ -53,6 +57,7 @@ class FakeBackupStore implements BackupStore {
   @override
   Future<void> clearPending(String uid, String id) async {
     _net();
+    clearCalls.add(id);
     final m = docs[_u(uid)] as Map<String, Object>?;
     if (m == null) return;
     docs[_u(uid)] = {
@@ -96,6 +101,10 @@ class FakeBackupStore implements BackupStore {
   Future<List<BackupInfo>> list(String uid) async {
     _net();
     listCalls++;
+    if (failListOnce) {
+      failListOnce = false;
+      throw StateError('list-chap-chon');
+    }
     final prefix = '${_u(uid)}/backups/';
     final out = <BackupInfo>[];
     for (final MapEntry(:key, :value) in docs.entries) {

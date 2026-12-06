@@ -184,7 +184,7 @@ class BackupService {
     }
     try {
       await _t(_store.clearPending(uid, id));
-      await _cleanup(uid);
+      await _cleanup(uid, id);
     } catch (_) {
       // Bản mới đã đủ; dọn bản cũ để lần sau.
     }
@@ -194,38 +194,25 @@ class BackupService {
   static const maxChunks = 12;
   static const _slots = ['s0', 's1', 's2'];
 
-  /// Dọn rồi chọn slot ghi: giữ tối đa [keep] (kẹp còn 2) bản hợp lệ mới nhất,
-  /// xóa mọi thứ còn lại (manifest hỏng, id cũ, bản ghi dở) và làm sạch slot được chọn.
-  /// Ném lỗi mạng cho người gọi bắt.
+  /// Chọn slot ghi mà KHÔNG xóa bản hợp lệ thuộc [keep] bản mới nhất.
+  /// Trước khi ghi chỉ xóa: slot được chọn (nếu có dữ liệu/phần mồ côi) và
+  /// pending dở không thuộc bản tốt. Bản cũ/manifest hỏng dọn ở [_cleanup] sau khi ghi.
+  /// Lỗi mạng (kể cả list) lan ra cho người gọi bắt, trước mọi lệnh xóa/ghi.
   Future<String> _freeSlot(String uid) async {
     final raw = await _t(_store.rawBackupIds(uid));
-    List<BackupInfo>? good;
-    try {
-      good = await _t(_store.list(uid));
-    } catch (_) {
-      good = null; // manifest không phân tích được; mạng đã kiểm bằng rawBackupIds
-    }
-    final kept = <String>[];
-    final doomed = <String>{};
-    if (good != null) {
-      final n = keep.clamp(0, _slots.length - 1);
-      kept.addAll([
-        for (final b in good.where((b) => _slots.contains(b.id)).take(n)) b.id,
-      ]);
-      doomed.addAll(raw.where((id) => !kept.contains(id)));
-    } else {
-      kept.addAll(raw.where(_slots.contains));
-    }
-    var chosen = _slots.firstWhere((s) => !kept.contains(s), orElse: () => '');
+    final good = await _t(_store.list(uid));
+    final n = keep.clamp(0, _slots.length - 1);
+    final kept = <String>{for (final b in good.take(n)) b.id};
+    var chosen = _slots.firstWhere((s) => !raw.contains(s), orElse: () => '');
     if (chosen.isEmpty) {
-      chosen = _slots.first;
-      kept.remove(chosen);
+      chosen = _slots.firstWhere((s) => !kept.contains(s));
     }
-    // Chỉ xóa slot được chọn khi có dữ liệu (manifest hoặc phần mồ côi).
-    if (doomed.contains(chosen) || await _hasChunks(uid, chosen)) {
+    final doomed = <String>{};
+    if (raw.contains(chosen) || await _hasChunks(uid, chosen)) {
       doomed.add(chosen);
     }
     for (final id in await _t(_store.pending(uid))) {
+      if (!isSafeBackupId(id)) continue;
       if (!kept.contains(id)) doomed.add(id);
       await _t(_store.clearPending(uid, id));
     }
@@ -242,13 +229,33 @@ class BackupService {
     return false;
   }
 
-  /// Xóa bản cũ hơn [keep] bản mới nhất và các bản ghi dở của lần trước.
-  Future<void> _cleanup(String uid) async {
+  /// Sau khi ghi xong: xóa bản cũ hơn [keep], manifest hỏng và bản ghi dở.
+  /// Bản vừa ghi [justWrittenId] LUÔN được giữ (đồng hồ lùi / createdAt trùng
+  /// không được đẩy nó ra); tổng bản giữ lại ≤ [keep] khi keep ≥ 1.
+  Future<void> _cleanup(String uid, String justWrittenId) async {
     final all = await _t(_store.list(uid));
-    for (final old in all.skip(keep)) {
-      await _t(_store.deleteBackup(uid, old.id));
+    final raw = await _t(_store.rawBackupIds(uid));
+    final goodIds = {for (final b in all) b.id};
+    final kept = <String>{
+      justWrittenId,
+      ...[
+        for (final b in all)
+          if (b.id != justWrittenId) b.id,
+      ].take((keep - 1).clamp(0, all.length)),
+    };
+    final doomed = <String>{
+      for (final b in all)
+        if (!kept.contains(b.id)) b.id,
+      for (final id in raw)
+        if (!goodIds.contains(id) && id != justWrittenId) id,
+    };
+    for (final id in doomed) {
+      if (isSafeBackupId(id)) await _t(_store.deleteBackup(uid, id));
     }
     for (final id in await _t(_store.pending(uid))) {
+      if (!isSafeBackupId(id) || goodIds.contains(id) || id == justWrittenId) {
+        continue;
+      }
       await _t(_store.deleteBackup(uid, id));
       await _t(_store.clearPending(uid, id));
     }
@@ -307,7 +314,7 @@ class BackupService {
       final ids = <String>{
         ...await _t(_store.rawBackupIds(uid)),
         for (final p in await _t(_store.pending(uid)))
-          if (p.isNotEmpty && !p.contains('/')) p,
+          if (isSafeBackupId(p)) p,
         ..._slots,
       };
       for (final id in ids) {
@@ -320,6 +327,15 @@ class BackupService {
     }
   }
 }
+
+/// Id bản sao lưu an toàn để dùng làm tên tài liệu Firestore.
+bool isSafeBackupId(String id) =>
+    id.isNotEmpty &&
+    id.length <= 1500 &&
+    !id.contains('/') &&
+    id != '.' &&
+    id != '..' &&
+    !RegExp(r'^__.*__$').hasMatch(id);
 
 /// Bản Firestore của [BackupStore].
 class FirestoreBackupStore implements BackupStore {
@@ -366,7 +382,7 @@ class FirestoreBackupStore implements BackupStore {
     return [
       if (l is List)
         for (final e in l)
-          if (e is String && e.isNotEmpty && !e.contains('/')) e,
+          if (e is String && isSafeBackupId(e)) e,
     ];
   }
 
