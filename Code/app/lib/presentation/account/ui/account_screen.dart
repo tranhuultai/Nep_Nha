@@ -154,6 +154,13 @@ class AccountScreen extends ConsumerWidget {
             duration: Duration(seconds: 15),
           ),
         );
+      case DeleteAccountOutcome.deletedMediaKept:
+        messenger.showSnackBar(
+          const SnackBar(
+            content: Text(AccountStrings.deletedMediaKept),
+            duration: Duration(seconds: 15),
+          ),
+        );
       case DeleteAccountOutcome.failed:
         break;
     }
