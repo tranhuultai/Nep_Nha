@@ -549,6 +549,49 @@ void main() {
     }
   });
 
+  test('9.3 explicit wipe deletes orphan media after restore', () async {
+    final media = InMemoryMediaStorage();
+    final c = controllerEnv(FailingFamilyRepository(), media: media);
+    final paths = await attachMedia(c, media);
+    final orphan = (await media.saveBytes([9], extension: 'jpg')
+        as Ok<String>).value;
+    expect(await media.exists(orphan), isTrue);
+    final out = await c.read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: true);
+    expect(out, DeleteAccountOutcome.deleted);
+    for (final p in [...paths, orphan]) {
+      expect(await media.exists(p), isFalse);
+    }
+  });
+
+  test('9.3 no wipe retains orphan media', () async {
+    final media = InMemoryMediaStorage();
+    final c = controllerEnv(FailingFamilyRepository(), media: media);
+    final orphan = (await media.saveBytes([9], extension: 'jpg')
+        as Ok<String>).value;
+    final out = await c.read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: false);
+    expect(out, DeleteAccountOutcome.deleted);
+    expect(await media.exists(orphan), isTrue);
+  });
+
+  test('9.3 orphan delete failure is reported, other files still removed', () async {
+    final inner = InMemoryMediaStorage();
+    final media = _DeleteFailsOnce(inner, throws: false);
+    final c = controllerEnv(FailingFamilyRepository(), media: media);
+    final paths = await attachMedia(c, inner);
+    final orphan = (await inner.saveBytes([9], extension: 'jpg')
+        as Ok<String>).value;
+    media.failOn = orphan;
+    final out = await c.read(accountControllerProvider.notifier)
+        .deleteAccount('matkhau123', wipeLocal: true);
+    expect(out, DeleteAccountOutcome.deletedMediaKept);
+    expect(await inner.exists(orphan), isTrue);
+    for (final p in paths) {
+      expect(await inner.exists(p), isFalse);
+    }
+  });
+
   // Widget: nhánh (b) DB đã xóa, chỉ media lỗi -> chuỗi KHÔNG được nói
   // "vẫn còn nguyên" (sai sự thật vì gia phả/ngày giỗ đã xóa).
   testWidgets('9.3 fix F1 widget: media xóa lỗi → snackbar deletedMediaKept, '
@@ -607,13 +650,17 @@ void main() {
 }
 
 /// Kho media mà xóa đúng một đường dẫn thì lỗi (trả Err hoặc ném).
-final class _DeleteFailsOnce implements MediaStorage {
+final class _DeleteFailsOnce implements MediaInventory {
   _DeleteFailsOnce(this.inner, {required this.throws});
 
   final InMemoryMediaStorage inner;
   final bool throws;
   String? failOn;
   final attempted = <String>{};
+
+  @override
+  Future<Result<List<String>>> listStoredMediaPaths() =>
+      inner.listStoredMediaPaths();
 
   @override
   Future<Result<void>> delete(String p) async {

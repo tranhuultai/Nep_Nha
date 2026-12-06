@@ -1,5 +1,6 @@
 import 'package:nepnha/app/dependency_injection/family_data_providers.dart';
 import 'package:nepnha/app/dependency_injection/media_storage_providers.dart';
+import 'package:nepnha/domain/repositories/media_storage.dart';
 import 'package:nepnha/domain/services/media_path_rules.dart';
 import 'package:nepnha/presentation/auth/controller/auth_providers.dart';
 import 'package:nepnha/presentation/backup/controller/backup_controller.dart';
@@ -100,7 +101,25 @@ class AccountController extends _$AccountController {
       dbWiped = true;
       // replaceAll không dọn media/ (khôi phục bản sao lưu cần giữ tệp), nên xóa ở đây.
       var filesGone = true;
-      for (final path in mediaPathsOf(s)) {
+      // Sau restore, kho có thể chứa cả tệp không còn được tham chiếu.
+      // Chỉ quét khi người dùng đã chọn wipeLocal và DB đã xóa thành công.
+      final paths = <String>{...mediaPathsOf(s)};
+      try {
+        if (media is MediaInventory) {
+          final listed = await media.listStoredMediaPaths();
+          if (listed case Ok<List<String>>(:final value)) {
+            paths.addAll(value);
+          } else {
+            filesGone = false;
+          }
+        } else {
+          // Không thể xác nhận đã xóa hết media mồ côi.
+          filesGone = false;
+        }
+      } on Object {
+        filesGone = false;
+      }
+      for (final path in paths) {
         try {
           if (await media.delete(path) is Err) filesGone = false;
         } on Object {
